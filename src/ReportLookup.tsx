@@ -42,7 +42,7 @@ export default function ReportLookup() {
       <label>Mã tiếp nhận</label>
       <input value={code} onChange={e => setCode(e.target.value)} required maxLength={32} placeholder="Ví dụ: NXS-..." autoCapitalize="characters" />
       <label>Mã bí mật tra cứu</label>
-      <input value={secret} onChange={e => setSecret(e.target.value)} required maxLength={80} autoComplete="off" placeholder="Mã bí mật đã lưu sau khi gửi" />
+      <input type="password" value={secret} onChange={e => setSecret(e.target.value)} required maxLength={80} autoComplete="off" placeholder="Mã bí mật đã lưu sau khi gửi" />
       <button className="primary" disabled={busy || !isConfiguredForLookup()}>{busy ? 'Đang tra cứu…' : 'Tra cứu trạng thái'}</button>
     </form>
     {message && <p className="alert" role="status">{message}</p>}
