@@ -123,8 +123,6 @@ using (
   )
 );
 
-grant delete on storage.objects to authenticated;
-
 drop policy if exists "admins can delete report images" on storage.objects;
 create policy "admins can delete report images"
 on storage.objects for delete
