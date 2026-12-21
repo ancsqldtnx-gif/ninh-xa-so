@@ -23,17 +23,26 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
 
   async function checkAdmin(userId?: string) {
     if (!supabase || !userId) { setIsAdmin(false); return }
-    const { data } = await supabase.from('admin_members').select('user_id').eq('user_id', userId).maybeSingle()
-    setIsAdmin(Boolean(data))
+    try {
+      const { data, error } = await supabase.from('admin_members').select('user_id').eq('user_id', userId).maybeSingle()
+      setIsAdmin(!error && Boolean(data))
+    } catch {
+      setIsAdmin(false)
+      setMessage('Không xác minh được quyền quản trị bảng tin.')
+    }
   }
 
-  async function load() {
+    async function load() {
     if (!supabase) return
-    const { data, error } = await supabase.from('public_announcements')
-      .select('id,category,title,content,is_published,created_at,published_at')
-      .order('created_at', { ascending: false }).limit(50)
-    if (error) setMessage('Bảng tin chưa được kích hoạt hoặc hiện không tải được.')
-    else setItems((data ?? []) as Announcement[])
+    try {
+      const { data, error } = await supabase.from('public_announcements')
+        .select('id,category,title,content,is_published,created_at,published_at')
+        .order('created_at', { ascending: false }).limit(50)
+      if (error) throw error
+      setItems((data ?? []) as Announcement[])
+    } catch {
+      setMessage('Bảng tin chưa được kích hoạt hoặc hiện không tải được.')
+    }
   }
 
   useEffect(() => {
@@ -69,52 +78,76 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
 
   async function createAnnouncement(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase || !isAdmin) return
+    if (!supabase || !isAdmin || busy) return
+    const safeTitle = title.trim()
+    const safeContent = content.trim()
+    if (safeTitle.length < 3 || safeTitle.length > 180 || safeContent.length < 3 || safeContent.length > 5000) {
+      setMessage('Tiêu đề phải từ 3–180 ký tự; nội dung từ 3–5.000 ký tự.')
+      return
+    }
     setBusy(true)
     setMessage('')
-    let error
-    if (editingId) {
-      const result = await supabase.from('public_announcements').update({
-        category, title: title.trim(), content: content.trim(),
-        is_published: false, published_at: null
-      }).eq('id', editingId)
-      error = result.error
-    } else {
-      const { data: userData } = await supabase.auth.getUser()
-      const result = await supabase.from('public_announcements').insert({
-        category, title: title.trim(), content: content.trim(),
-        is_published: false, published_at: null,
-        created_by: userData.user?.id ?? null
-      })
-      error = result.error
-    }
-    setBusy(false)
-    if (error) setMessage('Không lưu được thông báo. Kiểm tra quyền quản trị hoặc cấu hình cơ sở dữ liệu.')
-    else {
+    try {
+      if (editingId) {
+        const { error } = await supabase.from('public_announcements').update({
+          category, title: safeTitle, content: safeContent,
+          is_published: false, published_at: null
+        }).eq('id', editingId)
+        if (error) throw error
+      } else {
+        const { data: userData, error: userError } = await supabase.auth.getUser()
+        if (userError) throw userError
+        const { error } = await supabase.from('public_announcements').insert({
+          category, title: safeTitle, content: safeContent,
+          is_published: false, published_at: null,
+          created_by: userData.user?.id ?? null
+        })
+        if (error) throw error
+      }
       const wasEditing = Boolean(editingId)
       resetEditor()
       setMessage(wasEditing ? 'Đã lưu thành bản nháp; cần duyệt và đăng lại.' : 'Đã lưu bản nháp, chưa hiển thị cho người dân.')
       await load()
+    } catch {
+      setMessage('Không lưu được thông báo. Kiểm tra kết nối và quyền quản trị.')
+    } finally {
+      setBusy(false)
     }
   }
 
   async function togglePublish(item: Announcement) {
-    if (!supabase || !isAdmin) return
+    if (!supabase || !isAdmin || busy) return
     const next = !item.is_published
     if (next && !window.confirm('Xác nhận đã đọc lại nội dung, bỏ dữ liệu cá nhân/khuôn mặt/địa chỉ riêng tư và không đăng cáo buộc chưa được kiểm chứng?')) return
-    const { error } = await supabase.from('public_announcements').update({
-      is_published: next,
-      published_at: next ? new Date().toISOString() : null
-    }).eq('id', item.id)
-    if (error) setMessage('Không đổi được trạng thái đăng.')
-    else { setMessage(next ? 'Đã duyệt và đăng thông báo.' : 'Đã gỡ thông báo khỏi bảng tin.'); await load() }
+    setBusy(true)
+    try {
+      const { error } = await supabase.from('public_announcements').update({
+        is_published: next,
+        published_at: next ? new Date().toISOString() : null
+      }).eq('id', item.id)
+      if (error) throw error
+      setMessage(next ? 'Đã duyệt và đăng thông báo.' : 'Đã gỡ thông báo khỏi bảng tin.')
+      await load()
+    } catch {
+      setMessage('Không đổi được trạng thái đăng. Kiểm tra kết nối và quyền quản trị.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function remove(item: Announcement) {
-    if (!supabase || !isAdmin || !window.confirm('Xóa thông báo này?')) return
-    const { error } = await supabase.from('public_announcements').delete().eq('id', item.id)
-    if (error) setMessage('Không xóa được thông báo.')
-    else { setMessage('Đã xóa thông báo.'); await load() }
+    if (!supabase || !isAdmin || busy || !window.confirm('Xóa thông báo này?')) return
+    setBusy(true)
+    try {
+      const { error } = await supabase.from('public_announcements').delete().eq('id', item.id)
+      if (error) throw error
+      setMessage('Đã xóa thông báo.')
+      await load()
+    } catch {
+      setMessage('Không xóa được thông báo. Kiểm tra kết nối và quyền quản trị.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const visibleItems = showAdminTools && isAdmin ? items : items.filter(item => item.is_published)
