@@ -77,16 +77,17 @@ export default function App() {
     const form = new FormData(formElement)
     const description = String(form.get('description') || '').trim()
     const location = String(form.get('location') || '').trim()
+    const filesToUpload = [...selectedImages]
     if (description.length < 15 || location.length < 3) {
       setNotice('Vui lòng mô tả ít nhất 15 ký tự và ghi vị trí đủ rõ.')
       return
     }
-    if (selectedImages.length > 5) {
+    if (filesToUpload.length > 5) {
       setNotice('Chỉ được đính kèm tối đa 5 ảnh cho mỗi phản ánh.')
       return
     }
-    if (selectedImages.some(file => !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
-      setNotice('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 15 MB mỗi ảnh.')
+    if (filesToUpload.some(file => !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
+      setNotice('Ảnh phải thuộc định dạng JPG, PNG, WebP hoặc HEIC/HEIF được trình duyệt hỗ trợ và không vượt quá 15 MB mỗi ảnh.')
       return
     }
 
@@ -108,8 +109,15 @@ export default function App() {
       return
     }
 
+    // Show both codes immediately after the report row is safely stored, before photo uploads.
+    setSentCode(code)
+    setSentSecret(secret)
+    formElement.reset()
+    setSelectedImages([])
+    setHasUnsavedInput(false)
+
     let failedImages = 0
-    for (const file of selectedImages) {
+    for (const file of filesToUpload) {
       try {
         const compressed = await compressReportImage(file)
         const path = code + '/' + secretHash + '/' + crypto.randomUUID() + '.jpg'
@@ -125,13 +133,8 @@ export default function App() {
     }
 
     setBusy(false)
-    setSentCode(code)
-    setSentSecret(secret)
     if (failedImages > 0) setUploadNotice('Phản ánh đã được gửi, nhưng ' + failedImages + ' ảnh chưa tải lên được. Anh/chị hãy lưu mã tiếp nhận và báo lại TDP khi cần bổ sung ảnh.')
-    else if (selectedImages.length > 0) setUploadNotice('Đã tải lên ' + selectedImages.length + ' ảnh. Ảnh được lưu riêng tư và chỉ quản trị viên được phân quyền xem.')
-    formElement.reset()
-    setSelectedImages([])
-    setHasUnsavedInput(false)
+    else if (filesToUpload.length > 0) setUploadNotice('Đã tải lên ' + filesToUpload.length + ' ảnh. Ảnh được lưu riêng tư và chỉ quản trị viên được phân quyền xem.')
   }
 
   function handleReportFormChange(e: FormEvent<HTMLFormElement>) {
@@ -239,7 +242,8 @@ export default function App() {
             {copyNotice && <p className="alert" role="status">{copyNotice}</p>}
             {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
             <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
-            <button className="primary" onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
+            <p className="small-muted" role="status">{busy ? 'Đang tải ảnh đính kèm lên hệ thống…' : ''}</p>
+            <button className="primary" disabled={busy} onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
           <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
