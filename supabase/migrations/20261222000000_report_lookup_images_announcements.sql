@@ -24,7 +24,7 @@ with check (
 );
 
 -- Reset table grants, then grant only the operations/columns actually used by the app.
-revoke all on public.reports from anon, authenticated;
+revoke all on public.reports from public, anon, authenticated;
 grant select on public.reports to authenticated;
 grant insert (report_code, lookup_secret_hash, category, description, location_text, contact)
 on public.reports to anon, authenticated;
@@ -221,7 +221,7 @@ create table if not exists public.public_announcements (
 );
 
 alter table public.public_announcements enable row level security;
-revoke all on public.public_announcements from anon, authenticated;
+revoke all on public.public_announcements from public, anon, authenticated;
 grant select (id, category, title, content, is_published, created_at, updated_at, published_at)
 on public.public_announcements to anon, authenticated;
 grant insert, update, delete on public.public_announcements to authenticated;
