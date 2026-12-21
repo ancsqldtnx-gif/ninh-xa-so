@@ -43,12 +43,18 @@ export default function ReportImages({ reportCode }: { reportCode: string }) {
   }
 
   async function removeImage(path: string) {
-    if (!supabase || !window.confirm('Xóa vĩnh viễn ảnh đính kèm này?')) return
-    const { error } = await supabase.storage.from('report-images').remove([path])
-    if (error) setMessage('Không xóa được ảnh. Kiểm tra quyền quản trị.')
-    else {
+    if (!supabase || busy || !window.confirm('Xóa vĩnh viễn ảnh đính kèm này?')) return
+    setBusy(true)
+    setMessage('')
+    try {
+      const { error } = await supabase.storage.from('report-images').remove([path])
+      if (error) throw error
       setImages(current => current.filter(image => image.path !== path))
       setMessage('Đã xóa ảnh đính kèm.')
+    } catch {
+      setMessage('Không xóa được ảnh. Kiểm tra kết nối và quyền quản trị.')
+    } finally {
+      setBusy(false)
     }
   }
 
