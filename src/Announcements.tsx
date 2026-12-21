@@ -21,11 +21,9 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  async function checkAdmin() {
-    if (!supabase) return
-    const { data: userData } = await supabase.auth.getUser()
-    if (!userData.user) { setIsAdmin(false); return }
-    const { data } = await supabase.from('admin_members').select('user_id').eq('user_id', userData.user.id).maybeSingle()
+  async function checkAdmin(userId?: string) {
+    if (!supabase || !userId) { setIsAdmin(false); return }
+    const { data } = await supabase.from('admin_members').select('user_id').eq('user_id', userId).maybeSingle()
     setIsAdmin(Boolean(data))
   }
 
@@ -39,12 +37,14 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
   }
 
   useEffect(() => {
-    void checkAdmin()
-    void load()
     if (!supabase) return
-    const { data: listener } = supabase.auth.onAuthStateChange(() => {
-      void checkAdmin()
-      void load()
+    supabase.auth.getUser().then(({ data }) => { void checkAdmin(data.user?.id); void load() })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Defer database calls until after the auth callback returns to avoid locking the auth client.
+      Promise.resolve().then(async () => {
+        await checkAdmin(session?.user.id)
+        await load()
+      })
     })
     return () => listener.subscription.unsubscribe()
   }, [])
