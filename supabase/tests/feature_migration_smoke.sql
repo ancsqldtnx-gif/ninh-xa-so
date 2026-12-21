@@ -59,7 +59,8 @@ where title='Bản nháp kiểm thử';
 reset role;
 
 set role anon;
-do $$
+select set_config('request.jwt.claim.sub', '', false);
+do $
 begin
   if (select count(*) from public.public_announcements where title='Bản nháp kiểm thử') <> 1 then
     raise exception 'published announcement should be visible to anon';
