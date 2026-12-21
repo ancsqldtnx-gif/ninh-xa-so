@@ -115,7 +115,7 @@ values ('22222222-2222-4222-8222-222222222222');
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', false);
-do $
+do $nonadmin$
 declare
   affected integer;
 begin
@@ -139,7 +139,7 @@ begin
   if affected <> 0 then
     raise exception 'non-admin authenticated user must not publish announcements';
   end if;
-end $;
+end $nonadmin$;
 reset role;
 
 -- Admin publishes the reviewed notice; it then becomes visible to anon.
