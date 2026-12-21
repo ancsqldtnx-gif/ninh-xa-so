@@ -134,6 +134,17 @@ export default function App() {
     setHasUnsavedInput(false)
   }
 
+  function handleReportFormChange(e: FormEvent<HTMLFormElement>) {
+    const values = new FormData(e.currentTarget)
+    const fileInput = e.currentTarget.querySelector('input[type="file"]') as HTMLInputElement | null
+    setHasUnsavedInput(Boolean(
+      String(values.get('location') || '').trim() ||
+      String(values.get('description') || '').trim() ||
+      String(values.get('contact') || '').trim() ||
+      (fileInput?.files?.length ?? 0) > 0
+    ))
+  }
+
   function handleAppUpdate() {
     if (hasUnsavedInput || busy) {
       setInstallHelp('Đang có nội dung chưa gửi. Hãy gửi phản ánh hoặc sao lưu nội dung trước khi cập nhật ứng dụng.')
@@ -223,7 +234,7 @@ export default function App() {
             {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
             <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
             <button className="primary" onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
-          <form onSubmit={submitReport} onChange={() => setHasUnsavedInput(true)}>
+          <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
             <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
