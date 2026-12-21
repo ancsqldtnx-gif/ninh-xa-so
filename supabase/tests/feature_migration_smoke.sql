@@ -146,6 +146,9 @@ begin
   if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 0 then
     raise exception 'non-admin authenticated user must not read drafts';
   end if;
+  if (select count(*) from public.admin_members) <> 0 then
+    raise exception 'non-admin authenticated user must not read admin membership records';
+  end if;
   if (select count(*) from public.reports) <> 0 then
     raise exception 'non-admin authenticated user must not read reports';
   end if;
