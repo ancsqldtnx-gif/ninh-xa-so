@@ -237,19 +237,29 @@ export default function App() {
         setAdminCheckComplete(true)
         return
       }
-      const { data: userData, error: userError } = await supabase.auth.getUser()
-      if (userError || !userData.user) {
-        if (!cancelled) { setAdminCheckFailed(Boolean(userError)); setAdminCheckComplete(true) }
-        return
-      }
-      const { data, error } = await supabase.from('admin_members')
-        .select('user_id')
-        .eq('user_id', userData.user.id)
-        .maybeSingle()
-      if (!cancelled) {
-        setIsAdmin(!error && Boolean(data))
-        setAdminCheckFailed(Boolean(error))
-        setAdminCheckComplete(true)
+      try {
+        const { data: userData, error: userError } = await supabase.auth.getUser()
+        if (userError || !userData.user) {
+          if (!cancelled) {
+            setAdminCheckFailed(Boolean(userError))
+            setAdminCheckComplete(true)
+          }
+          return
+        }
+        const { data, error } = await supabase.from('admin_members')
+          .select('user_id')
+          .eq('user_id', userData.user.id)
+          .maybeSingle()
+        if (!cancelled) {
+          setIsAdmin(!error && Boolean(data))
+          setAdminCheckFailed(Boolean(error))
+          setAdminCheckComplete(true)
+        }
+      } catch {
+        if (!cancelled) {
+          setAdminCheckFailed(true)
+          setAdminCheckComplete(true)
+        }
       }
     }
     void verifyAdmin()
