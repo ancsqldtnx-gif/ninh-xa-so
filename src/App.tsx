@@ -111,7 +111,7 @@ export default function App() {
     for (const file of selectedImages) {
       try {
         const compressed = await compressReportImage(file)
-        const path = code + '/' + crypto.randomUUID() + '.jpg'
+        const path = code + '/' + secretHash + '/' + crypto.randomUUID() + '.jpg'
         const { error: imageError } = await supabase.storage.from('report-images').upload(path, compressed, {
           contentType: 'image/jpeg',
           cacheControl: '3600',
