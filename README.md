@@ -129,6 +129,8 @@ Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. H
 
 Trước khi chạy migration phải xác nhận chính xác Project Ref của Supabase mà Cloudflare production đang sử dụng. Migration chưa được áp dụng tự động và hiện vẫn chỉ nằm trên nhánh phát triển. Không chạy lên dự án có tên gần giống hoặc dự án staging khác. Sau khi áp dụng đúng dự án, dùng file `supabase/verify_report_features.sql` để kiểm tra quyền và chính sách RLS.
 
+Trình tự phát hành an toàn: (1) xác nhận đúng Project Ref; (2) áp dụng migration; (3) chạy `supabase/verify_report_features.sql`; (4) sau khi kiểm tra thành công mới triển khai frontend mới lên Cloudflare. Không triển khai frontend mới trước migration vì phiên bản mới gửi thêm cột `lookup_secret_hash`.
+
 Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực tuyến bằng cơ chế mới. Trong thời gian chuyển phiên bản, migration vẫn cho phép bản frontend cũ gửi phản ánh nhưng các bản gửi theo luồng cũ sẽ không có mã bí mật để tra cứu. Sau khi cập nhật xong frontend, phản ánh mới gửi bằng phiên bản mới sẽ có đủ hash mã bí mật.
 
 ### Lưu ý vận hành và quyền riêng tư
