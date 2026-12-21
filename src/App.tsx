@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import ReportLookup from './ReportLookup'
+import Announcements from './Announcements'
+import ReportImages from './ReportImages'
+import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
 const categories = ['An ninh, trật tự', 'Phòng cháy, chữa cháy', 'Vệ sinh môi trường', 'Trật tự đô thị', 'Giao thông', 'Đường, điện, thoát nước', 'Khác']
@@ -16,6 +20,10 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [reports, setReports] = useState<Report[]>([])
   const [filter, setFilter] = useState('all')
+  const [sentSecret, setSentSecret] = useState('')
+  const [selectedImages, setSelectedImages] = useState<File[]>([])
+  const [copyNotice, setCopyNotice] = useState('')
+  const [uploadNotice, setUploadNotice] = useState('')
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [installHelp, setInstallHelp] = useState('')
@@ -72,20 +80,64 @@ export default function App() {
       setNotice('Vui lòng mô tả ít nhất 15 ký tự và ghi vị trí đủ rõ.')
       return
     }
-    setBusy(true); setNotice('')
+    if (selectedImages.length > 5) {
+      setNotice('Chỉ được đính kèm tối đa 5 ảnh cho mỗi phản ánh.')
+      return
+    }
+    if (selectedImages.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
+      setNotice('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 15 MB mỗi ảnh.')
+      return
+    }
+
+    setBusy(true); setNotice(''); setUploadNotice(''); setCopyNotice('')
     const code = makeReportCode()
+    const secret = createLookupSecret()
+    const secretHash = await hashLookupSecret(secret)
     const { error } = await supabase.from('reports').insert({
       report_code: code,
+      lookup_secret_hash: secretHash,
       category: String(form.get('category')),
       description,
       location_text: location,
       contact: String(form.get('contact') || '').trim() || null
     })
+    if (error) {
+      setBusy(false)
+      setNotice('Chưa gửi được phản ánh. Nếu đây là lần nâng cấp đầu tiên, máy chủ cần được áp dụng bản cập nhật cơ sở dữ liệu.')
+      return
+    }
+
+    let failedImages = 0
+    for (const file of selectedImages) {
+      try {
+        const compressed = await compressReportImage(file)
+        const path = code + '/' + crypto.randomUUID() + '.jpg'
+        const { error: imageError } = await supabase.storage.from('report-images').upload(path, compressed, {
+          contentType: 'image/jpeg',
+          cacheControl: '3600',
+          upsert: false
+        })
+        if (imageError) failedImages += 1
+      } catch {
+        failedImages += 1
+      }
+    }
+
     setBusy(false)
-    if (error) setNotice('Chưa gửi được phản ánh. Vui lòng thử lại hoặc liên hệ TDP qua kênh trực tiếp.')
-    else {
-      setSentCode(code)
-      formElement.reset()
+    setSentCode(code)
+    setSentSecret(secret)
+    if (failedImages > 0) setUploadNotice('Phản ánh đã được gửi, nhưng ' + failedImages + ' ảnh chưa tải lên được. Anh/chị hãy lưu mã tiếp nhận và báo lại TDP khi cần bổ sung ảnh.')
+    else if (selectedImages.length > 0) setUploadNotice('Đã tải lên ' + selectedImages.length + ' ảnh. Ảnh được lưu riêng tư và chỉ quản trị viên được phân quyền xem.')
+    formElement.reset()
+    setSelectedImages([])
+  }
+
+  async function copyValue(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopyNotice(label + ' đã được sao chép.')
+    } catch {
+      setCopyNotice('Không thể tự sao chép trên trình duyệt này. Anh/chị hãy nhấn giữ mã để chọn và sao chép.')
     }
   }
 
@@ -144,7 +196,7 @@ export default function App() {
       {!isConfigured && <div className="alert warning">Ứng dụng chưa kết nối cơ sở dữ liệu. Hãy làm theo README để cấu hình Supabase trước khi nhận phản ánh thật.</div>}
       {notice && <div className="alert">{notice}</div>}
 
-      {tab === 'public' ? <section className="content-grid">
+      {tab === 'public' ? <><section className="content-grid">
         <div className="panel intro-panel">
           <p className="eyebrow">KÊNH TIẾP NHẬN PHẢN ÁNH</p><h2>Thông tin của anh/chị<br/>sẽ được tiếp nhận.</h2>
           <p>Hãy cung cấp nội dung và vị trí cụ thể. TDP sẽ xem xét, xác minh và phối hợp hoặc chuyển thông tin đến cơ quan có thẩm quyền.</p>
@@ -152,23 +204,40 @@ export default function App() {
           <div className="privacy-note"><span>⌑</span><p>Không đăng thông tin cá nhân, hình ảnh nhạy cảm hoặc cáo buộc chưa được kiểm chứng lên nơi công cộng. Chỉ cung cấp thông tin cần thiết trong biểu mẫu.</p></div>
         </div>
         <div className="panel form-panel">
-          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div><p className="small-muted">Hãy lưu mã này để đối chiếu khi liên hệ TDP. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p><button className="primary" onClick={() => setSentCode('')}>Gửi phản ánh khác</button></div> :
+          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
+            <button className="outline copy-button" onClick={() => void copyValue(sentCode, 'Mã tiếp nhận')}>Sao chép mã tiếp nhận</button>
+            <p>Mã bí mật tra cứu (chỉ hiển thị lần này):</p><div className="code-box secret-code">{sentSecret}</div>
+            <button className="outline copy-button" onClick={() => void copyValue(sentSecret, 'Mã bí mật')}>Sao chép mã bí mật</button>
+            <button className="primary copy-combined" onClick={() => void copyValue('Mã tiếp nhận: ' + sentCode + '\\nMã bí mật: ' + sentSecret, 'Hai mã')}>Sao chép cả hai mã</button>
+            {copyNotice && <p className="alert" role="status">{copyNotice}</p>}
+            {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
+            <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
+            <button className="primary" onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
           <form onSubmit={submitReport}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
             <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
             <label>Nội dung phản ánh *</label><textarea name="description" required minLength={15} rows={5} placeholder="Mô tả sự việc, thời điểm và tình trạng hiện tại. Tránh suy đoán hoặc nêu thông tin không kiểm chứng." />
+            <label>Ảnh minh họa (không bắt buộc, tối đa 5 ảnh)</label>
+            <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple onChange={e => {
+              const files = Array.from(e.target.files ?? [])
+              if (files.length > 5) { setNotice('Chỉ được chọn tối đa 5 ảnh.'); e.target.value = ''; setSelectedImages([]); return }
+              setSelectedImages(files); setNotice('')
+            }} />
+            <p className="small-muted">Nhận JPG, PNG, WebP; tối đa 15 MB/ảnh trước nén. Ảnh được nén trước khi tải lên và chỉ quản trị viên được phân quyền xem.</p>
+            {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
             <label>Thông tin liên hệ (không bắt buộc)</label><input name="contact" placeholder="Số điện thoại hoặc cách liên hệ" />
             <p className="consent">Khi gửi, anh/chị xác nhận thông tin cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận sử dụng nhằm xử lý phản ánh.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
         </div>
-      </section> : <section className="admin-area">
+      </section><ReportLookup /><Announcements /></> : <section className="admin-area">
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
         <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
-          {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
+          {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
         </div>}
+        {sessionEmail && <Announcements showAdminTools />}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>
