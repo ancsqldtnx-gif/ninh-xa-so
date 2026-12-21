@@ -29,12 +29,12 @@ grant insert (report_code, lookup_secret_hash, category, description, location_t
 on public.reports to anon, authenticated;
 
 -- Private helper schema is not intended to be exposed through the public API.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to anon, authenticated;
+create schema if not exists ninh_xa_internal;
+revoke all on schema ninh_xa_internal from public, anon, authenticated;
+grant usage on schema ninh_xa_internal to anon, authenticated;
 
 -- Safe membership predicate for RLS policies. It avoids requiring anon to SELECT admin_members.
-create or replace function private.current_user_is_admin()
+create or replace function ninh_xa_internal.current_user_is_admin()
 returns boolean
 language sql
 stable
@@ -47,8 +47,8 @@ as $$
   );
 $$;
 
-revoke all on function private.current_user_is_admin() from public, anon, authenticated;
-grant execute on function private.current_user_is_admin() to anon, authenticated;
+revoke all on function ninh_xa_internal.current_user_is_admin() from public, anon, authenticated;
+grant execute on function ninh_xa_internal.current_user_is_admin() to anon, authenticated;
 
 -- Return status metadata only, and only when the high-entropy secret hash matches.
 create or replace function public.lookup_report_status(p_report_code text, p_secret_hash text)
@@ -69,7 +69,7 @@ revoke all on function public.lookup_report_status(text, text) from public, anon
 grant execute on function public.lookup_report_status(text, text) to anon, authenticated;
 
 -- Serialize uploads for a report and enforce a maximum of five private image objects.
-create or replace function private.report_image_upload_allowed(p_code text, p_secret_hash text)
+create or replace function ninh_xa_internal.report_image_upload_allowed(p_code text, p_secret_hash text)
 returns boolean
 language plpgsql
 security definer
@@ -97,8 +97,8 @@ begin
 end;
 $$;
 
-revoke all on function private.report_image_upload_allowed(text, text) from public, anon, authenticated;
-grant execute on function private.report_image_upload_allowed(text, text) to anon, authenticated;
+revoke all on function ninh_xa_internal.report_image_upload_allowed(text, text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.report_image_upload_allowed(text, text) to anon, authenticated;
 
 -- Private image bucket: no public reads, max 5 MiB per image.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -121,7 +121,7 @@ to anon, authenticated
 with check (
   bucket_id = 'report-images'
   and array_length(storage.foldername(name), 1) = 2
-  and private.report_image_upload_allowed(
+  and ninh_xa_internal.report_image_upload_allowed(
     (storage.foldername(name))[1],
     (storage.foldername(name))[2]
   )
@@ -133,7 +133,7 @@ on storage.objects for select
 to authenticated
 using (
   bucket_id = 'report-images'
-  and private.current_user_is_admin()
+  and ninh_xa_internal.current_user_is_admin()
 );
 
 drop policy if exists "admins can delete report images" on storage.objects;
@@ -142,7 +142,7 @@ on storage.objects for delete
 to authenticated
 using (
   bucket_id = 'report-images'
-  and private.current_user_is_admin()
+  and ninh_xa_internal.current_user_is_admin()
 );
 
 -- Draft announcements remain private; only published notices are public.
@@ -170,7 +170,7 @@ on public.public_announcements for select
 to anon, authenticated
 using (
   is_published = true
-  or private.current_user_is_admin()
+  or ninh_xa_internal.current_user_is_admin()
 );
 
 drop policy if exists "admins can create announcements" on public.public_announcements;
@@ -178,7 +178,7 @@ create policy "admins can create announcements"
 on public.public_announcements for insert
 to authenticated
 with check (
-  private.current_user_is_admin()
+  ninh_xa_internal.current_user_is_admin()
   and (created_by is null or created_by = (select auth.uid()))
 );
 
@@ -186,9 +186,9 @@ drop policy if exists "admins can update announcements" on public.public_announc
 create policy "admins can update announcements"
 on public.public_announcements for update
 to authenticated
-using (private.current_user_is_admin())
+using (ninh_xa_internal.current_user_is_admin())
 with check (
-  private.current_user_is_admin()
+  ninh_xa_internal.current_user_is_admin()
   and (created_by is null or created_by = (select auth.uid()))
 );
 
@@ -196,7 +196,7 @@ drop policy if exists "admins can delete announcements" on public.public_announc
 create policy "admins can delete announcements"
 on public.public_announcements for delete
 to authenticated
-using (private.current_user_is_admin());
+using (ninh_xa_internal.current_user_is_admin());
 
 drop trigger if exists public_announcements_set_updated_at on public.public_announcements;
 create trigger public_announcements_set_updated_at
