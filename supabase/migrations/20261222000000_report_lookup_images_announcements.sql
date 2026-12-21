@@ -122,6 +122,20 @@ using (
   )
 );
 
+grant delete on storage.objects to authenticated;
+
+drop policy if exists "admins can delete report images" on storage.objects;
+create policy "admins can delete report images"
+on storage.objects for delete
+to authenticated
+using (
+  bucket_id = 'report-images'
+  and exists (
+    select 1 from public.admin_members m
+    where m.user_id = (select auth.uid())
+  )
+);
+
 -- Separate public notice board. A notice is private until an admin publishes it.
 create table if not exists public.public_announcements (
   id uuid primary key default gen_random_uuid(),
