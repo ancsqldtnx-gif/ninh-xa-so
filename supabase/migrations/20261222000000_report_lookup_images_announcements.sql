@@ -208,7 +208,7 @@ create or replace function ninh_xa_internal.unpublish_announcement_on_content_ch
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $function$
 begin
   if new.category is distinct from old.category
     or new.title is distinct from old.title
@@ -218,7 +218,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 revoke all on function ninh_xa_internal.unpublish_announcement_on_content_change() from public, anon, authenticated;
 
