@@ -144,6 +144,7 @@ export default function App() {
       String(values.get('location') || '').trim() ||
       String(values.get('description') || '').trim() ||
       String(values.get('contact') || '').trim() ||
+      String(values.get('category') || categories[0]) !== categories[0] ||
       (fileInput?.files?.length ?? 0) > 0
     ))
   }
