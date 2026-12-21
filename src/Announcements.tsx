@@ -112,12 +112,14 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
     else { setMessage('Đã xóa thông báo.'); await load() }
   }
 
+  const visibleItems = showAdminTools && isAdmin ? items : items.filter(item => item.is_published)
+
   return <section className="announcements-section">
     <div className="panel announcements-panel">
       <p className="eyebrow">TIN TỨC · THÔNG BÁO</p>
       <h2>Bảng tin TDP Ninh Xá</h2>
-      {items.length === 0 ? <div className="empty">Chưa có thông báo được duyệt đăng.</div> :
-        <div className="announcement-list">{items.map(item => <article className="announcement-card" key={item.id}>
+      {visibleItems.length === 0 ? <div className="empty">Chưa có thông báo được duyệt đăng.</div> :
+        <div className="announcement-list">{visibleItems.map(item => <article className="announcement-card" key={item.id}>
           <div className="announcement-meta"><span>{item.category}</span><time>{new Date(item.published_at ?? item.created_at).toLocaleDateString('vi-VN')}</time></div>
           <h3>{item.title}</h3>
           <p>{item.content}</p>
