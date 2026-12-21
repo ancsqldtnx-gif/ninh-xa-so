@@ -24,6 +24,7 @@ export default function App() {
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [copyNotice, setCopyNotice] = useState('')
   const [uploadNotice, setUploadNotice] = useState('')
+  const [hasUnsavedInput, setHasUnsavedInput] = useState(false)
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [installHelp, setInstallHelp] = useState('')
@@ -130,6 +131,15 @@ export default function App() {
     else if (selectedImages.length > 0) setUploadNotice('Đã tải lên ' + selectedImages.length + ' ảnh. Ảnh được lưu riêng tư và chỉ quản trị viên được phân quyền xem.')
     formElement.reset()
     setSelectedImages([])
+    setHasUnsavedInput(false)
+  }
+
+  function handleAppUpdate() {
+    if (hasUnsavedInput || busy) {
+      setInstallHelp('Đang có nội dung chưa gửi. Hãy gửi phản ánh hoặc sao lưu nội dung trước khi cập nhật ứng dụng.')
+      return
+    }
+    void updateServiceWorker(true)
   }
 
   async function copyValue(value: string, label: string) {
@@ -178,7 +188,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button>{needRefresh[0] && <button className="update-hint" onClick={() => void updateServiceWorker(true)}>Cập nhật ứng dụng</button>}</div>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button>{needRefresh[0] && <button className="update-hint" onClick={handleAppUpdate} disabled={busy}>Cập nhật ứng dụng</button>}</div>
     </header>
     {installHelp && <div className="alert install-help" role="status">{installHelp}</div>}
 
@@ -213,7 +223,7 @@ export default function App() {
             {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
             <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
             <button className="primary" onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
-          <form onSubmit={submitReport}>
+          <form onSubmit={submitReport} onChange={() => setHasUnsavedInput(true)}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
             <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
