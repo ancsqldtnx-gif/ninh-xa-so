@@ -167,7 +167,7 @@ update public.public_announcements
 set title = 'Bản nháp sau chỉnh sửa', content = 'Nội dung đã thay đổi.',
     is_published = true, published_at = now()
 where title = 'Bản nháp kiểm thử';
-do $
+do $assert$
 begin
   if not exists (
     select 1 from public.public_announcements
@@ -176,17 +176,17 @@ begin
   ) then
     raise exception 'editing announcement content must force it back to draft';
   end if;
-end $;
+end $assert$;
 reset role;
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-do $
+do $assert$
 begin
   if (select count(*) from public.public_announcements where title = 'Bản nháp sau chỉnh sửa') <> 0 then
     raise exception 'edited announcement must remain hidden until re-approved';
   end if;
-end $;
+end $assert$;
 reset role;
 
 -- A second explicit publish makes the edited content visible.
@@ -199,10 +199,10 @@ reset role;
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-do $
+do $assert$
 begin
   if (select count(*) from public.public_announcements where title = 'Bản nháp sau chỉnh sửa') <> 1 then
     raise exception 're-approved edited announcement should be visible to anon';
   end if;
-end $;
+end $assert$;
 reset role;
