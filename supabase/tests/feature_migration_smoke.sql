@@ -1,18 +1,20 @@
--- Verify the migration removed direct anonymous table access before deliberately
--- restoring a stale grant/policy to prove restrictive RLS still blocks accidental exposure.
-do $
-begin
-  if has_table_privilege('anon', 'public.reports', 'SELECT') then
-    raise exception 'anon must not retain table-level SELECT on reports';
-  end if;
-  if has_table_privilege('anon', 'public.reports', 'DELETE') then
-    raise exception 'anon must not retain DELETE on reports';
-  end if;
-end $;
-grant select on public.reports to anon;
+\set ON_ERROR_STOP on
 
--- Deliberately simulate stale permissive policies from an older deployment.
--- Restrictive policies in the migration must still protect all sensitive rows.
+-- Verify least-privilege grants before deliberately restoring a stale grant.
+DO $grantcheck$
+BEGIN
+  IF has_table_privilege('anon', 'public.reports', 'SELECT') THEN
+    RAISE EXCEPTION 'anon must not retain table-level SELECT on reports';
+  END IF;
+  IF has_table_privilege('anon', 'public.reports', 'DELETE') THEN
+    RAISE EXCEPTION 'anon must not retain DELETE on reports';
+  END IF;
+END
+$grantcheck$;
+
+-- Simulate a stale SELECT grant and permissive policies left by an older deployment.
+-- Restrictive policies must still prevent data exposure and unauthorized writes.
+GRANT SELECT ON public.reports TO anon;
 create policy "ci broad reports read" on public.reports for select to anon using (true);
 create policy "ci broad reports update" on public.reports for update to authenticated using (true) with check (true);
 create policy "ci broad storage read" on storage.objects for select to anon using (true);
@@ -20,13 +22,16 @@ create policy "ci broad storage insert" on storage.objects for insert to anon wi
 create policy "ci broad announcements read" on public.public_announcements for select to anon using (true);
 create policy "ci broad announcements update" on public.public_announcements for update to authenticated using (true) with check (true);
 
-\set ON_ERROR_STOP on
-
 -- Anonymous users must not be able to read reports or insert server-controlled columns.
 do $$
 begin
-  if has_table_privilege('anon', 'public.reports', 'SELECT') then
-    raise exception 'anon must not SELECT reports';
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'reports'
+      and policyname = 'restrict report reads to admins'
+      and permissive = 'RESTRICTIVE'
+  ) then
+    raise exception 'restrictive report read fence is missing';
   end if;
   if has_column_privilege('anon', 'public.reports', 'status', 'INSERT') then
     raise exception 'anon must not INSERT report status';
