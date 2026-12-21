@@ -51,6 +51,21 @@ $$;
 revoke all on function ninh_xa_internal.current_user_is_admin() from public, anon, authenticated;
 grant execute on function ninh_xa_internal.current_user_is_admin() to anon, authenticated;
 
+-- Restrictive policies are a safety fence: a forgotten permissive policy from an
+-- older deployment must not make private reports readable or writable by non-admins.
+drop policy if exists "restrict report reads to admins" on public.reports;
+create policy "restrict report reads to admins"
+on public.reports as restrictive for select
+to anon, authenticated
+using (ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict report updates to admins" on public.reports;
+create policy "restrict report updates to admins"
+on public.reports as restrictive for update
+to anon, authenticated
+using (ninh_xa_internal.current_user_is_admin())
+with check (ninh_xa_internal.current_user_is_admin());
+
 -- Return status metadata only, and only when the high-entropy secret hash matches.
 create or replace function public.lookup_report_status(p_report_code text, p_secret_hash text)
 returns table(report_code text, status text, updated_at timestamptz)
@@ -305,19 +320,6 @@ where is_published = true;
 
 -- Restrictive policies are a safety fence: a forgotten permissive policy from an
 -- older deployment must not make private reports readable or writable by non-admins.
-drop policy if exists "restrict report reads to admins" on public.reports;
-create policy "restrict report reads to admins"
-on public.reports as restrictive for select
-to anon, authenticated
-using (ninh_xa_internal.current_user_is_admin());
-
-drop policy if exists "restrict report updates to admins" on public.reports;
-create policy "restrict report updates to admins"
-on public.reports as restrictive for update
-to anon, authenticated
-using (ninh_xa_internal.current_user_is_admin())
-with check (ninh_xa_internal.current_user_is_admin());
-
 drop policy if exists "restrict report inserts to valid citizen fields" on public.reports;
 create policy "restrict report inserts to valid citizen fields"
 on public.reports as restrictive for insert
