@@ -152,7 +152,7 @@ export default function App() {
 
   async function loadReports() {
     if (!supabase) return
-    const { data, error } = await supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(200)
+    const { data, error } = await supabase.from('reports').select('id,report_code,category,description,location_text,contact,status,created_at,updated_at').order('created_at', { ascending: false }).limit(200)
     if (error) setNotice('Không tải được danh sách. Tài khoản có thể chưa được cấp quyền quản trị.')
     else setReports((data ?? []) as Report[])
   }
