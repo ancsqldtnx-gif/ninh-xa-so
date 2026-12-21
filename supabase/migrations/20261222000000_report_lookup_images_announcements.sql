@@ -44,26 +44,47 @@ grant execute on function public.lookup_report_status(text, text) to anon, authe
 comment on function public.lookup_report_status(text, text) is
   'Public status-only lookup requiring a high-entropy secret hash; never returns report content or reporter data.';
 
--- Private helper used only by Storage RLS to verify the report-code folder.
+-- Restrict anonymous inserts to citizen-supplied fields; status and timestamps stay database-controlled.
+revoke insert on public.reports from anon;
+grant insert (report_code, lookup_secret_hash, category, description, location_text, contact)
+on public.reports to anon;
+
+-- Private helper used only by Storage RLS. It locks the report row so concurrent
+-- uploads cannot bypass the server-side five-image limit for the same report.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to anon, authenticated;
 
-create or replace function private.report_code_exists(p_code text)
+create or replace function private.report_image_upload_allowed(p_code text, p_secret_hash text)
 returns boolean
-language sql
-stable
+language plpgsql
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1 from public.reports r
-    where r.report_code = p_code
-  );
+declare
+  image_count bigint;
+begin
+  perform 1
+  from public.reports r
+  where r.report_code = p_code
+    and r.lookup_secret_hash = p_secret_hash
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
+  select count(*) into image_count
+  from storage.objects o
+  where o.bucket_id = 'report-images'
+    and split_part(o.name, '/', 1) = p_code;
+
+  return image_count < 5;
+end;
 $$;
 
-revoke all on function private.report_code_exists(text) from public, anon, authenticated;
-grant execute on function private.report_code_exists(text) to anon, authenticated;
+revoke all on function private.report_image_upload_allowed(text, text) from public, anon, authenticated;
+grant execute on function private.report_image_upload_allowed(text, text) to anon, authenticated;
 
 -- Private image bucket: no public reads, max 5 MiB per image.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -85,8 +106,8 @@ on storage.objects for insert
 to anon, authenticated
 with check (
   bucket_id = 'report-images'
-  and array_length(storage.foldername(name), 1) = 1
-  and private.report_code_exists((storage.foldername(name))[1])
+  and array_length(storage.foldername(name), 1) = 2
+  and private.report_image_upload_allowed((storage.foldername(name))[1], (storage.foldername(name))[2])
 );
 
 drop policy if exists "admins can read report images" on storage.objects;
@@ -181,6 +202,3 @@ create index if not exists public_announcements_published_created_idx
 on public.public_announcements (published_at desc, created_at desc)
 where is_published = true;
 
-create index if not exists reports_lookup_code_idx
-on public.reports (report_code)
-where lookup_secret_hash is not null;
