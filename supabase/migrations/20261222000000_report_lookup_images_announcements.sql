@@ -203,6 +203,30 @@ create trigger public_announcements_set_updated_at
 before update on public.public_announcements
 for each row execute function public.set_updated_at();
 
+-- Enforce re-review at the database layer: changing public-facing text always unpublishes it.
+create or replace function ninh_xa_internal.unpublish_announcement_on_content_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.category is distinct from old.category
+    or new.title is distinct from old.title
+    or new.content is distinct from old.content then
+    new.is_published := false;
+    new.published_at := null;
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function ninh_xa_internal.unpublish_announcement_on_content_change() from public, anon, authenticated;
+
+drop trigger if exists public_announcements_unpublish_on_content_change on public.public_announcements;
+create trigger public_announcements_unpublish_on_content_change
+before update on public.public_announcements
+for each row execute function ninh_xa_internal.unpublish_announcement_on_content_change();
+
 create index if not exists public_announcements_published_created_idx
 on public.public_announcements (published_at desc, created_at desc)
 where is_published = true;
