@@ -127,7 +127,7 @@ Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. H
 
 `supabase/migrations/20261222000000_report_lookup_images_announcements.sql`
 
-Trước khi chạy migration phải xác nhận chính xác Project Ref của Supabase mà Cloudflare production đang sử dụng. Migration chưa được áp dụng tự động và hiện vẫn chỉ nằm trên nhánh phát triển. Không chạy lên dự án có tên gần giống hoặc dự án staging khác.
+Trước khi chạy migration phải xác nhận chính xác Project Ref của Supabase mà Cloudflare production đang sử dụng. Migration chưa được áp dụng tự động và hiện vẫn chỉ nằm trên nhánh phát triển. Không chạy lên dự án có tên gần giống hoặc dự án staging khác. Sau khi áp dụng đúng dự án, dùng file `supabase/verify_report_features.sql` để kiểm tra quyền và chính sách RLS.
 
 Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực tuyến bằng cơ chế mới. Trong thời gian chuyển phiên bản, migration vẫn cho phép bản frontend cũ gửi phản ánh nhưng các bản gửi theo luồng cũ sẽ không có mã bí mật để tra cứu. Sau khi cập nhật xong frontend, phản ánh mới gửi bằng phiên bản mới sẽ có đủ hash mã bí mật.
 
