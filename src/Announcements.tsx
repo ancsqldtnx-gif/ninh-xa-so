@@ -38,7 +38,11 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getUser().then(({ data }) => { void checkAdmin(data.user?.id); void load() })
+    void (async () => {
+      const { data } = await supabase.auth.getUser()
+      await checkAdmin(data.user?.id)
+      await load()
+    })()
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       Promise.resolve().then(async () => {
         await checkAdmin(session?.user.id)
