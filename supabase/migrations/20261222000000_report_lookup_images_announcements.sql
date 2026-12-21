@@ -52,6 +52,20 @@ $$;
 revoke all on function ninh_xa_internal.current_user_is_admin() from public, anon, authenticated;
 grant execute on function ninh_xa_internal.current_user_is_admin() to anon, authenticated;
 
+-- Restrictive policies fence stale permissive policies left by earlier deployments.
+drop policy if exists "restrict report reads to admins" on public.reports;
+create policy "restrict report reads to admins"
+on public.reports as restrictive for select
+to anon, authenticated
+using (ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict report updates to admins" on public.reports;
+create policy "restrict report updates to admins"
+on public.reports as restrictive for update
+to anon, authenticated
+using (ninh_xa_internal.current_user_is_admin())
+with check (ninh_xa_internal.current_user_is_admin());
+
 -- Restrictive policies are a safety fence: a forgotten permissive policy from an
 -- older deployment must not make private reports readable or writable by non-admins.
 drop policy if exists "restrict report reads to admins" on public.reports;
@@ -162,6 +176,40 @@ using (
   and ninh_xa_internal.current_user_is_admin()
 );
 
+drop policy if exists "restrict report image reads" on storage.objects;
+create policy "restrict report image reads"
+on storage.objects as restrictive for select
+to anon, authenticated
+using (bucket_id <> 'report-images' or ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict report image uploads" on storage.objects;
+create policy "restrict report image uploads"
+on storage.objects as restrictive for insert
+to anon, authenticated
+with check (
+  bucket_id <> 'report-images'
+  or (
+    array_length(storage.foldername(name), 1) = 2
+    and ninh_xa_internal.report_image_upload_allowed(
+      (storage.foldername(name))[1],
+      (storage.foldername(name))[2]
+    )
+  )
+);
+
+drop policy if exists "restrict report image updates" on storage.objects;
+create policy "restrict report image updates"
+on storage.objects as restrictive for update
+to anon, authenticated
+using (bucket_id <> 'report-images' or ninh_xa_internal.current_user_is_admin())
+with check (bucket_id <> 'report-images' or ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict report image deletes" on storage.objects;
+create policy "restrict report image deletes"
+on storage.objects as restrictive for delete
+to anon, authenticated
+using (bucket_id <> 'report-images' or ninh_xa_internal.current_user_is_admin());
+
 -- Restrictive Storage policies prevent older permissive bucket policies from
 -- bypassing the report-code + secret check or exposing private attachments.
 drop policy if exists "restrict report image reads" on storage.objects;
@@ -249,6 +297,37 @@ with check (
 drop policy if exists "admins can delete announcements" on public.public_announcements;
 create policy "admins can delete announcements"
 on public.public_announcements for delete
+to authenticated
+using (ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict announcement reads" on public.public_announcements;
+create policy "restrict announcement reads"
+on public.public_announcements as restrictive for select
+to anon, authenticated
+using (is_published = true or ninh_xa_internal.current_user_is_admin());
+
+drop policy if exists "restrict announcement inserts" on public.public_announcements;
+create policy "restrict announcement inserts"
+on public.public_announcements as restrictive for insert
+to authenticated
+with check (
+  ninh_xa_internal.current_user_is_admin()
+  and (created_by is null or created_by = (select auth.uid()))
+);
+
+drop policy if exists "restrict announcement updates" on public.public_announcements;
+create policy "restrict announcement updates"
+on public.public_announcements as restrictive for update
+to authenticated
+using (ninh_xa_internal.current_user_is_admin())
+with check (
+  ninh_xa_internal.current_user_is_admin()
+  and (created_by is null or created_by = (select auth.uid()))
+);
+
+drop policy if exists "restrict announcement deletes" on public.public_announcements;
+create policy "restrict announcement deletes"
+on public.public_announcements as restrictive for delete
 to authenticated
 using (ninh_xa_internal.current_user_is_admin());
 
