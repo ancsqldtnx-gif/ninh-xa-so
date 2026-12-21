@@ -10,36 +10,36 @@ export default function ReportImages({ reportCode }: { reportCode: string }) {
   const [busy, setBusy] = useState(false)
 
   async function loadImages() {
-    if (!supabase) return
+    if (!supabase || busy) return
     setBusy(true)
     setMessage('')
-    const { data: folders, error } = await supabase.storage.from('report-images').list(reportCode, { limit: 5 })
-    if (error) {
-      setMessage('Không tải được ảnh. Có thể Storage chưa được cấu hình.')
-      setBusy(false)
-      return
-    }
-    const paths: string[] = []
-    for (const folder of folders ?? []) {
-      if (folder.id !== null) continue
-      const { data: files, error: listError } = await supabase.storage.from('report-images').list(reportCode + '/' + folder.name, { limit: 5 })
-      if (listError) continue
-      for (const file of files ?? []) {
-        if (file.id) paths.push(reportCode + '/' + folder.name + '/' + file.name)
+    try {
+      const { data: folders, error } = await supabase.storage.from('report-images').list(reportCode, { limit: 5 })
+      if (error) throw error
+      const paths: string[] = []
+      for (const folder of folders ?? []) {
+        if (folder.id !== null) continue
+        const { data: files, error: listError } = await supabase.storage.from('report-images').list(reportCode + '/' + folder.name, { limit: 5 })
+        if (listError) throw listError
+        for (const file of files ?? []) {
+          if (file.id) paths.push(reportCode + '/' + folder.name + '/' + file.name)
+        }
       }
-    }
-    if (paths.length === 0) {
-      setImages([])
+      if (paths.length === 0) {
+        setImages([])
+        setLoaded(true)
+        setMessage('Không có ảnh đính kèm.')
+        return
+      }
+      const { data: signed, error: signedError } = await supabase.storage.from('report-images').createSignedUrls(paths, 300)
+      if (signedError) throw signedError
+      setImages((signed ?? []).flatMap((item, index) => item.signedUrl ? [{ path: paths[index], url: item.signedUrl }] : []))
       setLoaded(true)
-      setMessage('Không có ảnh đính kèm.')
+    } catch {
+      setMessage('Không tải được ảnh. Kiểm tra kết nối và quyền quản trị Storage.')
+    } finally {
       setBusy(false)
-      return
     }
-    const { data: signed, error: signedError } = await supabase.storage.from('report-images').createSignedUrls(paths, 300)
-    if (signedError) setMessage('Không tạo được liên kết xem ảnh.')
-    else setImages((signed ?? []).flatMap((item, index) => item.signedUrl ? [{ path: paths[index], url: item.signedUrl }] : []))
-    setLoaded(true)
-    setBusy(false)
   }
 
   async function removeImage(path: string) {
