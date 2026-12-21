@@ -1,0 +1,110 @@
+# NINH XÁ SỐ — PWA MVP
+
+Ứng dụng web cài được lên màn hình chính (PWA), gồm:
+- Cổng người dân gửi phản ánh.
+- Cấp mã tiếp nhận ngẫu nhiên.
+- Khu vực quản trị đăng nhập email/mật khẩu.
+- Quản trị viên xem danh sách và cập nhật trạng thái.
+- RLS: người dân chỉ được gửi; không được đọc danh sách phản ánh.
+- Không có chức năng công khai danh tính người gửi.
+
+## 1. Chuẩn bị tài khoản miễn phí
+
+Tạo tài khoản:
+1. GitHub: https://github.com
+2. Supabase: https://supabase.com
+3. Cloudflare: https://cloudflare.com
+
+Không nhập mật khẩu, service-role key hoặc thông tin nhạy cảm vào mã nguồn hay gửi trong chat.
+
+## 2. Tạo cơ sở dữ liệu Supabase
+
+1. Tạo một project Supabase trên gói Free, chọn region gần Việt Nam nhất trong danh sách được cung cấp.
+2. Vào **SQL Editor** → **New query**.
+3. Mở file `supabase/schema.sql`, sao chép toàn bộ và chạy.
+4. Vào **Project Settings → API** (hoặc API Keys), lấy Project URL và publishable key (hoặc anon key cũ).
+5. Vào **Authentication → Users**, tạo người dùng quản trị bằng email/mật khẩu.
+6. Sao chép UUID của người dùng vừa tạo.
+7. Quay lại SQL Editor, chạy câu lệnh sau và thay UUID:
+   ```sql
+   insert into public.admin_members (user_id)
+   values ('UUID-TAI-KHOAN-QUAN-TRI');
+   ```
+8. Không tạo tài khoản đăng ký công khai cho quản trị. Chỉ thêm người được ủy quyền vào `admin_members`.
+
+## 3. Chạy thử trên máy
+
+Cần cài Node.js bản LTS: https://nodejs.org
+
+1. Giải nén thư mục dự án.
+2. Sao chép `.env.example` thành `.env.local`.
+3. Điền hai giá trị:
+   ```env
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
+   ```
+   Chỉ dùng publishable/anon key ở frontend. TUYỆT ĐỐI KHÔNG dùng `service_role` hoặc secret key.
+4. Mở Terminal tại thư mục dự án:
+   ```bash
+   npm install
+   npm run dev
+   ```
+5. Mở địa chỉ localhost mà Vite hiển thị.
+
+## 4. Đưa mã nguồn lên GitHub
+
+1. Tạo repository mới tên `ninh-xa-so`.
+2. Chọn **Private** trong giai đoạn thử nghiệm nếu dữ liệu nghiệp vụ/chính sách nội bộ chưa được duyệt công khai.
+3. Đưa toàn bộ mã nguồn lên repository. Không đưa `.env.local` lên GitHub.
+4. Nếu dùng Git trên máy:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial Ninh Xa So PWA MVP"
+   git branch -M main
+   git remote add origin https://github.com/USERNAME/ninh-xa-so.git
+   git push -u origin main
+   ```
+
+## 5. Deploy miễn phí bằng Cloudflare Pages
+
+1. Mở Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git.
+2. Chọn repository `ninh-xa-so`.
+3. Framework preset: **Vite**.
+4. Build command: `npm run build`.
+5. Build output directory: `dist`.
+6. Thêm Environment Variables:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+7. Deploy. Cloudflare sẽ cấp địa chỉ `*.pages.dev`.
+8. Mỗi lần push commit mới lên nhánh main, Cloudflare tự build/deploy lại.
+
+## 6. Cài như ứng dụng
+
+- Android/Chrome: mở website → menu ⋮ → Install app / Add to Home screen.
+- iPhone/iPad: mở bằng Safari → Share → Add to Home Screen → bật Open as Web App nếu có.
+- Máy tính: Chrome/Edge có thể hiện biểu tượng Install trên thanh địa chỉ hoặc trong menu.
+
+PWA cần HTTPS khi triển khai. Chế độ cài đặt không biến website thành ứng dụng native và dữ liệu vẫn cần mạng để đồng bộ.
+
+## 7. Kiểm thử bắt buộc trước khi dùng thật
+
+- Gửi thử một phản ánh giả từ cửa sổ ẩn danh.
+- Xác nhận có mã tiếp nhận.
+- Đăng nhập quản trị, xác nhận nhìn thấy phản ánh.
+- Cập nhật trạng thái và tải lại trang.
+- Đăng xuất, thử mở khu quản trị.
+- Kiểm tra người chưa đăng nhập không thể đọc bảng `reports` qua API.
+- Kiểm tra tài khoản thường (nếu có) không thể đọc hoặc cập nhật phản ánh.
+
+## 8. Giới hạn của bản 0.1
+
+- Chưa có ảnh/video đính kèm, bản đồ, thông báo đẩy, tra cứu trạng thái công khai, phân công cán bộ, nhật ký thao tác chi tiết.
+- Mã tiếp nhận hiện chỉ hiển thị ngay sau khi gửi; người dân cần lưu mã và liên hệ TDP để đối chiếu.
+- Chưa có quy trình chống spam nâng cao/rate limit. Trước khi mở công khai rộng rãi cần bổ sung chống spam, sao lưu, chính sách lưu trữ/xóa dữ liệu, thông báo quyền riêng tư và đầu mối tiếp nhận.
+- Không nhập hồ sơ vụ việc nhạy cảm, dữ liệu điều tra, thông tin định danh không cần thiết hoặc dữ liệu chưa được phép thu thập lên hệ thống.
+- Đây là công cụ tiếp nhận/phối hợp, không thay thế hệ thống nghiệp vụ chính thức của cơ quan có thẩm quyền.
+
+## 9. Cấu hình chi phí
+
+Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. Hạn mức, chính sách và khả năng tạm dừng dự án có thể thay đổi. Theo dõi dung lượng, lưu lượng và trạng thái dự án Supabase/Cloudflare thường xuyên. Không bật dịch vụ trả phí hoặc thêm phương thức thanh toán nếu chưa được phê duyệt.
