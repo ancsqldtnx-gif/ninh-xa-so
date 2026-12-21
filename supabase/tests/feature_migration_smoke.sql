@@ -79,12 +79,12 @@ reset role;
 
 -- Even a stale broad SELECT policy must not expose private report records to anon.
 set role anon;
-do $
+do $anoncheck$
 begin
   if (select count(*) from public.reports) <> 0 then
     raise exception 'restrictive RLS must block anonymous report reads even with a stale permissive policy';
   end if;
-end $;
+end $anoncheck$;
 reset role;
 
 -- Correct secret returns only the allowed status row; a wrong secret returns nothing.
