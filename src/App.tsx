@@ -85,7 +85,7 @@ export default function App() {
       setNotice('Chỉ được đính kèm tối đa 5 ảnh cho mỗi phản ánh.')
       return
     }
-    if (selectedImages.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
+    if (selectedImages.some(file => !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
       setNotice('Ảnh phải là JPG, PNG hoặc WebP và không vượt quá 15 MB mỗi ảnh.')
       return
     }
@@ -246,12 +246,12 @@ export default function App() {
             <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
             <label>Nội dung phản ánh *</label><textarea name="description" required minLength={15} rows={5} placeholder="Mô tả sự việc, thời điểm và tình trạng hiện tại. Tránh suy đoán hoặc nêu thông tin không kiểm chứng." />
             <label>Ảnh minh họa (không bắt buộc, tối đa 5 ảnh)</label>
-            <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple onChange={e => {
+            <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
               const files = Array.from(e.target.files ?? [])
               if (files.length > 5) { setNotice('Chỉ được chọn tối đa 5 ảnh.'); e.target.value = ''; setSelectedImages([]); return }
               setSelectedImages(files); setNotice('')
             }} />
-            <p className="small-muted">Nhận JPG, PNG, WebP; tối đa 15 MB/ảnh trước nén. Ảnh được nén trước khi tải lên và chỉ quản trị viên được phân quyền xem.</p>
+            <p className="small-muted">Nhận JPG, PNG, WebP và HEIC/HEIF nếu trình duyệt hỗ trợ đọc; tối đa 15 MB/ảnh trước nén. Ảnh được nén trước khi tải lên và chỉ quản trị viên được phân quyền xem.</p>
             {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
             <label>Thông tin liên hệ (không bắt buộc)</label><input name="contact" placeholder="Số điện thoại hoặc cách liên hệ" />
             <p className="consent">Khi gửi, anh/chị xác nhận thông tin cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận sử dụng nhằm xử lý phản ánh.</p>
