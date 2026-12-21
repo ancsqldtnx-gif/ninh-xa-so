@@ -91,7 +91,7 @@ create policy "admins can read report images" on storage.objects for select
 to authenticated
 using (
   bucket_id = 'report-images'
-  and exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
+  and private.current_user_is_admin()
 );
 
 grant delete on storage.objects to authenticated;
@@ -102,6 +102,22 @@ using (
   bucket_id = 'report-images'
   and exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
 );
+
+-- Safe membership predicate for policies: anon must not need direct SELECT on admin_members.
+create or replace function private.current_user_is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.admin_members as m
+    where m.user_id = (select auth.uid())
+  );
+$;
+revoke all on function private.current_user_is_admin() from public, anon, authenticated;
+grant execute on function private.current_user_is_admin() to anon, authenticated;
 
 -- Draft announcements remain private; only published notices are public.
 create table if not exists public.public_announcements (
@@ -125,7 +141,7 @@ create policy "public can read published announcements" on public.public_announc
 to anon, authenticated
 using (
   is_published = true
-  or exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
+  or private.current_user_is_admin()
 );
 
 drop policy if exists "admins can create announcements" on public.public_announcements;
