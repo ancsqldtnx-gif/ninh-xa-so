@@ -108,3 +108,30 @@ PWA cần HTTPS khi triển khai. Chế độ cài đặt không biến website 
 ## 9. Cấu hình chi phí
 
 Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. Hạn mức, chính sách và khả năng tạm dừng dự án có thể thay đổi. Theo dõi dung lượng, lưu lượng và trạng thái dự án Supabase/Cloudflare thường xuyên. Không bật dịch vụ trả phí hoặc thêm phương thức thanh toán nếu chưa được phê duyệt.
+
+
+## 10. Các tính năng nâng cấp trong nhánh `dev/ninh-xa-so-next`
+
+- Mỗi phản ánh mới có mã tiếp nhận và mã bí mật ngẫu nhiên. Mã bí mật chỉ hiển thị một lần sau khi gửi; người dân cần lưu cả hai mã để tra cứu trạng thái.
+- Tra cứu công khai chỉ trả về mã tiếp nhận, trạng thái và thời điểm cập nhật. Không trả nội dung phản ánh, vị trí, liên hệ hoặc ảnh.
+- Cho phép chọn tối đa 5 ảnh JPG/PNG/WebP. Trình duyệt nén ảnh về JPEG trước khi tải; bucket `report-images` phải là private, giới hạn 5 MiB/ảnh. Chỉ tài khoản có trong `admin_members` mới xem ảnh.
+- Bảng tin dùng bảng riêng `public_announcements`. Bản nháp không hiển thị công khai; quản trị viên phải duyệt/đăng. Nội dung phải được biên tập, loại bỏ dữ liệu cá nhân và thông tin chưa kiểm chứng trước khi công khai.
+- GitHub Actions chạy `npm install` và `npm run build` để kiểm tra TypeScript/build.
+
+### Nâng cấp cơ sở dữ liệu cho tính năng mới
+
+**Không chạy lại `supabase/schema.sql` trên cơ sở dữ liệu đang có dữ liệu.** File đó là schema khởi tạo MVP. Với dự án đã vận hành, chỉ áp dụng migration:
+
+`supabase/migrations/20261222000000_report_lookup_images_announcements.sql`
+
+Trước khi chạy migration phải xác nhận chính xác Project Ref của Supabase mà Cloudflare production đang sử dụng. Migration chưa được áp dụng tự động và hiện vẫn chỉ nằm trên nhánh phát triển. Không chạy lên dự án có tên gần giống hoặc dự án staging khác.
+
+Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực tuyến bằng cơ chế mới; chỉ các phản ánh gửi sau khi migration được áp dụng mới có đủ hash mã bí mật.
+
+### Lưu ý vận hành và quyền riêng tư
+
+- Mã bí mật là thông tin truy cập trạng thái. Không gửi cho quản trị viên, không đăng lên nhóm công khai; hệ thống chỉ hiển thị một lần sau khi gửi.
+- Ảnh gốc được lưu trong bucket riêng tư; không dùng URL công khai và không tự động đưa ảnh lên bảng tin.
+- Bảng tin không phải nơi công bố nguyên văn phản ánh. Người duyệt cần biên tập thành thông báo độc lập, loại bỏ tên, số điện thoại, địa chỉ nhà riêng, khuôn mặt và cáo buộc chưa xác minh.
+- Đây vẫn là công cụ tiếp nhận/phối hợp của TDP, không thay thế hệ thống nghiệp vụ chính thức hoặc quy trình khẩn cấp.
+- Nhánh phát triển chưa được merge/deploy; cần kiểm thử trên thiết bị thật và kiểm tra quyền Storage/RLS trên đúng Supabase project trước khi đưa vào vận hành.
