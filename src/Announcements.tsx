@@ -47,18 +47,28 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
 
   useEffect(() => {
     if (!supabase) return
+    let cancelled = false
     void (async () => {
-      const { data } = await supabase.auth.getUser()
-      await checkAdmin(data.user?.id)
-      await load()
+      try {
+        const { data, error } = await supabase.auth.getUser()
+        if (error) throw error
+        if (cancelled) return
+        await checkAdmin(data.user?.id)
+        await load()
+      } catch {
+        if (!cancelled) setMessage('Không xác minh được phiên đăng nhập để quản trị bảng tin.')
+      }
     })()
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       Promise.resolve().then(async () => {
+        if (cancelled) return
         await checkAdmin(session?.user.id)
         await load()
+      }).catch(() => {
+        if (!cancelled) setMessage('Không cập nhật được quyền hoặc dữ liệu bảng tin.')
       })
     })
-    return () => listener.subscription.unsubscribe()
+    return () => { cancelled = true; listener.subscription.unsubscribe() }
   }, [])
 
   function startEdit(item: Announcement) {
