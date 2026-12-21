@@ -11,7 +11,7 @@ export async function hashLookupSecret(secret: string): Promise<string> {
 }
 
 export async function compressReportImage(file: File): Promise<Blob> {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type)) {
     throw new Error('Chỉ nhận ảnh JPG, PNG hoặc WebP.')
   }
   if (file.size > 15 * 1024 * 1024) {
