@@ -93,7 +93,7 @@ PWA cần HTTPS khi triển khai. Chế độ cài đặt không biến website 
 ## 7. Kiểm thử bắt buộc trước khi dùng thật
 
 - Gửi thử một phản ánh giả từ cửa sổ ẩn danh.
-- Xác nhận có mã tiếp nhận.
+- Xác nhận có mã tiếp nhận và mã bí mật; thử tra cứu bằng đúng cặp mã, rồi thử sai mã bí mật và xác nhận không trả dữ liệu.
 - Đăng nhập quản trị, xác nhận nhìn thấy phản ánh.
 - Cập nhật trạng thái và tải lại trang.
 - Đăng xuất, thử mở khu quản trị.
@@ -103,7 +103,7 @@ PWA cần HTTPS khi triển khai. Chế độ cài đặt không biến website 
 ## 8. Giới hạn của MVP ban đầu (trước nhánh nâng cấp)
 
 - Bản MVP ban đầu chưa có ảnh đính kèm, tra cứu trạng thái, bảng tin duyệt, phân công cán bộ hoặc nhật ký thao tác chi tiết. Nhánh phát triển hiện bổ sung ảnh riêng tư, tra cứu trạng thái và bảng tin có duyệt; bản đồ, thông báo đẩy, phân công và nhật ký vẫn chưa có.
-- Mã tiếp nhận hiện chỉ hiển thị ngay sau khi gửi; người dân cần lưu mã và liên hệ TDP để đối chiếu.
+- Với bản nâng cấp, người gửi phải tự lưu cả mã tiếp nhận và mã bí mật (mã bí mật chỉ hiển thị một lần); mất mã bí mật thì không thể tra cứu trực tuyến. Các phản ánh cũ hoặc gửi từ frontend cũ không có mã bí mật nên không tra cứu được bằng cơ chế mới.
 - Chưa có quy trình chống spam nâng cao/rate limit. Trước khi mở công khai rộng rãi cần bổ sung chống spam, sao lưu, chính sách lưu trữ/xóa dữ liệu, thông báo quyền riêng tư và đầu mối tiếp nhận.
 - Không nhập hồ sơ vụ việc nhạy cảm, dữ liệu điều tra, thông tin định danh không cần thiết hoặc dữ liệu chưa được phép thu thập lên hệ thống.
 - Đây là công cụ tiếp nhận/phối hợp, không thay thế hệ thống nghiệp vụ chính thức của cơ quan có thẩm quyền.
