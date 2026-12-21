@@ -23,10 +23,12 @@ with check (
   and (lookup_secret_hash is null or lookup_secret_hash ~ '^[a-f0-9]{64}$')
 );
 
--- Only citizen-supplied columns may be inserted; status and timestamps stay database-controlled.
-revoke insert on public.reports from anon, authenticated;
+-- Restrict public writes to citizen-supplied fields; timestamps and status stay database-controlled.
+revoke insert, update on public.reports from anon, authenticated;
 grant insert (report_code, lookup_secret_hash, category, description, location_text, contact)
 on public.reports to anon, authenticated;
+-- Admin UI only changes status; do not grant broad UPDATE on report content or identifiers.
+grant update (status) on public.reports to authenticated;
 
 -- Private helper schema is not intended to be exposed through the public API.
 create schema if not exists ninh_xa_internal;
@@ -161,7 +163,8 @@ create table if not exists public.public_announcements (
 
 alter table public.public_announcements enable row level security;
 revoke all on public.public_announcements from anon, authenticated;
-grant select on public.public_announcements to anon, authenticated;
+grant select (id, category, title, content, is_published, created_at, updated_at, published_at)
+on public.public_announcements to anon, authenticated;
 grant insert, update, delete on public.public_announcements to authenticated;
 
 drop policy if exists "public can read published announcements" on public.public_announcements;
