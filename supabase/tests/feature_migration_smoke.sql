@@ -160,14 +160,49 @@ select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111
 update public.public_announcements
 set is_published = true, published_at = now()
 where title = 'Bản nháp kiểm thử';
+
+-- Even if an admin client attempts to change content and keep it published in one update,
+-- the database trigger must force it back to draft.
+update public.public_announcements
+set title = 'Bản nháp sau chỉnh sửa', content = 'Nội dung đã thay đổi.',
+    is_published = true, published_at = now()
+where title = 'Bản nháp kiểm thử';
+do $
+begin
+  if not exists (
+    select 1 from public.public_announcements
+    where title = 'Bản nháp sau chỉnh sửa'
+      and is_published = false and published_at is null
+  ) then
+    raise exception 'editing announcement content must force it back to draft';
+  end if;
+end $;
 reset role;
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-do $$
+do $
 begin
-  if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 1 then
-    raise exception 'published announcement should be visible to anon';
+  if (select count(*) from public.public_announcements where title = 'Bản nháp sau chỉnh sửa') <> 0 then
+    raise exception 'edited announcement must remain hidden until re-approved';
   end if;
-end $$;
+end $;
+reset role;
+
+-- A second explicit publish makes the edited content visible.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+update public.public_announcements
+set is_published = true, published_at = now()
+where title = 'Bản nháp sau chỉnh sửa';
+reset role;
+
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $
+begin
+  if (select count(*) from public.public_announcements where title = 'Bản nháp sau chỉnh sửa') <> 1 then
+    raise exception 're-approved edited announcement should be visible to anon';
+  end if;
+end $;
 reset role;
