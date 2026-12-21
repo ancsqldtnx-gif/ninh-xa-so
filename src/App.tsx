@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useRegisterSW } from 'virtual:pwa-register/react'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
 const categories = ['An ninh, trật tự', 'Phòng cháy, chữa cháy', 'Vệ sinh môi trường', 'Trật tự đô thị', 'Giao thông', 'Đường, điện, thoát nước', 'Khác']
 const statuses: ReportStatus[] = ['received', 'verifying', 'processing', 'resolved', 'transferred']
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
@@ -14,6 +16,41 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [reports, setReports] = useState<Report[]>([])
   const [filter, setFilter] = useState('all')
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [isInstalled, setIsInstalled] = useState(false)
+  const [installHelp, setInstallHelp] = useState('')
+  const { needRefresh, updateServiceWorker } = useRegisterSW({ immediate: true })
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    setIsInstalled(standalone)
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); setInstallHelp('') }
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  async function handleInstall() {
+    if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); return }
+    if (installPrompt) {
+      await installPrompt.prompt()
+      const choice = await installPrompt.userChoice
+      setInstallPrompt(null)
+      setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Nếu biểu tượng chưa xuất hiện, kiểm tra màn hình chính của thiết bị.' : 'Anh/chị có thể cài đặt lại bất cứ lúc nào từ menu trình duyệt.')
+      return
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    setInstallHelp(isIOS
+      ? 'Trên iPhone/iPad: mở trang bằng Safari, nhấn Chia sẻ → Thêm vào màn hình chính → Thêm.'
+      : 'Trên Android/Chrome: mở menu ⋮ → Cài đặt ứng dụng hoặc Thêm vào màn hình chính. Trên máy tính, tìm biểu tượng Cài đặt ở thanh địa chỉ hoặc menu trình duyệt.')
+  }
 
   useEffect(() => {
     if (!supabase) return
@@ -89,8 +126,9 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <button className="install-hint" onClick={() => setNotice('Trên điện thoại: mở bằng Safari/Chrome → Chia sẻ hoặc menu ⋮ → Thêm vào màn hình chính.')}>Cài lên màn hình</button>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button>{needRefresh[0] && <button className="update-hint" onClick={() => void updateServiceWorker(true)}>Cập nhật ứng dụng</button>}</div>
     </header>
+    {installHelp && <div className="alert install-help" role="status">{installHelp}</div>}
 
     <main>
       <section className="hero">
@@ -99,7 +137,7 @@ export default function App() {
       </section>
 
       <nav className="tabs">
-        <button className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Cổng người dân</button>
+        <button className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Người dân</button>
         <button className={tab === 'admin' ? 'active' : ''} onClick={() => {setTab('admin');setNotice('')}}>Quản trị</button>
       </nav>
 
