@@ -32,6 +32,10 @@ values ('11111111-1111-4111-8111-111111111111');
 set role anon;
 insert into public.reports(report_code, lookup_secret_hash, category, description, location_text, contact)
 values ('NXS-ABCDEF1234', repeat('a', 64), 'Khác', 'Nội dung phản ánh kiểm thử đủ độ dài.', 'Khu vực kiểm thử', null);
+
+-- Older cached clients omit lookup_secret_hash; the database default remains NULL and the insert stays valid.
+insert into public.reports(report_code, category, description, location_text, contact)
+values ('NXS-ABCDEF1235', 'Khác', 'Phản ánh gửi từ phiên bản cũ để kiểm tra tương thích.', 'Khu vực kiểm thử', null);
 reset role;
 
 -- Correct secret returns only the allowed status row; a wrong secret returns nothing.
@@ -46,6 +50,14 @@ begin
     select 1 from public.lookup_report_status('NXS-ABCDEF1234', repeat('b', 64))
   ) then
     raise exception 'status lookup leaked for wrong secret';
+  end if;
+  if exists (
+    select 1 from public.lookup_report_status('NXS-ABCDEF1235', repeat('a', 64))
+  ) then
+    raise exception 'legacy report without a lookup secret must not be discoverable';
+  end if;
+  if (select lookup_secret_hash is not null from public.reports where report_code = 'NXS-ABCDEF1235') then
+    raise exception 'legacy report must retain a NULL lookup hash';
   end if;
 end $$;
 
