@@ -1,68 +1,127 @@
 \set ON_ERROR_STOP on
--- Existing schema and feature migration have already been applied.
+
+-- Anonymous users must not be able to read reports or insert server-controlled columns.
 do $$
 begin
   if has_table_privilege('anon', 'public.reports', 'SELECT') then
     raise exception 'anon must not SELECT reports';
   end if;
-  if not has_column_privilege('anon', 'public.reports', 'status', 'INSERT') then
-    -- Expected: status is database-controlled and cannot be supplied by anon.
-    null;
-  else
+  if has_column_privilege('anon', 'public.reports', 'status', 'INSERT') then
     raise exception 'anon must not INSERT report status';
   end if;
-  if not exists (select 1 from storage.buckets where id='report-images' and public=false and file_size_limit=5242880) then
+  if not has_column_privilege('anon', 'public.reports', 'lookup_secret_hash', 'INSERT') then
+    raise exception 'anon must be able to insert lookup hash for new reports';
+  end if;
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'report-images' and public = false and file_size_limit = 5242880
+  ) then
     raise exception 'private image bucket missing or misconfigured';
   end if;
-  if not exists (select 1 from pg_proc where proname='lookup_report_status') then
-    raise exception 'lookup RPC missing';
-  end if;
-  if not (select relrowsecurity from pg_class where oid='public.public_announcements'::regclass) then
+  if not (select relrowsecurity from pg_class where oid = 'public.public_announcements'::regclass) then
     raise exception 'announcements RLS is disabled';
   end if;
 end $$;
 
-insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111');
-insert into public.admin_members(user_id) values ('11111111-1111-4111-8111-111111111111');
+insert into auth.users(id)
+values ('11111111-1111-4111-8111-111111111111');
+insert into public.admin_members(user_id)
+values ('11111111-1111-4111-8111-111111111111');
 
+-- An anonymous citizen can submit a report, but cannot choose its status.
 set role anon;
 insert into public.reports(report_code, lookup_secret_hash, category, description, location_text, contact)
-values ('NXS-ABCDEF1234', repeat('a',64), 'Khác', 'Nội dung phản ánh kiểm thử đủ độ dài.', 'Khu vực kiểm thử', null);
+values ('NXS-ABCDEF1234', repeat('a', 64), 'Khác', 'Nội dung phản ánh kiểm thử đủ độ dài.', 'Khu vực kiểm thử', null);
 reset role;
 
+-- Correct secret returns only the allowed status row; a wrong secret returns nothing.
 do $$
 begin
-  if not exists (select 1 from public.lookup_report_status('NXS-ABCDEF1234', repeat('a',64))) then
+  if not exists (
+    select 1 from public.lookup_report_status('NXS-ABCDEF1234', repeat('a', 64))
+  ) then
     raise exception 'status lookup failed for matching secret';
   end if;
-  if exists (select 1 from public.lookup_report_status('NXS-ABCDEF1234', repeat('b',64))) then
+  if exists (
+    select 1 from public.lookup_report_status('NXS-ABCDEF1234', repeat('b', 64))
+  ) then
     raise exception 'status lookup leaked for wrong secret';
   end if;
 end $$;
 
-insert into storage.objects(bucket_id,name)
-select 'report-images', 'NXS-ABCDEF1234/' || repeat('a',64) || '/' || n || '.jpg'
-from generate_series(1,5) n;
+-- Storage RLS permits exactly five uploads with the matching report code + secret hash.
+set role anon;
+do $$
+declare
+  i integer;
+begin
+  for i in 1..5 loop
+    insert into storage.objects(bucket_id, name)
+    values ('report-images', 'NXS-ABCDEF1234/' || repeat('a', 64) || '/' || i || '.jpg');
+  end loop;
+
+  begin
+    insert into storage.objects(bucket_id, name)
+    values ('report-images', 'NXS-ABCDEF1234/' || repeat('a', 64) || '/sixth.jpg');
+    raise exception 'server-side five-image limit failed';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  begin
+    insert into storage.objects(bucket_id, name)
+    values ('report-images', 'NXS-ABCDEF1234/' || repeat('b', 64) || '/wrong-secret.jpg');
+    raise exception 'wrong secret must not authorize image upload';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+-- Anonymous users cannot read any image objects.
 do $$
 begin
-  if private.report_image_upload_allowed('NXS-ABCDEF1234', repeat('a',64)) then
-    raise exception 'server-side five-image limit failed';
+  if (select count(*) from storage.objects where bucket_id = 'report-images') <> 0 then
+    raise exception 'anon must not read private report images';
   end if;
 end $$;
+reset role;
 
+-- A real admin can view private images and manage announcement drafts.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
-insert into public.public_announcements(category,title,content,created_by)
-values ('Thông báo','Bản nháp kiểm thử','Nội dung bản nháp kiểm thử.','11111111-1111-4111-8111-111111111111');
-update public.public_announcements set is_published=true, published_at=now()
-where title='Bản nháp kiểm thử';
+do $$
+begin
+  if (select count(*) from storage.objects where bucket_id = 'report-images') <> 5 then
+    raise exception 'admin should be able to read report images';
+  end if;
+end $$;
+insert into public.public_announcements(category, title, content, created_by)
+values ('Thông báo', 'Bản nháp kiểm thử', 'Nội dung bản nháp kiểm thử.', '11111111-1111-4111-8111-111111111111');
+reset role;
+
+-- A draft must remain invisible to anonymous visitors.
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+begin
+  if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 0 then
+    raise exception 'draft announcement must not be visible to anon';
+  end if;
+end $$;
+reset role;
+
+-- Admin publishes the reviewed notice; it then becomes visible to anon.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+update public.public_announcements
+set is_published = true, published_at = now()
+where title = 'Bản nháp kiểm thử';
 reset role;
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-do $
+do $$
 begin
-  if (select count(*) from public.public_announcements where title='Bản nháp kiểm thử') <> 1 then
+  if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 1 then
     raise exception 'published announcement should be visible to anon';
   end if;
 end $$;
