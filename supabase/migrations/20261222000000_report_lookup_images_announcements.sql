@@ -52,9 +52,9 @@ grant usage on schema private to anon, authenticated;
 create or replace function private.report_code_exists(p_code text)
 returns boolean
 language sql
+stable
 security definer
 set search_path = ''
-stable
 as $$
   select exists (
     select 1 from public.reports r
