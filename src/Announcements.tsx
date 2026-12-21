@@ -17,7 +17,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Thông báo')
   const [content, setContent] = useState('')
-  const [publishNow, setPublishNow] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -40,7 +40,6 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
     if (!supabase) return
     supabase.auth.getUser().then(({ data }) => { void checkAdmin(data.user?.id); void load() })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Defer database calls until after the auth callback returns to avoid locking the auth client.
       Promise.resolve().then(async () => {
         await checkAdmin(session?.user.id)
         await load()
@@ -49,23 +48,48 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
     return () => listener.subscription.unsubscribe()
   }, [])
 
+  function startEdit(item: Announcement) {
+    setEditingId(item.id)
+    setTitle(item.title)
+    setCategory(item.category)
+    setContent(item.content)
+    setMessage('Đang sửa nội dung. Khi lưu, thông báo sẽ trở về bản nháp và phải duyệt lại.')
+  }
+
+  function resetEditor() {
+    setEditingId(null)
+    setTitle('')
+    setCategory('Thông báo')
+    setContent('')
+  }
+
   async function createAnnouncement(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!supabase || !isAdmin) return
     setBusy(true)
     setMessage('')
-    const { data: userData } = await supabase.auth.getUser()
-    const { error } = await supabase.from('public_announcements').insert({
-      category, title: title.trim(), content: content.trim(),
-      is_published: publishNow,
-      published_at: publishNow ? new Date().toISOString() : null,
-      created_by: userData.user?.id ?? null
-    })
+    let error
+    if (editingId) {
+      const result = await supabase.from('public_announcements').update({
+        category, title: title.trim(), content: content.trim(),
+        is_published: false, published_at: null
+      }).eq('id', editingId)
+      error = result.error
+    } else {
+      const { data: userData } = await supabase.auth.getUser()
+      const result = await supabase.from('public_announcements').insert({
+        category, title: title.trim(), content: content.trim(),
+        is_published: false, published_at: null,
+        created_by: userData.user?.id ?? null
+      })
+      error = result.error
+    }
     setBusy(false)
     if (error) setMessage('Không lưu được thông báo. Kiểm tra quyền quản trị hoặc cấu hình cơ sở dữ liệu.')
     else {
-      setTitle(''); setContent(''); setPublishNow(false)
-      setMessage(publishNow ? 'Đã đăng thông báo công khai.' : 'Đã lưu bản nháp, chưa hiển thị cho người dân.')
+      const wasEditing = Boolean(editingId)
+      resetEditor()
+      setMessage(wasEditing ? 'Đã lưu thành bản nháp; cần duyệt và đăng lại.' : 'Đã lưu bản nháp, chưa hiển thị cho người dân.')
       await load()
     }
   }
@@ -78,7 +102,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
       published_at: next ? new Date().toISOString() : null
     }).eq('id', item.id)
     if (error) setMessage('Không đổi được trạng thái đăng.')
-    else await load()
+    else { setMessage(next ? 'Đã duyệt và đăng thông báo.' : 'Đã gỡ thông báo khỏi bảng tin.'); await load() }
   }
 
   async function remove(item: Announcement) {
@@ -98,14 +122,16 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
           <h3>{item.title}</h3>
           <p>{item.content}</p>
           {showAdminTools && isAdmin && <div className="announcement-actions">
+            <button className="outline" onClick={() => startEdit(item)}>Sửa nội dung</button>
             <button className="outline" onClick={() => void togglePublish(item)}>{item.is_published ? 'Gỡ khỏi bảng tin' : 'Duyệt và đăng'}</button>
             <button className="outline danger-outline" onClick={() => void remove(item)}>Xóa</button>
           </div>}
         </article>)}</div>}
+      {message && !showAdminTools && <p className="alert" role="status">{message}</p>}
     </div>
     {showAdminTools && isAdmin && <div className="panel announcement-editor">
       <p className="eyebrow">QUẢN TRỊ BẢNG TIN</p>
-      <h2>Soạn thông báo</h2>
+      <h2>{editingId ? 'Sửa bản nháp' : 'Soạn thông báo'}</h2>
       <form onSubmit={createAnnouncement}>
         <label>Nhóm thông báo</label>
         <select value={category} onChange={e => setCategory(e.target.value)}>
@@ -114,8 +140,11 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
         <label>Tiêu đề</label><input value={title} onChange={e => setTitle(e.target.value)} required minLength={3} maxLength={180}/>
         <label>Nội dung đã rà soát, không chứa dữ liệu cá nhân hoặc cáo buộc chưa kiểm chứng</label>
         <textarea value={content} onChange={e => setContent(e.target.value)} required minLength={3} maxLength={5000} rows={5}/>
-        <label className="publish-check"><input type="checkbox" checked={publishNow} onChange={e => setPublishNow(e.target.checked)}/> Đăng công khai ngay sau khi lưu</label>
-        <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : publishNow ? 'Lưu và đăng' : 'Lưu bản nháp'}</button>
+        <p className="small-muted">Lưu lần này chỉ tạo bản nháp. Muốn công khai, quản trị viên phải đọc lại nội dung rồi nhấn “Duyệt và đăng” ở danh sách.</p>
+        <div className="editor-actions">
+          <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : editingId ? 'Lưu bản nháp' : 'Tạo bản nháp'}</button>
+          {editingId && <button type="button" className="outline" onClick={resetEditor}>Hủy sửa</button>}
+        </div>
       </form>
       {message && <p className="alert" role="status">{message}</p>}
     </div>}
