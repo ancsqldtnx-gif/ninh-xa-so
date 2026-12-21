@@ -1,3 +1,16 @@
+-- Verify the migration removed direct anonymous table access before deliberately
+-- restoring a stale grant/policy to prove restrictive RLS still blocks accidental exposure.
+do $
+begin
+  if has_table_privilege('anon', 'public.reports', 'SELECT') then
+    raise exception 'anon must not retain table-level SELECT on reports';
+  end if;
+  if has_table_privilege('anon', 'public.reports', 'DELETE') then
+    raise exception 'anon must not retain DELETE on reports';
+  end if;
+end $;
+grant select on public.reports to anon;
+
 -- Deliberately simulate stale permissive policies from an older deployment.
 -- Restrictive policies in the migration must still protect all sensitive rows.
 create policy "ci broad reports read" on public.reports for select to anon using (true);
