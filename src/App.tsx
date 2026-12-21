@@ -18,6 +18,7 @@ export default function App() {
   const [sessionEmail, setSessionEmail] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
   const [adminCheckComplete, setAdminCheckComplete] = useState(false)
+  const [adminCheckFailed, setAdminCheckFailed] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [reports, setReports] = useState<Report[]>([])
@@ -191,24 +192,38 @@ export default function App() {
 
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase) return
-    setBusy(true); setNotice('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
-    setNotice(error ? 'Đăng nhập không thành công. Kiểm tra tài khoản và mật khẩu.' : '')
+    if (!supabase || busy) return
+    setBusy(true)
+    setNotice('')
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) setNotice('Đăng nhập không thành công. Kiểm tra tài khoản và mật khẩu.')
+    } catch {
+      setNotice('Không kết nối được máy chủ đăng nhập. Hãy kiểm tra mạng rồi thử lại.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function loadReports() {
     if (!supabase) return
-    const { data, error } = await supabase.from('reports').select('id,report_code,category,description,location_text,contact,status,created_at,updated_at').order('created_at', { ascending: false }).limit(200)
-    if (error) setNotice('Không tải được danh sách. Tài khoản có thể chưa được cấp quyền quản trị.')
-    else setReports((data ?? []) as Report[])
+    try {
+      const { data, error } = await supabase.from('reports')
+        .select('id,report_code,category,description,location_text,contact,status,created_at,updated_at')
+        .order('created_at', { ascending: false }).limit(200)
+      if (error) throw error
+      setReports((data ?? []) as Report[])
+      setNotice('')
+    } catch {
+      setNotice('Không tải được danh sách. Kiểm tra kết nối và quyền quản trị.')
+    }
   }
 
   useEffect(() => {
     let cancelled = false
     async function verifyAdmin() {
       setAdminCheckComplete(false)
+      setAdminCheckFailed(false)
       setIsAdmin(false)
       if (!sessionEmail || !supabase) {
         setAdminCheckComplete(true)
@@ -216,7 +231,7 @@ export default function App() {
       }
       const { data: userData, error: userError } = await supabase.auth.getUser()
       if (userError || !userData.user) {
-        if (!cancelled) setAdminCheckComplete(true)
+        if (!cancelled) { setAdminCheckFailed(Boolean(userError)); setAdminCheckComplete(true) }
         return
       }
       const { data, error } = await supabase.from('admin_members')
@@ -225,6 +240,7 @@ export default function App() {
         .maybeSingle()
       if (!cancelled) {
         setIsAdmin(!error && Boolean(data))
+        setAdminCheckFailed(Boolean(error))
         setAdminCheckComplete(true)
       }
     }
@@ -238,14 +254,27 @@ export default function App() {
 
   async function updateStatus(id: string, status: ReportStatus) {
     if (!supabase) return
-    const { error } = await supabase.from('reports').update({ status }).eq('id', id)
-    if (error) setNotice('Cập nhật thất bại. Kiểm tra quyền quản trị.')
-    else { setNotice('Đã cập nhật trạng thái.'); await loadReports() }
+    try {
+      const { error } = await supabase.from('reports').update({ status }).eq('id', id)
+      if (error) throw error
+      setNotice('Đã cập nhật trạng thái.')
+      await loadReports()
+    } catch {
+      setNotice('Cập nhật thất bại. Kiểm tra kết nối và quyền quản trị.')
+    }
   }
 
   async function logout() {
-    await supabase?.auth.signOut()
-    setReports([])
+    try {
+      const { error } = await supabase?.auth.signOut() ?? { error: null }
+      if (error) throw error
+      setReports([])
+      setIsAdmin(false)
+      setSessionEmail('')
+      setNotice('')
+    } catch {
+      setNotice('Chưa đăng xuất được do lỗi kết nối. Hãy thử lại.')
+    }
   }
 
   const visibleReports = filter === 'all' ? reports : reports.filter(r => r.status === filter)
@@ -313,6 +342,7 @@ export default function App() {
       </section><ReportLookup /><Announcements /></> : <section className="admin-area">
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
         {!adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
+        adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
         !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
         <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
