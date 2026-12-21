@@ -150,6 +150,10 @@ export default function App() {
   }
 
   function handleAppUpdate() {
+    if (sentCode && sentSecret) {
+      setInstallHelp('Vừa gửi phản ánh. Hãy lưu cả mã tiếp nhận và mã bí mật; sau đó nhấn “Gửi phản ánh khác” rồi mới cập nhật ứng dụng để không mất mã tra cứu.')
+      return
+    }
     const hasFormDraft = Array.from(document.querySelectorAll('form')).some(form => {
       const textFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
       const hasText = textFields.some(field => field.value.trim().length > 0)
