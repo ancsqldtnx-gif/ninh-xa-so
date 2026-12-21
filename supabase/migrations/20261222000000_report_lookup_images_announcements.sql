@@ -100,6 +100,23 @@ $$;
 revoke all on function private.report_image_upload_allowed(text, text) from public, anon, authenticated;
 grant execute on function private.report_image_upload_allowed(text, text) to anon, authenticated;
 
+-- Safe membership predicate for policies: anon must not need direct SELECT on admin_members.
+create or replace function private.current_user_is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.admin_members as m
+    where m.user_id = (select auth.uid())
+  );
+$;
+revoke all on function private.current_user_is_admin() from public, anon, authenticated;
+grant execute on function private.current_user_is_admin() to anon, authenticated;
+
+
 -- Private image bucket: no public reads, max 5 MiB per image.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
