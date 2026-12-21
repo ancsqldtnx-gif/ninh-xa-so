@@ -12,6 +12,18 @@ begin
   if not has_column_privilege('anon', 'public.reports', 'lookup_secret_hash', 'INSERT') then
     raise exception 'anon must be able to insert lookup hash for new reports';
   end if;
+  if has_column_privilege('authenticated', 'public.reports', 'description', 'UPDATE') then
+    raise exception 'admin must not have broad update access to report content';
+  end if;
+  if not has_column_privilege('authenticated', 'public.reports', 'status', 'UPDATE') then
+    raise exception 'admin must be able to update report status';
+  end if;
+  if has_column_privilege('anon', 'public.public_announcements', 'created_by', 'SELECT') then
+    raise exception 'public visitors must not read announcement creator identifiers';
+  end if;
+  if not has_column_privilege('anon', 'public.public_announcements', 'title', 'SELECT') then
+    raise exception 'public visitors must be able to read published announcement fields';
+  end if;
   if not exists (
     select 1 from storage.buckets
     where id = 'report-images' and public = false and file_size_limit = 5242880
