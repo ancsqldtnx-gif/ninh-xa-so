@@ -1,3 +1,12 @@
+-- Deliberately simulate stale permissive policies from an older deployment.
+-- Restrictive policies in the migration must still protect all sensitive rows.
+create policy "ci broad reports read" on public.reports for select to anon using (true);
+create policy "ci broad reports update" on public.reports for update to authenticated using (true) with check (true);
+create policy "ci broad storage read" on storage.objects for select to anon using (true);
+create policy "ci broad storage insert" on storage.objects for insert to anon with check (true);
+create policy "ci broad announcements read" on public.public_announcements for select to anon using (true);
+create policy "ci broad announcements update" on public.public_announcements for update to authenticated using (true) with check (true);
+
 \set ON_ERROR_STOP on
 
 -- Anonymous users must not be able to read reports or insert server-controlled columns.
@@ -48,6 +57,16 @@ values ('NXS-ABCDEF1234', repeat('a', 64), 'Khác', 'Nội dung phản ánh ki�
 -- Older cached clients omit lookup_secret_hash; the database default remains NULL and the insert stays valid.
 insert into public.reports(report_code, category, description, location_text, contact)
 values ('NXS-ABCDEF1235', 'Khác', 'Phản ánh gửi từ phiên bản cũ để kiểm tra tương thích.', 'Khu vực kiểm thử', null);
+reset role;
+
+-- Even a stale broad SELECT policy must not expose private report records to anon.
+set role anon;
+do $
+begin
+  if (select count(*) from public.reports) <> 0 then
+    raise exception 'restrictive RLS must block anonymous report reads even with a stale permissive policy';
+  end if;
+end $;
 reset role;
 
 -- Correct secret returns only the allowed status row; a wrong secret returns nothing.
