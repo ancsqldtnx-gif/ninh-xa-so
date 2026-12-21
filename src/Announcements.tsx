@@ -97,6 +97,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
   async function togglePublish(item: Announcement) {
     if (!supabase || !isAdmin) return
     const next = !item.is_published
+    if (next && !window.confirm('Xác nhận đã đọc lại nội dung, bỏ dữ liệu cá nhân/khuôn mặt/địa chỉ riêng tư và không đăng cáo buộc chưa được kiểm chứng?')) return
     const { error } = await supabase.from('public_announcements').update({
       is_published: next,
       published_at: next ? new Date().toISOString() : null
