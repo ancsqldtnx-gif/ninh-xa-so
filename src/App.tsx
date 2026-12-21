@@ -248,7 +248,10 @@ export default function App() {
             {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
             <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
             <p className="small-muted" role="status">{busy ? 'Đang tải ảnh đính kèm lên hệ thống…' : ''}</p>
-            <button className="primary" disabled={busy} onClick={() => {setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')}}>Gửi phản ánh khác</button></div> :
+            <button className="primary" disabled={busy} onClick={() => {
+              if (!window.confirm('Anh đã lưu cả mã tiếp nhận và mã bí mật chưa? Mã bí mật chỉ hiển thị một lần.')) return
+              setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')
+            }}>Gửi phản ánh khác</button></div> :
           <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
