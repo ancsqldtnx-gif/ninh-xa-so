@@ -208,7 +208,7 @@ export default function App() {
             <button className="outline copy-button" onClick={() => void copyValue(sentCode, 'Mã tiếp nhận')}>Sao chép mã tiếp nhận</button>
             <p>Mã bí mật tra cứu (chỉ hiển thị lần này):</p><div className="code-box secret-code">{sentSecret}</div>
             <button className="outline copy-button" onClick={() => void copyValue(sentSecret, 'Mã bí mật')}>Sao chép mã bí mật</button>
-            <button className="primary copy-combined" onClick={() => void copyValue('Mã tiếp nhận: ' + sentCode + '\\nMã bí mật: ' + sentSecret, 'Hai mã')}>Sao chép cả hai mã</button>
+            <button className="primary copy-combined" onClick={() => void copyValue('Mã tiếp nhận: ' + sentCode + '\nMã bí mật: ' + sentSecret, 'Hai mã')}>Sao chép cả hai mã</button>
             {copyNotice && <p className="alert" role="status">{copyNotice}</p>}
             {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
             <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
