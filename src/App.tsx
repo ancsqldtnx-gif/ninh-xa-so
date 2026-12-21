@@ -72,14 +72,16 @@ export default function App() {
 
   async function submitReport(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase) return
+    if (!supabase || busy) return
     const formElement = e.currentTarget
     const form = new FormData(formElement)
     const description = String(form.get('description') || '').trim()
     const location = String(form.get('location') || '').trim()
+    const contact = String(form.get('contact') || '').trim()
     const filesToUpload = [...selectedImages]
-    if (description.length < 15 || location.length < 3) {
-      setNotice('Vui lòng mô tả ít nhất 15 ký tự và ghi vị trí đủ rõ.')
+
+    if (description.length < 15 || description.length > 3000 || location.length < 3 || location.length > 500 || contact.length > 120) {
+      setNotice('Nội dung phải từ 15–3.000 ký tự, vị trí từ 3–500 ký tự và liên hệ không quá 120 ký tự.')
       return
     }
     if (filesToUpload.length > 5) {
@@ -91,25 +93,34 @@ export default function App() {
       return
     }
 
-    setBusy(true); setNotice(''); setUploadNotice(''); setCopyNotice('')
-    const code = makeReportCode()
-    const secret = createLookupSecret()
-    const secretHash = await hashLookupSecret(secret)
-    const { error } = await supabase.from('reports').insert({
-      report_code: code,
-      lookup_secret_hash: secretHash,
-      category: String(form.get('category')),
-      description,
-      location_text: location,
-      contact: String(form.get('contact') || '').trim() || null
-    })
-    if (error) {
+    setBusy(true)
+    setNotice('')
+    setUploadNotice('')
+    setCopyNotice('')
+
+    let code: string
+    let secret: string
+    let secretHash: string
+    try {
+      code = makeReportCode()
+      secret = createLookupSecret()
+      secretHash = await hashLookupSecret(secret)
+      const { error } = await supabase.from('reports').insert({
+        report_code: code,
+        lookup_secret_hash: secretHash,
+        category: String(form.get('category')),
+        description,
+        location_text: location,
+        contact: contact || null
+      })
+      if (error) throw error
+    } catch {
       setBusy(false)
-      setNotice('Chưa gửi được phản ánh. Nếu đây là lần nâng cấp đầu tiên, máy chủ cần được áp dụng bản cập nhật cơ sở dữ liệu.')
+      setNotice('Chưa gửi được phản ánh. Kiểm tra kết nối hoặc cấu hình cơ sở dữ liệu rồi thử lại.')
       return
     }
 
-    // Show both codes immediately after the report row is safely stored, before photo uploads.
+    // The report is now stored. Reveal both codes before attempting optional photo uploads.
     setSentCode(code)
     setSentSecret(secret)
     formElement.reset()
@@ -255,8 +266,8 @@ export default function App() {
           <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
-            <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
-            <label>Nội dung phản ánh *</label><textarea name="description" required minLength={15} rows={5} placeholder="Mô tả sự việc, thời điểm và tình trạng hiện tại. Tránh suy đoán hoặc nêu thông tin không kiểm chứng." />
+            <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} maxLength={500} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
+            <label>Nội dung phản ánh *</label><textarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Mô tả sự việc, thời điểm và tình trạng hiện tại. Tránh suy đoán hoặc nêu thông tin không kiểm chứng." />
             <label>Ảnh minh họa (không bắt buộc, tối đa 5 ảnh)</label>
             <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
               const files = Array.from(e.target.files ?? [])
@@ -265,7 +276,7 @@ export default function App() {
             }} />
             <p className="small-muted">Nhận JPG, PNG, WebP và HEIC/HEIF nếu trình duyệt hỗ trợ đọc; tối đa 15 MB/ảnh trước nén. Ảnh được nén trước khi tải lên và chỉ quản trị viên được phân quyền xem.</p>
             {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
-            <label>Thông tin liên hệ (không bắt buộc)</label><input name="contact" placeholder="Số điện thoại hoặc cách liên hệ" />
+            <label>Thông tin liên hệ (không bắt buộc)</label><input name="contact" maxLength={120} placeholder="Số điện thoại hoặc cách liên hệ" />
             <p className="consent">Khi gửi, anh/chị xác nhận thông tin cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận sử dụng nhằm xử lý phản ánh.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
