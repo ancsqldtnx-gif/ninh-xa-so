@@ -18,3 +18,33 @@ textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-h
   .form-panel{overflow:hidden}
   textarea{width:100%;min-height:170px}
 }
+
+/* Report lookup, moderated announcements and private attachments */
+.lookup-panel,.announcements-section{margin-top:20px}
+.lookup-panel form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
+.lookup-panel form button{margin:14px 0}
+.lookup-result{margin-top:14px;padding:16px;border-radius:9px;background:#f1f6f2;border:1px solid #dce8df}
+.announcement-list{display:grid;gap:14px}
+.announcement-card{padding:16px 0;border-bottom:1px solid #e8eee9}
+.announcement-card:last-child{border-bottom:0}
+.announcement-card h3{font:800 17px/1.35 Manrope;margin:8px 0;color:#1e4036}
+.announcement-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#52655c;font-size:13px}
+.announcement-meta{display:flex;justify-content:space-between;gap:12px;color:#8b7958;font-size:11px}
+.announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
+.danger-outline{color:#8c3d35;border-color:#e2c7c4}
+.announcement-editor{margin-top:18px}
+.announcement-editor .publish-check{display:flex;align-items:center;gap:8px}
+.announcement-editor .publish-check input{width:auto;margin:0}
+.report-images{display:grid;gap:8px;margin:12px 0}
+.report-image-grid{display:flex;gap:8px;flex-wrap:wrap}
+.report-image-grid img{width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid #dce5df}
+.copy-button{margin:4px}
+.copy-combined{display:block;margin:12px auto}
+.secret-code{font-size:14px;overflow-wrap:anywhere;word-break:break-all;letter-spacing:.5px}
+@media(max-width:760px){
+ .lookup-panel form{grid-template-columns:1fr}
+ .lookup-panel form button{width:100%}
+ .report-image-grid img{width:82px;height:82px}
+ .announcement-meta{font-size:10px}
+ .announcement-actions button{flex:1}
+}
