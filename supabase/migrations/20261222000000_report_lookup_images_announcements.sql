@@ -23,7 +23,8 @@ with check (
   and (lookup_secret_hash is null or lookup_secret_hash ~ '^[a-f0-9]{64}
 
 -- Restrict public writes to citizen-supplied fields; timestamps and status stay database-controlled.
-revoke insert, update on public.reports from anon, authenticated;
+revoke all on public.reports from anon, authenticated;
+grant select on public.reports to authenticated;
 grant insert (report_code, lookup_secret_hash, category, description, location_text, contact)
 on public.reports to anon, authenticated;
 -- Admin UI only changes status; do not grant broad UPDATE on report content or identifiers.
