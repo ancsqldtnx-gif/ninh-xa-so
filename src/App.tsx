@@ -52,10 +52,15 @@ export default function App() {
   async function handleInstall() {
     if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); return }
     if (installPrompt) {
-      await installPrompt.prompt()
-      const choice = await installPrompt.userChoice
-      setInstallPrompt(null)
-      setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Nếu biểu tượng chưa xuất hiện, kiểm tra màn hình chính của thiết bị.' : 'Anh/chị có thể cài đặt lại bất cứ lúc nào từ menu trình duyệt.')
+      try {
+        await installPrompt.prompt()
+        const choice = await installPrompt.userChoice
+        setInstallPrompt(null)
+        setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Nếu biểu tượng chưa xuất hiện, kiểm tra màn hình chính của thiết bị.' : 'Anh/chị có thể cài đặt lại bất cứ lúc nào từ menu trình duyệt.')
+      } catch {
+        setInstallPrompt(null)
+        setInstallHelp('Trình duyệt chưa thể mở lời nhắc cài đặt. Hãy dùng menu trình duyệt để thêm ứng dụng vào màn hình chính.')
+      }
       return
     }
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
@@ -66,7 +71,10 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setSessionEmail(data.session?.user.email ?? ''))
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error
+      setSessionEmail(data.session?.user.email ?? '')
+    }).catch(() => setNotice('Chưa kiểm tra được phiên đăng nhập. Hãy tải lại trang khi kết nối ổn định.'))
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSessionEmail(session?.user.email ?? '')
     })
