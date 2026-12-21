@@ -2,14 +2,19 @@
 -- Apply ONLY to the Supabase project actually used by the deployed app, after confirming its project ref.
 -- Existing reports remain intact. Old rows have NULL lookup_secret_hash and cannot use online lookup.
 
-alter table public.reports add column if not exists lookup_secret_hash text;
-alter table public.reports drop constraint if exists reports_lookup_secret_hash_format;
-alter table public.reports add constraint reports_lookup_secret_hash_format
+alter table public.reports
+  add column if not exists lookup_secret_hash text;
+
+alter table public.reports
+  drop constraint if exists reports_lookup_secret_hash_format;
+alter table public.reports
+  add constraint reports_lookup_secret_hash_format
   check (lookup_secret_hash is null or lookup_secret_hash ~ '^[a-f0-9]{64}$');
 
 -- Keep backward compatibility for an older cached frontend during rollout.
 drop policy if exists "public can submit a report" on public.reports;
-create policy "public can submit a report" on public.reports for insert
+create policy "public can submit a report"
+on public.reports for insert
 to anon, authenticated
 with check (
   status = 'received'
@@ -18,10 +23,32 @@ with check (
   and (lookup_secret_hash is null or lookup_secret_hash ~ '^[a-f0-9]{64}$')
 );
 
--- Remove the old table-wide INSERT grant. Only citizen-supplied columns may be inserted.
+-- Only citizen-supplied columns may be inserted; status and timestamps stay database-controlled.
 revoke insert on public.reports from anon, authenticated;
 grant insert (report_code, lookup_secret_hash, category, description, location_text, contact)
 on public.reports to anon, authenticated;
+
+-- Private helper schema is not intended to be exposed through the public API.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to anon, authenticated;
+
+-- Safe membership predicate for RLS policies. It avoids requiring anon to SELECT admin_members.
+create or replace function private.current_user_is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admin_members as m
+    where m.user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function private.current_user_is_admin() from public, anon, authenticated;
+grant execute on function private.current_user_is_admin() to anon, authenticated;
 
 -- Return status metadata only, and only when the high-entropy secret hash matches.
 create or replace function public.lookup_report_status(p_report_code text, p_secret_hash text)
@@ -37,92 +64,92 @@ as $$
     and r.lookup_secret_hash = lower(btrim(p_secret_hash))
   limit 1;
 $$;
+
 revoke all on function public.lookup_report_status(text, text) from public, anon, authenticated;
 grant execute on function public.lookup_report_status(text, text) to anon, authenticated;
 
 -- Serialize uploads for a report and enforce a maximum of five private image objects.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to anon, authenticated;
-
 create or replace function private.report_image_upload_allowed(p_code text, p_secret_hash text)
 returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare image_count bigint;
+declare
+  image_count bigint;
 begin
-  perform 1 from public.reports as r
-  where r.report_code = p_code and r.lookup_secret_hash = p_secret_hash
+  perform 1
+  from public.reports as r
+  where r.report_code = p_code
+    and r.lookup_secret_hash = p_secret_hash
   for update;
-  if not found then return false; end if;
+
+  if not found then
+    return false;
+  end if;
 
   select count(*) into image_count
   from storage.objects as o
   where o.bucket_id = 'report-images'
     and split_part(o.name, '/', 1) = p_code;
+
   return image_count < 5;
 end;
 $$;
+
 revoke all on function private.report_image_upload_allowed(text, text) from public, anon, authenticated;
 grant execute on function private.report_image_upload_allowed(text, text) to anon, authenticated;
 
+-- Private image bucket: no public reads, max 5 MiB per image.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('report-images', 'report-images', false, 5242880,
-        array['image/jpeg', 'image/png', 'image/webp'])
+values (
+  'report-images',
+  'report-images',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
 on conflict (id) do update
-set public = false, file_size_limit = excluded.file_size_limit,
+set public = false,
+    file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "citizens upload images for existing reports" on storage.objects;
-create policy "citizens upload images for existing reports" on storage.objects for insert
+create policy "citizens upload images for existing reports"
+on storage.objects for insert
 to anon, authenticated
 with check (
   bucket_id = 'report-images'
   and array_length(storage.foldername(name), 1) = 2
   and private.report_image_upload_allowed(
-    (storage.foldername(name))[1], (storage.foldername(name))[2]
+    (storage.foldername(name))[1],
+    (storage.foldername(name))[2]
   )
 );
 
 drop policy if exists "admins can read report images" on storage.objects;
-create policy "admins can read report images" on storage.objects for select
+create policy "admins can read report images"
+on storage.objects for select
 to authenticated
 using (
   bucket_id = 'report-images'
   and private.current_user_is_admin()
 );
 
-grant delete on storage.objects to authenticated;
 drop policy if exists "admins can delete report images" on storage.objects;
-create policy "admins can delete report images" on storage.objects for delete
+create policy "admins can delete report images"
+on storage.objects for delete
 to authenticated
 using (
   bucket_id = 'report-images'
-  and exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
+  and private.current_user_is_admin()
 );
-
--- Safe membership predicate for policies: anon must not need direct SELECT on admin_members.
-create or replace function private.current_user_is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $
-  select exists (
-    select 1 from public.admin_members as m
-    where m.user_id = (select auth.uid())
-  );
-$;
-revoke all on function private.current_user_is_admin() from public, anon, authenticated;
-grant execute on function private.current_user_is_admin() to anon, authenticated;
 
 -- Draft announcements remain private; only published notices are public.
 create table if not exists public.public_announcements (
   id uuid primary key default gen_random_uuid(),
-  category text not null default 'Thông báo' check (char_length(category) between 1 and 60),
+  category text not null default 'Thông báo'
+    check (char_length(category) between 1 and 60),
   title text not null check (char_length(btrim(title)) between 3 and 180),
   content text not null check (char_length(btrim(content)) between 3 and 5000),
   is_published boolean not null default false,
@@ -131,13 +158,15 @@ create table if not exists public.public_announcements (
   updated_at timestamptz not null default now(),
   published_at timestamptz null
 );
+
 alter table public.public_announcements enable row level security;
 revoke all on public.public_announcements from anon, authenticated;
 grant select on public.public_announcements to anon, authenticated;
 grant insert, update, delete on public.public_announcements to authenticated;
 
 drop policy if exists "public can read published announcements" on public.public_announcements;
-create policy "public can read published announcements" on public.public_announcements for select
+create policy "public can read published announcements"
+on public.public_announcements for select
 to anon, authenticated
 using (
   is_published = true
@@ -145,29 +174,33 @@ using (
 );
 
 drop policy if exists "admins can create announcements" on public.public_announcements;
-create policy "admins can create announcements" on public.public_announcements for insert
+create policy "admins can create announcements"
+on public.public_announcements for insert
 to authenticated
 with check (
-  exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
+  private.current_user_is_admin()
   and (created_by is null or created_by = (select auth.uid()))
 );
 
 drop policy if exists "admins can update announcements" on public.public_announcements;
-create policy "admins can update announcements" on public.public_announcements for update
+create policy "admins can update announcements"
+on public.public_announcements for update
 to authenticated
-using (exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid())))
+using (private.current_user_is_admin())
 with check (
-  exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid()))
+  private.current_user_is_admin()
   and (created_by is null or created_by = (select auth.uid()))
 );
 
 drop policy if exists "admins can delete announcements" on public.public_announcements;
-create policy "admins can delete announcements" on public.public_announcements for delete
+create policy "admins can delete announcements"
+on public.public_announcements for delete
 to authenticated
-using (exists (select 1 from public.admin_members as m where m.user_id = (select auth.uid())));
+using (private.current_user_is_admin());
 
 drop trigger if exists public_announcements_set_updated_at on public.public_announcements;
-create trigger public_announcements_set_updated_at before update on public.public_announcements
+create trigger public_announcements_set_updated_at
+before update on public.public_announcements
 for each row execute function public.set_updated_at();
 
 create index if not exists public_announcements_published_created_idx
