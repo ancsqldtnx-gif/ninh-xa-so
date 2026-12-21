@@ -146,8 +146,14 @@ export default function App() {
   }
 
   function handleAppUpdate() {
-    if (hasUnsavedInput || busy) {
-      setInstallHelp('Đang có nội dung chưa gửi. Hãy gửi phản ánh hoặc sao lưu nội dung trước khi cập nhật ứng dụng.')
+    const hasFormDraft = Array.from(document.querySelectorAll('form')).some(form => {
+      const textFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
+      const hasText = textFields.some(field => field.value.trim().length > 0)
+      const hasFiles = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="file"]')).some(field => Boolean(field.files?.length))
+      return hasText || hasFiles
+    })
+    if (hasUnsavedInput || hasFormDraft || busy) {
+      setInstallHelp('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
     }
     void updateServiceWorker(true)
