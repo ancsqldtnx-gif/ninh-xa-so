@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { supabase } from './lib'
 
+type ReportImage = { path: string; url: string }
+
 export default function ReportImages({ reportCode }: { reportCode: string }) {
-  const [urls, setUrls] = useState<string[]>([])
+  const [images, setImages] = useState<ReportImage[]>([])
   const [loaded, setLoaded] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,7 +29,7 @@ export default function ReportImages({ reportCode }: { reportCode: string }) {
       }
     }
     if (paths.length === 0) {
-      setUrls([])
+      setImages([])
       setLoaded(true)
       setMessage('Không có ảnh đính kèm.')
       setBusy(false)
@@ -35,14 +37,27 @@ export default function ReportImages({ reportCode }: { reportCode: string }) {
     }
     const { data: signed, error: signedError } = await supabase.storage.from('report-images').createSignedUrls(paths, 300)
     if (signedError) setMessage('Không tạo được liên kết xem ảnh.')
-    else setUrls((signed ?? []).flatMap(item => item.signedUrl ? [item.signedUrl] : []))
+    else setImages((signed ?? []).flatMap((item, index) => item.signedUrl ? [{ path: paths[index], url: item.signedUrl }] : []))
     setLoaded(true)
     setBusy(false)
+  }
+
+  async function removeImage(path: string) {
+    if (!supabase || !window.confirm('Xóa vĩnh viễn ảnh đính kèm này?')) return
+    const { error } = await supabase.storage.from('report-images').remove([path])
+    if (error) setMessage('Không xóa được ảnh. Kiểm tra quyền quản trị.')
+    else {
+      setImages(current => current.filter(image => image.path !== path))
+      setMessage('Đã xóa ảnh đính kèm.')
+    }
   }
 
   return <div className="report-images">
     <button className="outline" onClick={() => void loadImages()} disabled={busy}>{busy ? 'Đang tải ảnh…' : loaded ? 'Tải lại ảnh' : 'Xem ảnh đính kèm'}</button>
     {message && <span className="small-muted">{message}</span>}
-    {urls.length > 0 && <div className="report-image-grid">{urls.map((url, index) => <a href={url} target="_blank" rel="noreferrer" key={url}><img src={url} alt={'Ảnh đính kèm ' + (index + 1)}/></a>)}</div>}
+    {images.length > 0 && <div className="report-image-grid">{images.map((image, index) => <div className="report-image-item" key={image.path}>
+      <a href={image.url} target="_blank" rel="noreferrer"><img src={image.url} alt={'Ảnh đính kèm ' + (index + 1)}/></a>
+      <button className="danger-outline" onClick={() => void removeImage(image.path)}>Xóa ảnh</button>
+    </div>)}</div>}
   </div>
 }
