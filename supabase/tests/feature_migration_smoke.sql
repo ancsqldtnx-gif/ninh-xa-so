@@ -146,6 +146,17 @@ begin
   if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 0 then
     raise exception 'non-admin authenticated user must not read drafts';
   end if;
+  if (select count(*) from public.reports) <> 0 then
+    raise exception 'non-admin authenticated user must not read reports';
+  end if;
+  update public.reports set status = 'resolved'
+  where report_code = 'NXS-ABCDEF1234';
+  if exists (
+    select 1 from public.reports
+    where report_code = 'NXS-ABCDEF1234' and status = 'resolved'
+  ) then
+    raise exception 'non-admin authenticated user must not change report status';
+  end if;
   if (select count(*) from storage.objects where bucket_id = 'report-images') <> 0 then
     raise exception 'non-admin authenticated user must not read private images';
   end if;
