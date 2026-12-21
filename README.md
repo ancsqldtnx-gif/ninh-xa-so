@@ -66,18 +66,21 @@ Cần cài Node.js bản LTS: https://nodejs.org
    git push -u origin main
    ```
 
-## 5. Deploy miễn phí bằng Cloudflare Pages
+## 5. Deploy bằng Cloudflare Workers Static Assets
 
-1. Mở Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git.
-2. Chọn repository `ninh-xa-so`.
-3. Framework preset: **Vite**.
-4. Build command: `npm run build`.
-5. Build output directory: `dist`.
-6. Thêm Environment Variables:
+Repository có `wrangler.jsonc` để deploy thư mục `dist` dưới dạng static assets và bật fallback SPA cho React Router.
+
+1. Trong Cloudflare Dashboard → Workers & Pages, chọn Worker `ninh-xa-so` hoặc tạo Worker đúng tên này nếu chưa có.
+2. Nếu dùng Git integration, kết nối repository và nhánh muốn triển khai.
+3. Build command: `npm run build`.
+4. Deploy command: `npx wrangler deploy`.
+5. Root directory: `/`.
+6. Khai báo hai biến ở phần **Build variables**:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-7. Deploy. Cloudflare sẽ cấp địa chỉ `*.pages.dev`.
-8. Mỗi lần push commit mới lên nhánh main, Cloudflare tự build/deploy lại.
+7. Chỉ dùng publishable/anon key. Không đưa service_role hoặc secret key vào biến `VITE_*`.
+
+Không tự đổi tên Worker hoặc tạo Worker mới nếu đang muốn giữ nguyên địa chỉ `workers.dev` hiện tại. Cần xác nhận cấu hình Cloudflare production trước khi merge nhánh phát triển.
 
 ## 6. Cài như ứng dụng
 
