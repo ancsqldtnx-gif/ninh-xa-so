@@ -100,9 +100,9 @@ PWA cần HTTPS khi triển khai. Chế độ cài đặt không biến website 
 - Kiểm tra người chưa đăng nhập không thể đọc bảng `reports` qua API.
 - Kiểm tra tài khoản thường (nếu có) không thể đọc hoặc cập nhật phản ánh.
 
-## 8. Giới hạn của bản 0.1
+## 8. Giới hạn của MVP ban đầu (trước nhánh nâng cấp)
 
-- Chưa có ảnh/video đính kèm, bản đồ, thông báo đẩy, tra cứu trạng thái công khai, phân công cán bộ, nhật ký thao tác chi tiết.
+- Bản MVP ban đầu chưa có ảnh đính kèm, tra cứu trạng thái, bảng tin duyệt, phân công cán bộ hoặc nhật ký thao tác chi tiết. Nhánh phát triển hiện bổ sung ảnh riêng tư, tra cứu trạng thái và bảng tin có duyệt; bản đồ, thông báo đẩy, phân công và nhật ký vẫn chưa có.
 - Mã tiếp nhận hiện chỉ hiển thị ngay sau khi gửi; người dân cần lưu mã và liên hệ TDP để đối chiếu.
 - Chưa có quy trình chống spam nâng cao/rate limit. Trước khi mở công khai rộng rãi cần bổ sung chống spam, sao lưu, chính sách lưu trữ/xóa dữ liệu, thông báo quyền riêng tư và đầu mối tiếp nhận.
 - Không nhập hồ sơ vụ việc nhạy cảm, dữ liệu điều tra, thông tin định danh không cần thiết hoặc dữ liệu chưa được phép thu thập lên hệ thống.
@@ -117,9 +117,9 @@ Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. H
 
 - Mỗi phản ánh mới có mã tiếp nhận và mã bí mật ngẫu nhiên. Mã bí mật chỉ hiển thị một lần sau khi gửi; người dân cần lưu cả hai mã để tra cứu trạng thái.
 - Tra cứu công khai chỉ trả về mã tiếp nhận, trạng thái và thời điểm cập nhật. Không trả nội dung phản ánh, vị trí, liên hệ hoặc ảnh.
-- Cho phép chọn tối đa 5 ảnh JPG/PNG/WebP. Trình duyệt nén ảnh về JPEG trước khi tải; bucket `report-images` phải là private, giới hạn 5 MiB/ảnh. Chỉ tài khoản có trong `admin_members` mới xem ảnh.
+- Cho phép chọn tối đa 5 ảnh JPG/PNG/WebP và HEIC/HEIF nếu trình duyệt đọc được. Trình duyệt nén ảnh về JPEG trước khi tải; bucket `report-images` private, giới hạn 5 MiB/ảnh. RLS giới hạn 5 ảnh ở máy chủ; chỉ admin mới xem và xóa ảnh.
 - Bảng tin dùng bảng riêng `public_announcements`. Bản nháp không hiển thị công khai; quản trị viên phải duyệt/đăng. Nội dung phải được biên tập, loại bỏ dữ liệu cá nhân và thông tin chưa kiểm chứng trước khi công khai.
-- GitHub Actions chạy `npm install` và `npm run build` để kiểm tra TypeScript/build.
+- GitHub Actions chạy TypeScript/Vite build, Wrangler dry-run và smoke tests PostgreSQL cho migration/RLS.
 
 ### Nâng cấp cơ sở dữ liệu cho tính năng mới
 
