@@ -109,6 +109,39 @@ begin
 end $$;
 reset role;
 
+-- A signed-in but non-admin account must still be unable to read drafts/images or publish notices.
+insert into auth.users(id)
+values ('22222222-2222-4222-8222-222222222222');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', false);
+do $
+declare
+  affected integer;
+begin
+  if (select count(*) from public.public_announcements where title = 'Bản nháp kiểm thử') <> 0 then
+    raise exception 'non-admin authenticated user must not read drafts';
+  end if;
+  if (select count(*) from storage.objects where bucket_id = 'report-images') <> 0 then
+    raise exception 'non-admin authenticated user must not read private images';
+  end if;
+  begin
+    insert into public.public_announcements(category, title, content)
+    values ('Thông báo', 'Bản nháp trái phép', 'Không được phép tạo.');
+    raise exception 'non-admin authenticated user must not create announcements';
+  exception when insufficient_privilege then
+    null;
+  end;
+  update public.public_announcements
+  set is_published = true
+  where title = 'Bản nháp kiểm thử';
+  get diagnostics affected = row_count;
+  if affected <> 0 then
+    raise exception 'non-admin authenticated user must not publish announcements';
+  end if;
+end $;
+reset role;
+
 -- Admin publishes the reviewed notice; it then becomes visible to anon.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
