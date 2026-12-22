@@ -65,24 +65,28 @@ export default function App() {
 
   async function handleInstall() {
     if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); setShowInstallGuide(false); return }
-    if (installPrompt) {
-      try {
-        await installPrompt.prompt()
-        const choice = await installPrompt.userChoice
-        setInstallPrompt(null)
-        setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Nếu biểu tượng chưa xuất hiện, kiểm tra màn hình chính của thiết bị.' : 'Anh/chị có thể cài đặt lại bất cứ lúc nào từ menu trình duyệt.')
-        setShowInstallGuide(false)
-      } catch {
-        setInstallPrompt(null)
-        setInstallHelp('Trình duyệt chưa thể mở lời nhắc cài đặt. Hãy dùng hướng dẫn theo thiết bị bên dưới.')
-        setShowInstallGuide(true)
-      }
-      return
-    }
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
     setInstallPlatform(isIOS ? 'ios' : 'android')
     setInstallHelp('Chọn loại thiết bị để xem hướng dẫn cài đặt.')
     setShowInstallGuide(true)
+  }
+
+
+  async function handleNativeInstall() {
+    if (!installPrompt) {
+      setInstallHelp('Chrome chưa cung cấp nút cài đặt tự động trên thiết bị này. Anh/chị làm theo các bước trong hướng dẫn Android phía trên.')
+      return
+    }
+    try {
+      await installPrompt.prompt()
+      const choice = await installPrompt.userChoice
+      setInstallPrompt(null)
+      setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Hãy tìm biểu tượng NINH XÁ SỐ trên màn hình chính.' : 'Anh/chị chưa xác nhận cài đặt. Có thể thử lại bằng menu Chrome.')
+      setShowInstallGuide(choice.outcome !== 'accepted')
+    } catch {
+      setInstallPrompt(null)
+      setInstallHelp('Chrome chưa thể mở hộp thoại cài đặt. Hãy dùng menu ⋮ → Cài đặt ứng dụng hoặc Thêm vào màn hình chính.')
+    }
   }
 
   useEffect(() => {
@@ -355,7 +359,7 @@ export default function App() {
     {installHelp && <div className="alert install-help" role="status">
       {installHelp}
       {showInstallGuide && <><nav className="tabs install-platform-tabs" aria-label="Chọn thiết bị"><button type="button" role="tab" aria-selected={installPlatform === 'ios'} className={installPlatform === 'ios' ? 'active' : ''} onClick={() => setInstallPlatform('ios')}>iPhone / iPad</button><button type="button" role="tab" aria-selected={installPlatform === 'android'} className={installPlatform === 'android' ? 'active' : ''} onClick={() => setInstallPlatform('android')}>Android</button></nav>
-        {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong><ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
+        {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
     {updateMessage && <div className="alert update-status" role="status">{updateMessage}{needRefresh[0] && <button className="update-now-button" onClick={() => {setUpdateMessage('Đang cài đặt phiên bản mới…'); void updateServiceWorker(true)}}>Cập nhật ngay</button>}<button className="dismiss-help" onClick={() => setUpdateMessage('')} aria-label="Đóng thông báo">Đóng</button></div>}
