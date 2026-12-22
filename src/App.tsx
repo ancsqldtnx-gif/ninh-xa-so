@@ -418,13 +418,11 @@ export default function App() {
     </div>}
     <main>
       <section className="hero hero-slogan hero-slogan-clean">
-        <div className="hero-slogan-watermark" aria-hidden="true">5</div>
         <div className="hero-copy slogan-copy">
           <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
           <h1>Một nền tảng<br/>Triệu kết nối<br/><em>Vạn niềm tin</em></h1>
           <p className="hero-sub">Kết nối người dân · Đồng hành cùng cộng đồng · Kiến tạo tương lai số</p>
         </div>
-        <img className="hero-illustration" src="/digital-transformation.svg" alt="" aria-hidden="true" />
       </section>
 
       <nav className="tabs">
