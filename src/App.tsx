@@ -421,7 +421,11 @@ export default function App() {
         <div className="hero-copy slogan-copy">
           <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
           <h1>Một nền tảng<br/>Triệu kết nối<br/><em>Vạn niềm tin</em></h1>
-          <p className="hero-sub">Kết nối người dân · Đồng hành cùng cộng đồng · Kiến tạo tương lai số</p>
+          <div className="hero-values" aria-label="Phương châm hoạt động">
+            <div className="hero-value"><span>01</span><strong>Kết nối người dân</strong></div>
+            <div className="hero-value"><span>02</span><strong>Đồng hành cùng cộng đồng</strong></div>
+            <div className="hero-value"><span>03</span><strong>Kiến tạo tương lai số</strong></div>
+          </div>
         </div>
       </section>
 
