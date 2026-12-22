@@ -384,9 +384,20 @@ export default function App() {
     <div className="alert update-status" role="status" aria-live="polite">{updateMessage}</div>
 
     <main>
-      <section className="hero">
-        <div className="hero-copy"><p className="eyebrow">TỔ DÂN PHỐ NINH XÁ</p><h1>Kết nối cộng đồng.<br/><em>Chung tay giữ gìn</em> khu dân cư.</h1><p className="hero-sub">Tiếp nhận thông tin, phản ánh về an ninh và trật tự đô thị để phối hợp xử lý đúng thẩm quyền.</p></div>
-        <div className="hero-stamp"><span>AN TOÀN</span><b>·</b><span>VĂN MINH</span><b>·</b><span>KẾT NỐI</span></div>
+      <section className="hero hero-slogan">
+        <div className="hero-slogan-watermark" aria-hidden="true">5</div>
+        <div className="hero-digital-art" aria-hidden="true">
+          <span className="digital-orbit orbit-one"></span><span className="digital-orbit orbit-two"></span>
+          <span className="digital-icon icon-cloud">☁</span><span className="digital-icon icon-network">⌘</span>
+          <span className="digital-icon icon-phone">▣</span><span className="digital-icon icon-data">▤</span>
+          <span className="digital-icon icon-ai">✳</span><span className="digital-node node-one"></span><span className="digital-node node-two"></span><span className="digital-node node-three"></span>
+        </div>
+        <div className="hero-copy slogan-copy">
+          <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
+          <h1>Một nền tảng <span className="slogan-dash">–</span><br/>Triệu kết nối <span className="slogan-dash">–</span><br/><em>Vạn niềm tin.</em></h1>
+          <p className="hero-sub">Kết nối người dân · Đồng hành cùng cộng đồng · Kiến tạo tương lai số</p>
+        </div>
+        <div className="hero-stamp"><span>KẾT NỐI SỐ</span><b>·</b><span>CỘNG ĐỒNG SỐ</span><b>·</b><span>TƯƠNG LAI SỐ</span></div>
       </section>
 
       <nav className="tabs">
