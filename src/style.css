@@ -373,3 +373,24 @@ footer{border-color:#e4e9f1;color:#8793a6}
  .update-banner-copy{flex:1 1 100%}
  .update-banner .update-now-button{width:100%}
 }
+
+
+/* Final refinement: plain slogan, editorial digital illustration, persistent update status. */
+.top-actions{align-items:flex-start}
+.update-control{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:150px;max-width:220px}
+.update-control .update-hint{width:100%;min-height:38px}
+.update-inline-status{margin:0;padding:0 3px;color:#64748b;font-size:10px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+.update-inline-status.is-available{color:#a95325;font-weight:700}
+.hero-slogan-clean h1 span{display:none}
+.hero-slogan-clean h1{line-height:1.22}
+.hero-illustration{position:absolute;z-index:2;right:3%;top:50%;transform:translateY(-50%);width:min(42%,460px);height:auto;max-height:94%;object-fit:contain;pointer-events:none}
+.hero-slogan-clean .hero-copy{max-width:62%}
+@media(max-width:760px){
+ .top-actions{align-items:flex-start;gap:6px}
+ .update-control{min-width:112px;max-width:132px;gap:4px}
+ .update-control .update-hint{width:100%;font-size:9px;padding:8px 6px;white-space:normal;line-height:1.25}
+ .update-inline-status{font-size:8px;line-height:1.35;padding:0 1px}
+ .hero-slogan-clean .hero-copy{max-width:100%;position:relative;z-index:3}
+ .hero-illustration{right:-8px;top:auto;bottom:0;transform:none;width:47%;max-height:56%;opacity:.9}
+ .hero-slogan-clean .hero-sub{max-width:72%}
+}
