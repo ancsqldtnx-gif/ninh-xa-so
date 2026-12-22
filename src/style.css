@@ -974,3 +974,54 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .hero.hero-slogan-clean::after{animation:none!important}
 }
+
+/* Approved slogan backdrop correction: static concentric rings centered precisely behind the NX watermark. */
+.hero.hero-slogan-clean::before{
+  right:5%;
+  top:50%;
+  width:460px;
+  height:360px;
+  transform:translateY(-50%);
+  border:0;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at center,#ffd36b22 0%,#ffc95a12 17%,transparent 30%) center/42% 42% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#f6d98b9c 60.7%,#fff0bdc9 61.4%,transparent 62.4%) center/36% 36% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#ffffff66 60.7%,#d9ecff8a 61.3%,transparent 62.3%) center/52% 52% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#b9d9f270 60.7%,#d9ecff88 61.3%,transparent 62.3%) center/68% 68% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#d9ecff70 60.7%,#f2f8ff9a 61.3%,transparent 62.3%) center/84% 84% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#d9ecff68 60.7%,#f2f8ff90 61.3%,transparent 62.3%) center/100% 100% no-repeat;
+  filter:drop-shadow(0 0 5px #c8e2ff20);
+  animation:none!important;
+  will-change:auto;
+}
+.hero.hero-slogan-clean::after{
+  right:5%;
+  top:50%;
+  width:460px;
+  text-align:center;
+  transform:translateY(-53%);
+  animation:none!important;
+  text-shadow:0 0 5px #ffd36b35,0 0 12px #ffc95a22;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean::after{
+    right:-80px;
+    width:260px;
+    text-align:center;
+    transform:translateY(-53%);
+    color:#2d4d73;
+    -webkit-text-fill-color:#2d4d73;
+    text-shadow:0 0 4px #ffd36b30,0 0 9px #ffc95a1c;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::before,
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
