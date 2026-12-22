@@ -333,3 +333,13 @@ footer{font-size:12px}
   footer{font-size:12px}
   .update-inline-status{font-size:10px}
 }
+
+
+/* Keep the app-update action on one line on narrow screens. */
+.update-control{min-width:max-content;max-width:none;flex:0 0 auto}
+.update-hint{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+@media(max-width:760px){
+  .top-actions{max-width:58%;flex:0 0 auto}
+  .update-control{width:max-content}
+  .update-hint{padding-left:6px;padding-right:6px;font-size:9px}
+}
