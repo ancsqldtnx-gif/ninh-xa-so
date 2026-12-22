@@ -6,9 +6,53 @@
     <meta name="theme-color" content="#123b35" />
     <meta name="description" content="Cổng thông tin An ninh - Đô thị - Cộng đồng TDP Ninh Xá" />
     <title>NINH XÁ SỐ</title>
+    <style>
+      .startup-fallback{max-width:560px;margin:12vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif;color:#173b35}
+      .startup-fallback h1{font-size:24px;margin:0 0 8px}
+      .startup-fallback p{margin:8px 0}
+      .startup-fallback code{overflow-wrap:anywhere}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="startup-fallback" role="status" aria-live="polite">
+        <h1>NINH XÁ SỐ</h1>
+        <p>Đang tải ứng dụng. Vui lòng chờ trong giây lát…</p>
+        <noscript>Trình duyệt đang tắt JavaScript nên ứng dụng không thể hoạt động.</noscript>
+      </main>
+    </div>
+    <script>
+      (() => {
+        const showStartupError = (detail) => {
+          const root = document.getElementById('root');
+          if (!root || root.dataset.started === 'true') return;
+          root.innerHTML = '';
+          const main = document.createElement('main');
+          main.className = 'startup-fallback';
+          const title = document.createElement('h1');
+          title.textContent = 'NINH XÁ SỐ chưa khởi động được';
+          const message = document.createElement('p');
+          message.textContent = 'Trình duyệt đã mở được máy chủ nhưng phần giao diện chưa tải thành công. Hãy tải lại trang sau ít phút và báo lại mã lỗi bên dưới.';
+          const code = document.createElement('code');
+          code.textContent = String(detail || 'Không có thông tin lỗi').slice(0, 240);
+          main.append(title, message, code);
+          root.append(main);
+        };
+        window.addEventListener('error', (event) => {
+          if (event instanceof ErrorEvent) showStartupError(event.message);
+          else if (event.target instanceof HTMLScriptElement) showStartupError('Không tải được tệp JavaScript của ứng dụng.');
+        }, true);
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          showStartupError(reason && reason.message ? reason.message : 'Lỗi khởi động không xác định.');
+        });
+        window.__ninhXaShowStartupError = showStartupError;
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
+    <script type="module">
+      const root = document.getElementById('root');
+      if (root) root.dataset.started = 'true';
+    </script>
   </body>
 </html>
