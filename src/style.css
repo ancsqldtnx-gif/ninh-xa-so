@@ -349,3 +349,51 @@ footer{font-size:12px}
   .update-control{width:max-content}
   .update-hint{min-height:40px;padding:9px 9px;font-size:12px}
 }
+
+/* Add layered depth to the slogan backdrop only; keep all copy and layout unchanged. */
+.hero.hero-slogan-clean{
+  background:
+    radial-gradient(ellipse at 79% 28%,#9fc6e94a 0%,#9fc6e91a 22%,transparent 48%),
+    radial-gradient(ellipse at 13% 105%,#e5a77b24 0%,transparent 42%),
+    linear-gradient(118deg,#263e63 0%,#35577f 43%,#496f99 72%,#29486f 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    inset 0 -34px 70px #142b4b38,
+    0 24px 54px #1b345626;
+}
+.hero.hero-slogan-clean::before{
+  right:6%;
+  width:390px;
+  height:390px;
+  border-color:#d9ecff38;
+  background:
+    radial-gradient(circle at 38% 34%,#d9edff18 0%,#d9edff08 30%,transparent 67%);
+  box-shadow:
+    0 0 0 18px #ffffff08,
+    0 0 0 46px #b9d9f20b,
+    0 0 0 82px #ffffff06,
+    inset 0 0 42px #c9e5ff12;
+}
+.hero.hero-slogan-clean::after{
+  right:8%;
+  color:#e8f3ff12;
+  text-shadow:0 12px 34px #0e274a35;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{
+    background:
+      radial-gradient(ellipse at 92% 18%,#a9d0f04a 0%,#a9d0f018 25%,transparent 57%),
+      radial-gradient(ellipse at 5% 100%,#e5a77b22 0%,transparent 45%),
+      linear-gradient(145deg,#263e63 0%,#35577f 58%,#29486f 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff24,
+      inset 0 -24px 46px #142b4b35,
+      0 15px 34px #1b345620;
+  }
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+  }
+  .hero.hero-slogan-clean::after{right:2%;color:#e8f3ff10}
+}
