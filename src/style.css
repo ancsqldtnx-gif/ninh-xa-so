@@ -704,19 +704,19 @@ footer{font-size:12px}
   50%{text-shadow:0 0 13px #ffe39a75,0 0 30px #ffc95a45,0 0 44px #f5c65c20}
 }
 .hero.hero-slogan-clean::before{
+  z-index:0;
+  right:5%;
+  width:460px;
+  height:360px;
   border:0;
-  background:conic-gradient(
-    from 0deg,
-    #d9ecff32 0deg 300deg,
-    #f4d58b65 318deg,
-    #fff2c2 328deg,
-    #ffd36b 334deg,
-    #f4d58b80 341deg,
-    #d9ecff32 352deg 360deg
-  );
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-  animation:nx-ring-light-orbit 12s linear infinite;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at center,transparent 61%,#f6d98b80 61.4%,#fff0bd 61.8%,transparent 62.6%) center/100% 100% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff48 61.5%,#d9ecff20 63%,transparent 64%) center/86% 86% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#b9d9f23d 61.5%,transparent 63%) center/70% 70% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#ffffff30 61.5%,transparent 63%) center/54% 54% no-repeat;
+  filter:drop-shadow(0 0 12px #b9dcff24);
+  animation:nx-ring-light-orbit 24s linear infinite;
   will-change:transform;
 }
 .hero.hero-slogan-clean::after{
