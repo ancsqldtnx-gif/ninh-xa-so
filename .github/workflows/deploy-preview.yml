@@ -49,18 +49,44 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Verify public preview URL
+      - name: Verify HTML and built assets
         shell: bash
         run: |
-          url="https://ninh-xa-so-preview.ancsqldtnx.workers.dev/"
+          set -euo pipefail
+          origin="https://ninh-xa-so-preview.ancsqldtnx.workers.dev"
+          url="$origin/?smoke=$(date +%s)"
           for attempt in {1..12}; do
             status="$(curl --silent --show-error --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
             if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html; then
-              echo "Preview is publicly reachable: $url"
-              exit 0
+              break
             fi
             echo "Preview not ready yet (attempt $attempt/12, HTTP ${status:-no-response}); retrying..."
             sleep 5
           done
-          echo "::error::Preview Worker deployed but public URL did not return an HTML page: $url"
-          exit 1
+          if [ "${status:-}" != "200" ] || ! grep -qi '<html' /tmp/preview.html; then
+            echo "::error::Preview Worker did not return an HTML page"
+            exit 1
+          fi
+
+          js_path="$(grep -oE 'src="/assets/[^"]+\.js"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
+          css_path="$(grep -oE 'href="/assets/[^"]+\.css"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
+          if [ -z "$js_path" ] || [ -z "$css_path" ]; then
+            echo "::error::Built JS/CSS asset references are missing from deployed HTML"
+            cat /tmp/preview.html
+            exit 1
+          fi
+
+          curl --fail --silent --show-error "$origin$js_path?smoke=$(date +%s)" -o /tmp/preview.js
+          curl --fail --silent --show-error "$origin$css_path?smoke=$(date +%s)" -o /tmp/preview.css
+          test -s /tmp/preview.js
+          test -s /tmp/preview.css
+          if grep -qi '<html' /tmp/preview.js; then
+            echo "::error::JavaScript URL returned HTML instead of JavaScript"
+            exit 1
+          fi
+          if grep -qi '<html' /tmp/preview.css; then
+            echo "::error::CSS URL returned HTML instead of CSS"
+            exit 1
+          fi
+          echo "Preview HTML, JavaScript and CSS assets are reachable: $origin"
+          echo "JS bytes: $(wc -c < /tmp/preview.js); CSS bytes: $(wc -c < /tmp/preview.css)"
