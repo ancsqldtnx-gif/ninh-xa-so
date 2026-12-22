@@ -116,3 +116,16 @@ footer{border-color:#dce7e0;color:#87958e;font-size:10px;letter-spacing:.35px}
  footer{padding:20px 2px 25px;line-height:2.1}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Preserve visual affordances for the existing PWA, editor and attachment controls. */
+.report-image-item{display:grid;gap:6px;justify-items:center}
+.report-image-item button{font-size:11px;padding:7px 10px;border:1px solid #e6ceca;background:#fff;color:#91473e;border-radius:8px;cursor:pointer}
+.editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dismiss-help{float:right;margin-left:12px;border:1px solid #d5e1d9;background:#fff;color:#38584a;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.install-platform-tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.install-platform-tabs button{border:1px solid #d4e1d8;background:#fff;color:#38584a;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.install-platform-tabs button.active{background:#254d3e;color:#fff;border-color:#254d3e}
+.install-instructions ol{padding-left:22px;margin:10px 0}
+.install-instructions li,.install-instructions p{font-size:13px;line-height:1.7;color:#435b4d;margin:6px 0}
+.update-now-button{display:block;margin:12px 0 4px;padding:11px 16px;border:0;border-radius:9px;background:#254d3e;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:760px){.report-image-grid img{width:82px;height:82px}.announcement-meta{font-size:10px}.dismiss-help{margin-top:5px}.install-platform-tabs button{flex:1}.install-help,.update-status{font-size:11px;line-height:1.65}}
