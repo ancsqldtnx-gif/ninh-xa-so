@@ -41,56 +41,89 @@ export default function App() {
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
   const { needRefresh, updateServiceWorker } = useRegisterSW({
     immediate: true,
+    onNeedRefresh() {
+      setUpdateAvailable(true)
+      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+    },
     onRegisteredSW(_swUrl, registration) {
-      if (registration) setSwRegistration(registration)
+      if (!registration) return
+      setSwRegistration(registration)
+      if (registration.waiting) {
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+      }
     }
   })
 
   useEffect(() => {
-    if (needRefresh[0]) { setUpdateAvailable(true); setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.') }
+    if (needRefresh[0]) {
+      setUpdateAvailable(true)
+      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+    }
   }, [needRefresh])
 
-  // Check for a waiting worker when the app opens, returns to foreground, or regains connectivity.
+  // Resolve the active registration even if the PWA hook callback arrives late.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) {
+      setUpdateMessage('Trình duyệt này chưa hỗ trợ cập nhật ứng dụng tự động.')
+      return
+    }
+    let active = true
+    void navigator.serviceWorker.ready.then(registration => {
+      if (active) setSwRegistration(registration)
+    }).catch(() => {
+      if (active) setUpdateMessage('Chưa kết nối được bộ cập nhật. Hãy kiểm tra mạng.')
+    })
+    return () => { active = false }
+  }, [])
+
+  // Detect a waiting version automatically on launch, foreground, reconnect and periodically.
   useEffect(() => {
     if (!swRegistration) return
     let active = true
-    const refreshStatus = () => {
+    const announceWaitingVersion = () => {
       if (!active) return
       if (swRegistration.waiting) {
         setUpdateAvailable(true)
-        setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.')
-      } else if (!swRegistration.installing) {
+        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+      } else if (swRegistration.installing) {
+        setUpdateMessage('Đang tải phiên bản mới…')
+      } else {
         setUpdateAvailable(false)
         setUpdateMessage('Ứng dụng đang sử dụng phiên bản mới nhất.')
-      } else {
-        setUpdateMessage('Đang tải phiên bản mới…')
       }
     }
-    const checkForUpdate = () => {
-      if (document.visibilityState === 'visible' && navigator.onLine) {
-        void swRegistration.update().then(refreshStatus).catch(() => undefined)
-      }
-    }
-    const onUpdateFound = () => {
+    const watchInstallingWorker = () => {
       const worker = swRegistration.installing
       if (!worker) return
-      worker.addEventListener('statechange', () => {
-        if (active && worker.state === 'installed' && swRegistration.waiting) {
-          setUpdateAvailable(true)
-          setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.')
+      announceWaitingVersion()
+      worker.addEventListener('statechange', announceWaitingVersion)
+    }
+    const checkForUpdate = () => {
+      if (!active || document.visibilityState !== 'visible' || !navigator.onLine) return
+      announceWaitingVersion()
+      void swRegistration.update().then(() => {
+        if (!active) return
+        announceWaitingVersion()
+        watchInstallingWorker()
+      }).catch(() => {
+        if (active && !swRegistration.waiting) {
+          setUpdateMessage('Chưa kiểm tra được phiên bản mới. Sẽ tự thử lại khi có kết nối.')
         }
       })
     }
-    swRegistration.addEventListener('updatefound', onUpdateFound)
+    swRegistration.addEventListener('updatefound', watchInstallingWorker)
+    watchInstallingWorker()
+    announceWaitingVersion()
+    checkForUpdate()
     window.addEventListener('focus', checkForUpdate)
     window.addEventListener('online', checkForUpdate)
     document.addEventListener('visibilitychange', checkForUpdate)
-    checkForUpdate()
-    const interval = window.setInterval(checkForUpdate, 30 * 60 * 1000)
+    const interval = window.setInterval(checkForUpdate, 5 * 60 * 1000)
     return () => {
       active = false
       window.clearInterval(interval)
-      swRegistration.removeEventListener('updatefound', onUpdateFound)
+      swRegistration.removeEventListener('updatefound', watchInstallingWorker)
       window.removeEventListener('focus', checkForUpdate)
       window.removeEventListener('online', checkForUpdate)
       document.removeEventListener('visibilitychange', checkForUpdate)
@@ -417,16 +450,18 @@ export default function App() {
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
     <main>
-      <section className="hero hero-slogan hero-slogan-clean">
+      <section className="hero hero-slogan hero-slogan-clean" aria-labelledby="ninh-xa-slogan">
         <div className="hero-copy slogan-copy">
-          <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
-          <h1>Một nền tảng<br/>Triệu kết nối<br/><em>Vạn niềm tin</em></h1>
-          <div className="hero-values" aria-label="Phương châm hoạt động">
+          <p className="eyebrow"><span className="slogan-eyebrow-dot" /> HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
+          <h1 id="ninh-xa-slogan"><span className="slogan-line">Một nền tảng</span><span className="slogan-line">Triệu kết nối</span><em className="slogan-line">Vạn niềm tin</em></h1>
+          <p className="slogan-intro">Công nghệ kết nối cộng đồng, quản trị minh bạch và cùng kiến tạo giá trị bền vững.</p>
+          <div className="hero-values slogan-pillars" aria-label="Phương châm hoạt động">
             <div className="hero-value"><span>01</span><strong>Kết nối người dân</strong></div>
             <div className="hero-value"><span>02</span><strong>Đồng hành cùng cộng đồng</strong></div>
             <div className="hero-value"><span>03</span><strong>Kiến tạo tương lai số</strong></div>
           </div>
         </div>
+        <div className="slogan-circuit-stamp" aria-hidden="true"><span>NX</span><i /><i /><i /></div>
       </section>
 
       <nav className="tabs">
