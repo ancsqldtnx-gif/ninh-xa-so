@@ -251,3 +251,32 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
   .brand-copy .brand-tagline>span{white-space:nowrap}
   .update-control .update-inline-status{text-align:center}
 }
+
+
+/* Refine the NINH XA SO brand message hierarchy and soften the slogan backdrop. */
+.hero.hero-slogan-clean{
+  min-height:390px;
+  background:linear-gradient(112deg,#526b8f 0%,#60799d 58%,#7189aa 100%);
+  box-shadow:0 18px 42px #344b6b18;
+}
+.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#d5e0f2}
+.hero-slogan-clean h1 em{color:#ffd0b8}
+.hero-slogan-clean .eyebrow{color:#e0e8f5}
+.slogan-intro{max-width:650px;margin:7px 0 0;color:#f0f3f8;font-size:14px;line-height:1.8;font-weight:500}
+.slogan-message{max-width:690px;margin-top:20px}
+.slogan-section-label{margin:0;color:#e0e8f5;font-size:9px;line-height:1.5;letter-spacing:1.6px;font-weight:800}
+.hero-slogan-clean .hero-values.slogan-pillars{display:block;max-width:760px;margin-top:19px;padding-top:13px;border-top:1px solid #ffffff40}
+.slogan-values-list{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:8px}
+.slogan-pillars .hero-value{min-height:24px;margin:0 16px 0 0;padding:0 16px 0 0}
+.slogan-pillars .hero-value:not(:last-child)::after{background:#ffffff55}
+.slogan-pillars .hero-value strong{font-size:11px;font-weight:700;color:#fff}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{min-height:0;background:linear-gradient(145deg,#526b8f 0%,#60799d 100%)}
+  .slogan-message{margin-top:15px}
+  .slogan-intro{font-size:12px;line-height:1.75}
+  .slogan-section-label{font-size:8px;letter-spacing:1.25px}
+  .hero-slogan-clean .hero-values.slogan-pillars{display:block;margin-top:15px;padding-top:11px}
+  .slogan-values-list{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+  .slogan-pillars .hero-value{min-height:21px;margin:0;padding:0}
+  .slogan-pillars .hero-value strong{font-size:10px}
+}
