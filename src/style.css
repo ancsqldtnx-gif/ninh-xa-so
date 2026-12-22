@@ -861,3 +861,83 @@ footer{font-size:12px}
     text-align:left;
   }
 }
+
+
+/* Scoped layout corrections for the public report-intake area only. */
+.content-grid .intro-panel h2{
+  display:block;
+  width:100%;
+  max-width:none;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.content-grid .intro-panel>p:not(.eyebrow){
+  max-width:none;
+  width:100%;
+}
+.content-grid .form-heading{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:5px;
+  width:100%;
+  margin-bottom:17px;
+}
+.content-grid .form-heading h2{
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.content-grid .form-heading span{
+  display:block;
+  width:100%;
+  margin:0;
+  text-align:left;
+  white-space:normal;
+}
+.content-grid .field-hint{
+  width:100%;
+  margin:-3px 0 7px;
+  color:#8791a3;
+  font-size:12px;
+  line-height:1.6;
+  text-align:left;
+}
+.content-grid .privacy-note{
+  width:100%;
+  align-items:flex-start;
+}
+.content-grid .privacy-note p{
+  min-width:0;
+  flex:1 1 auto;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .content-grid .intro-panel h2,
+  .content-grid .form-heading h2{
+    width:100%;
+    font-size:23px;
+    line-height:1.4;
+  }
+  .content-grid .form-heading{
+    align-items:flex-start;
+    gap:4px;
+  }
+  .content-grid .form-heading span{
+    font-size:11px;
+    text-align:left;
+    white-space:normal;
+  }
+  .content-grid .field-hint{
+    margin-top:-2px;
+    font-size:11px;
+  }
+}
