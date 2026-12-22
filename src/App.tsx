@@ -33,7 +33,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [installHelp, setInstallHelp] = useState('')
-  const [updateStatus, setUpdateStatus] = useState('')
+  const [updateMessage, setUpdateMessage] = useState('')
   const [checkingUpdate, setCheckingUpdate] = useState(false)
   const { needRefresh, updateServiceWorker } = useRegisterSW({
     immediate: true,
@@ -198,25 +198,25 @@ export default function App() {
       return hasText || hasFiles
     })
     if (hasUnsavedInput || hasFormDraft || busy) {
-      setUpdateStatus('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
+      setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
     }
     if (needRefresh[0]) {
-      setUpdateStatus('Đã có bản cập nhật. Đang cài đặt…')
+      setUpdateMessage('Đã có bản cập nhật. Đang cài đặt…')
       void updateServiceWorker(true)
       return
     }
     setCheckingUpdate(true)
-    setUpdateStatus('Đang kiểm tra phiên bản mới…')
+    setUpdateMessage('Đang kiểm tra phiên bản mới…')
     try {
       const registration = await navigator.serviceWorker?.getRegistration()
       if (!registration) {
-        setUpdateStatus('Chưa tìm thấy bộ cập nhật của ứng dụng. Hãy tải lại trang khi có kết nối mạng.')
+        setUpdateMessage('Chưa tìm thấy bộ cập nhật của ứng dụng. Hãy tải lại trang khi có kết nối mạng.')
         return
       }
       await registration.update()
       if (registration.waiting) {
-        setUpdateStatus('Đã tìm thấy bản mới. Đang cập nhật…')
+        setUpdateMessage('Đã tìm thấy bản mới. Đang cập nhật…')
         void updateServiceWorker(true)
         return
       }
@@ -224,18 +224,18 @@ export default function App() {
         const worker = registration.installing
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && registration.waiting) {
-            setUpdateStatus('Đã tìm thấy bản mới. Đang cập nhật…')
+            setUpdateMessage('Đã tìm thấy bản mới. Đang cập nhật…')
             void updateServiceWorker(true)
           } else if (worker.state === 'activated') {
-            setUpdateStatus('Ứng dụng đã được cập nhật.')
+            setUpdateMessage('Ứng dụng đã được cập nhật.')
           }
         })
-        setUpdateStatus('Đang tải bản cập nhật. Vui lòng chờ…')
+        setUpdateMessage('Đang tải bản cập nhật. Vui lòng chờ…')
         return
       }
-      setUpdateStatus('Ứng dụng đang ở phiên bản mới nhất.')
+      setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
     } catch {
-      setUpdateStatus('Chưa kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.')
+      setUpdateMessage('Chưa kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.')
     } finally {
       setCheckingUpdate(false)
     }
@@ -355,7 +355,7 @@ export default function App() {
       <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{needRefresh[0] ? 'Cập nhật ngay' : checkingUpdate ? 'Đang kiểm tra…' : 'Kiểm tra cập nhật'}</button></div>
     </header>
     {installHelp && <div className="alert install-help" role="status">{installHelp}<button className="dismiss-help" onClick={() => setInstallHelp('')} aria-label="Đóng hướng dẫn">Đóng</button></div>}
-    {updateStatus && <div className="alert update-status" role="status">{updateStatus}<button className="dismiss-help" onClick={() => setUpdateStatus('')} aria-label="Đóng thông báo">Đóng</button></div>}
+    {updateMessage && <div className="alert update-status" role="status">{updateMessage}<button className="dismiss-help" onClick={() => setUpdateMessage('')} aria-label="Đóng thông báo">Đóng</button></div>}
 
     <main>
       <section className="hero">
