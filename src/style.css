@@ -821,3 +821,43 @@ footer{font-size:12px}
     line-height:1.75;
   }
 }
+
+
+/* Final correction: dimensional depth belongs to the lettering, not a container. */
+.hero.hero-slogan-clean .slogan-message{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label{
+  text-align:left;
+  text-shadow:
+    0 1px 0 #172f50,
+    0 2px 0 #172f50cc,
+    0 4px 7px #07182dcc,
+    0 0 14px #ffe2ae45;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro{
+  margin-top:8px;
+  text-align:left;
+  text-shadow:
+    0 1px 0 #10243e,
+    0 2px 1px #10243ecc,
+    0 4px 7px #07182dcc,
+    0 8px 15px #07182d88;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .slogan-message{
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+  }
+  .hero.hero-slogan-clean .slogan-message > .slogan-intro{
+    margin-top:7px;
+    text-align:left;
+  }
+}
