@@ -1,0 +1,38 @@
+name: Deploy preview to Cloudflare Workers
+
+on:
+  push:
+    branches:
+      - "dev/ninh-xa-so-next"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ninh-xa-so-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    # Configure all four repository Actions secrets before this job can deploy.
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build preview
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Deploy isolated preview Worker
+        run: npx --yes wrangler@4 deploy --name ninh-xa-so-preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
