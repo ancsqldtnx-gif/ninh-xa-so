@@ -623,3 +623,49 @@ footer{font-size:14px;line-height:1.6}
 }
 .update-inline-status.is-available{display:block;padding:7px 9px;border:1px solid #f1d0ad;border-radius:9px;background:#fff7ed;color:#9a541f;font-weight:800}
 .update-control:has(.update-inline-status.is-available) .update-hint{background:#1d4fc4;border-color:#1d4fc4;color:#fff}
+
+
+/* Slogan refinement: remove numeric markers, strengthen type, and make digital circuitry unmistakable. */
+.brand-copy span{letter-spacing:.35px}
+.hero-slogan-clean h1{font-weight:900;text-shadow:0 .35px 0 currentColor}
+.hero-slogan-clean h1 .slogan-line{font-weight:900}
+.slogan-pillars .hero-value span{display:none}
+.slogan-pillars .hero-value{padding-left:0}
+.slogan-pillars .hero-value strong{font-size:16px;font-weight:800}
+.slogan-circuit-art{
+  position:absolute;z-index:1;right:3.5%;top:50%;transform:translateY(-50%);
+  width:min(38%,420px);height:280px;pointer-events:none;
+}
+.circuit-traces{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.circuit-traces path{stroke:#4d80c5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
+.circuit-traces circle{fill:#f28a4b;stroke:#fff;stroke-width:2}
+.circuit-icon{
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;width:88px;height:88px;border:1px solid rgba(75,119,184,.34);
+  border-radius:20px;background:rgba(255,255,255,.88);
+  box-shadow:0 12px 28px rgba(35,78,139,.12),inset 0 1px 0 #fff;
+  color:#245bc7;backdrop-filter:blur(5px);
+}
+.circuit-icon svg{width:42px;height:42px;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.circuit-icon span{font-size:9px;font-weight:850;letter-spacing:.65px;color:#45658f;white-space:nowrap}
+.circuit-chip{left:4%;top:9%}
+.circuit-network{right:1%;top:37%}
+.circuit-cloud{left:34%;bottom:1%}
+.circuit-node{position:absolute;width:9px;height:9px;border-radius:50%;background:#f28a4b;box-shadow:0 0 0 6px rgba(242,138,75,.15)}
+.circuit-node.node-a{left:34%;top:23%}
+.circuit-node.node-b{right:23%;top:13%}
+.circuit-node.node-c{left:18%;bottom:13%}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{padding-right:20px;padding-bottom:148px}
+  .hero-slogan-clean h1{font-weight:900;text-shadow:0 .3px 0 currentColor}
+  .slogan-pillars .hero-value strong{font-size:13px;font-weight:800}
+  .slogan-circuit-art{right:1%;top:auto;bottom:2px;transform:none;width:58%;height:140px;opacity:.88}
+  .circuit-icon{width:54px;height:54px;border-radius:14px;gap:2px}
+  .circuit-icon svg{width:27px;height:27px}
+  .circuit-icon span{font-size:6px;letter-spacing:.2px}
+  .circuit-chip{left:3%;top:3%}
+  .circuit-network{right:0;top:27%}
+  .circuit-cloud{left:38%;bottom:0}
+  .circuit-traces path{stroke-width:2.7}
+  .circuit-node{width:6px;height:6px;box-shadow:0 0 0 4px rgba(242,138,75,.15)}
+}
