@@ -394,3 +394,16 @@ footer{border-color:#e4e9f1;color:#8793a6}
  .hero-illustration{right:-8px;top:auto;bottom:0;transform:none;width:47%;max-height:56%;opacity:.9}
  .hero-slogan-clean .hero-sub{max-width:72%}
 }
+
+
+/* Circuit-board visual identity: subtle PCB traces frame the slogan without competing with it. */
+.hero.hero-slogan-clean{position:relative;isolation:isolate;overflow:hidden;background-color:#f4f7ff;background-image:url('/circuit-board-bg.svg');background-position:center;background-size:cover;background-repeat:no-repeat}
+.hero.hero-slogan-clean::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(248,250,255,.97) 0%,rgba(248,250,255,.91) 43%,rgba(238,244,255,.36) 100%);pointer-events:none}
+.hero-slogan-clean .hero-copy{position:relative;z-index:1;max-width:72%}
+.hero-slogan-clean .hero-slogan-watermark{display:none}
+.hero-illustration{display:none}
+@media(max-width:760px){
+ .hero.hero-slogan-clean{background-position:center;background-size:auto 100%;background-color:#f3f7ff}
+ .hero.hero-slogan-clean::before{background:linear-gradient(90deg,rgba(248,250,255,.96),rgba(248,250,255,.83) 72%,rgba(238,244,255,.58))}
+ .hero-slogan-clean .hero-copy{max-width:100%}
+}
