@@ -1,768 +1,234 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
-:root{font-family:'DM Sans',sans-serif;color:#172c28;background:#f3f6f3;font-synthesis:none;text-rendering:optimizeLegibility}
-*{box-sizing:border-box}body{margin:0;min-width:320px}.app-shell{max-width:1240px;margin:auto;padding:0 34px}.topbar{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce5df}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:43px;height:43px;border-radius:13px;background:#123b35;color:#e4c88b;display:grid;place-items:center;font-family:Manrope;font-weight:800;letter-spacing:-1px}.brand strong{display:block;font:800 17px Manrope;letter-spacing:1.4px}.brand span{display:block;font-size:9px;letter-spacing:1.3px;color:#6c817a;margin-top:3px}.install-hint,.outline{border:1px solid #c9d6ce;background:transparent;color:#25463e;padding:10px 15px;border-radius:8px;font-weight:700;cursor:pointer}.hero{margin:38px 0 24px;background:#123b35;color:#f4f4e9;border-radius:17px;padding:46px 52px;min-height:255px;display:flex;justify-content:space-between;align-items:flex-end;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #45685e;border-radius:50%;right:80px;top:-180px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#9b7950;margin:0 0 13px}.hero h1{font:800 clamp(30px,4vw,47px)/1.13 Manrope;margin:0;letter-spacing:-1.8px}.hero h1 em{font-style:normal;color:#d9c18f}.hero-sub{max-width:550px;color:#c5d4cc;line-height:1.65;font-size:14px;margin:16px 0 0}.hero-stamp{position:relative;z-index:1;display:flex;gap:10px;align-items:center;font-size:9px;letter-spacing:1.4px;color:#d6c69d;white-space:nowrap}.tabs{display:flex;gap:7px;border-bottom:1px solid #d9e2dc;margin-bottom:22px}.tabs button{border:0;background:transparent;padding:14px 20px;color:#71827b;font-weight:700;cursor:pointer;border-bottom:2px solid transparent}.tabs button.active{color:#123b35;border-color:#b48b53}.content-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:20px}.panel{background:white;border:1px solid #e0e8e2;border-radius:13px;padding:28px;box-shadow:0 5px 22px #203d2b08}.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font:800 25px/1.25 Manrope;letter-spacing:-.7px;margin:0 0 13px}.intro-panel>p:not(.eyebrow){color:#687a72;font-size:14px;line-height:1.75}.notice-card{background:#f7f3e9;border-left:3px solid #b48b53;padding:15px 17px;margin:25px 0;border-radius:0 8px 8px 0}.notice-card strong{font-size:13px}.notice-card p,.privacy-note p{font-size:12px;line-height:1.6;color:#65766e;margin:6px 0 0}.privacy-note{display:flex;gap:10px;align-items:flex-start}.privacy-note span{color:#9b7950;font-size:22px}.privacy-note p{margin:0}.form-heading{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}.form-heading span,.small-muted{font-size:11px;color:#87968f}label{display:block;font-size:12px;font-weight:700;color:#354e45;margin:15px 0 7px}input,select,textarea{width:100%;border:1px solid #d5dfd8;border-radius:7px;padding:12px 13px;font:13px 'DM Sans';color:#203b32;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#8aab99;box-shadow:0 0 0 3px #dcebe2}textarea{resize:vertical;line-height:1.6}.consent{font-size:10px;line-height:1.55;color:#7a8a82;margin:14px 0}.primary{background:#17483d;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.primary:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}.success-state{text-align:center;padding:28px 5px}.check{width:48px;height:48px;border-radius:50%;background:#e1eee5;color:#236044;display:grid;place-items:center;margin:0 auto 17px;font-size:24px}.code-box{display:inline-block;background:#f1f5f1;border:1px dashed #9db5a5;padding:13px 20px;border-radius:8px;font:700 20px Manrope;letter-spacing:1px;margin:8px 0}.success-state .primary{margin-top:15px}.alert{margin:12px 0;padding:12px 15px;background:#eef4ef;border:1px solid #d6e4d9;border-radius:8px;color:#38584a;font-size:13px}.alert.warning{background:#fff7e7;border-color:#eddfbf;color:#735b2c}.admin-area{min-height:300px}.login-panel{max-width:460px;margin:28px auto}.muted{color:#77877f;font-size:12px}.dashboard{padding:25px}.dash-head,.dash-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}.dash-head h2{margin-bottom:4px}.dash-tools{justify-content:flex-start;margin:18px 0}.dash-tools select{max-width:260px}.empty{text-align:center;padding:55px 15px;color:#84928b;font-size:13px;background:#f7f9f7;border-radius:8px}.report-list{display:grid;gap:12px}.report-card{border:1px solid #e0e8e2;border-radius:9px;padding:17px}.report-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}.report-top span,.report-code,.contact{font-size:11px;color:#7d8d84}.report-code{font-weight:700;color:#987444;margin-top:8px;letter-spacing:.6px}.report-card p{font-size:13px;line-height:1.6;color:#52655c}.report-location{margin-bottom:3px}.status-row{display:flex;align-items:center;gap:12px;border-top:1px solid #edf1ed;padding-top:10px}.status-row label{margin:0;white-space:nowrap}.status-row select{max-width:280px;padding:9px}footer{display:flex;justify-content:space-between;gap:12px;padding:25px 2px 30px;margin-top:28px;border-top:1px solid #dce5df;color:#8a9890;font-size:9px;letter-spacing:.7px}
-@media(max-width:760px){.app-shell{padding:0 15px}.topbar{height:72px}.brand span{font-size:7px;letter-spacing:.6px}.install-hint{font-size:10px;padding:9px}.hero{padding:29px 24px;min-height:250px;display:block}.hero h1{font-size:33px}.hero-stamp{margin-top:28px}.content-grid{grid-template-columns:1fr}.panel{padding:21px}.form-heading{display:block}.form-heading span{display:block;margin-top:-7px}.dash-head{align-items:flex-start}.report-top{display:block}.report-top span{display:block;margin-top:5px}.status-row{align-items:flex-start;flex-direction:column}.status-row select{max-width:none}footer{display:block;line-height:2.2}}
-html,body,#root{width:100%;max-width:100%;overflow-x:clip}.app-shell,main,.content-grid,.panel,.form-panel,form{min-width:0;max-width:100%}input,select,textarea{display:block;min-width:0;max-width:100%}textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-height:150px;max-height:60vh;overflow-y:auto}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.update-hint{border:1px solid #b48b53;background:#f7f1e5;color:#6c512d;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}.install-help{margin-top:10px}
-@media(max-width:760px){input,select,textarea{font-size:16px;padding:13px}.top-actions{gap:6px}.install-hint,.update-hint{font-size:10px;padding:9px 10px}.form-panel{overflow:hidden}textarea{width:100%;min-height:170px}}
-.lookup-panel,.announcements-section{margin-top:20px}.lookup-panel form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}.lookup-panel form button{margin:14px 0}.lookup-result{margin-top:14px;padding:16px;border-radius:9px;background:#f1f6f2;border:1px solid #dce8df}.announcement-list{display:grid;gap:14px}.announcement-card{padding:16px 0;border-bottom:1px solid #e8eee9}.announcement-card:last-child{border-bottom:0}.announcement-card h3{font:800 17px/1.35 Manrope;margin:8px 0;color:#1e4036}.announcement-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#52655c;font-size:13px}.announcement-meta{display:flex;justify-content:space-between;gap:12px;color:#8b7958;font-size:11px}.announcement-actions{display:flex;gap:8px;flex-wrap:wrap}.danger-outline{color:#8c3d35;border-color:#e2c7c4}.announcement-editor{margin-top:18px}.announcement-editor .publish-check{display:flex;align-items:center;gap:8px}.announcement-editor .publish-check input{width:auto;margin:0}.report-images{display:grid;gap:8px;margin:12px 0}.report-image-grid{display:flex;gap:8px;flex-wrap:wrap}.report-image-grid img{width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid #dce5df}.copy-button{margin:4px}.copy-combined{display:block;margin:12px auto}.secret-code{font-size:14px;overflow-wrap:anywhere;word-break:break-all;letter-spacing:.5px}
-@media(max-width:760px){.lookup-panel form{grid-template-columns:1fr}.lookup-panel form button{width:100%}.report-image-grid img{width:82px;height:82px}.announcement-meta{font-size:10px}.announcement-actions button{flex:1}}
-.report-image-item{display:grid;gap:5px;justify-items:center}.report-image-item button{font-size:10px;padding:5px 8px;border:1px solid #e2c7c4;background:#fff;color:#8c3d35;border-radius:6px;cursor:pointer}.editor-actions{display:flex;gap:8px;flex-wrap:wrap}
-.section-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-top:2px;gap:4px}.section-tabs::-webkit-scrollbar{display:none}.section-tabs button{flex:0 0 auto;white-space:nowrap;padding:13px 16px}
-.dismiss-help{float:right;margin-left:12px;border:1px solid #c5d5ca;background:#fff;color:#38584a;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}.update-status{background:#eef4ef}
-@media(max-width:760px){.top-actions{max-width:58%}.install-help,.update-status{font-size:12px;line-height:1.6}.dismiss-help{margin-top:5px}}
-.install-platform-tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}.install-platform-tabs button{border:1px solid #cbd8ce;background:#fff;color:#38584a;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer}.install-platform-tabs button.active{background:#254d3e;color:#fff;border-color:#254d3e}.install-instructions{background:#fff;border:1px solid #dce7df;border-radius:9px;padding:14px;margin:8px 0 12px}.install-instructions ol{padding-left:22px;margin:10px 0}.install-instructions li,.install-instructions p{font-size:13px;line-height:1.65;color:#435b4d;margin:6px 0}.update-now-button{display:block;margin:12px 0 4px;padding:10px 16px;border:0;border-radius:7px;background:#254d3e;color:#fff;font-weight:700;cursor:pointer}.install-help{line-height:1.65}
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
 
-/* NINH XÁ SỐ — visual refresh only; all component structure and behavior remain unchanged. */
-:root{color:#19352f;background:#f4f7f5;--nx-forest:#123b35;--nx-forest-2:#1d5145;--nx-ink:#19352f;--nx-muted:#687d75;--nx-line:#e1eae4;--nx-paper:#fff;--nx-gold:#d9b875;--nx-soft:#edf4ef}
-body{background:radial-gradient(ellipse at 50% -18%,#e4eee7 0,transparent 48%),#f4f7f5;color:var(--nx-ink)}
-.app-shell{max-width:1320px;padding:0 38px}
-.topbar{height:82px;border-bottom:1px solid #dce7e0;gap:18px}
-.brand{gap:14px}.brand-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#1d594b,#0f332d);box-shadow:0 5px 14px #123b3525;color:#e8d09c;font-size:15px}
-.brand strong{font-size:18px;letter-spacing:1.2px;color:#153b33}.brand span{font-size:9px;letter-spacing:1.15px;color:#71857c}
-.top-actions{gap:9px}.install-hint,.update-hint{min-height:42px;padding:10px 15px;border-radius:11px;font-size:12px;transition:background .18s,border-color .18s,transform .18s}
-.install-hint{background:#fff;border-color:#d4e1d8;color:#315b4d}.update-hint{background:#f5f0e4;border-color:#e6d5b1;color:#725a31}
-.install-hint:hover,.update-hint:hover,.outline:hover{transform:translateY(-1px);border-color:#a9c1b2}
-.hero{margin:30px 0 22px;min-height:278px;padding:48px 54px;border-radius:22px;background:linear-gradient(118deg,#10382f 0%,#16493d 54%,#245d4d 100%);box-shadow:0 18px 42px #143d3218}
-.hero:before{content:"";position:absolute;inset:auto -5% -75% 48%;height:330px;border:1px solid #ffffff1c;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06,0 0 0 90px #ffffff04;pointer-events:none}
-.hero:after{right:10%;top:-225px;width:410px;height:410px;border-color:#ffffff1c;box-shadow:0 0 0 38px #ffffff08,0 0 0 82px #ffffff05}
-.eyebrow{font-size:10px;letter-spacing:1.8px;color:#a27e49}
-.hero .eyebrow{color:#dfc48f}
-.hero h1{font-size:clamp(32px,4.2vw,49px);line-height:1.12;letter-spacing:-1.7px}
-.hero-sub{font-size:14px;max-width:560px;color:#d1e0d8;line-height:1.75}
-.hero-stamp{font-size:10px;letter-spacing:1.5px;color:#e6d2a7}
-.tabs:not(.section-tabs):not(.install-platform-tabs){gap:8px;border:0;margin:0 0 19px;padding:6px;background:#e9f0eb;border-radius:14px;width:max-content;max-width:100%}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button{border:0;border-radius:10px;padding:12px 22px;color:#63786f;font-size:13px}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{background:#fff;color:#17483d;box-shadow:0 2px 9px #183c2b12}
-.section-tabs{border:0;background:#fff;padding:5px;border-radius:13px;gap:4px;margin:0 0 17px;box-shadow:0 2px 12px #183c2b08}
-.section-tabs button{border:0;border-radius:9px;padding:12px 17px;color:#71847b;font-size:12px}
-.section-tabs button.active{background:#eaf2ec;color:#17483d;border:0}
-.content-grid{grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:20px;align-items:start}
-.panel{border:1px solid var(--nx-line);border-radius:17px;padding:30px;background:#fff;box-shadow:0 8px 26px #173d2c08}
-.intro-panel{background:linear-gradient(160deg,#fff 0%,#f9fbf9 100%)}
-.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:25px;line-height:1.28;letter-spacing:-.8px;color:#193b32}
-.intro-panel>p:not(.eyebrow){font-size:13px;line-height:1.8;color:#62766d}
-.notice-card{margin:24px 0 21px;padding:17px 18px;background:#f8f4e9;border-left:3px solid #c29a58;border-radius:0 12px 12px 0}
-.notice-card strong{font-size:13px;color:#5c4a2e}.notice-card p,.privacy-note p{font-size:12px;line-height:1.7;color:#68786f}
-.privacy-note{gap:12px}.privacy-note span{font-size:20px;color:#a27e49}
-.form-panel{padding:30px 32px}
-.form-heading{align-items:center;margin-bottom:20px}.form-heading h2{margin:0}.form-heading span{font-size:11px;color:#87968f}
-label{font-size:12px;color:#304d41;margin:17px 0 8px}
-input,select,textarea{border:1px solid #d8e3dc;border-radius:10px;padding:13px 14px;font-size:13px;color:#1e3c32;background:#fbfdfb;transition:border-color .16s,box-shadow .16s,background .16s}
-input:hover,select:hover,textarea:hover{border-color:#b8cbbf;background:#fff}
-input:focus,select:focus,textarea:focus{border-color:#67947c;box-shadow:0 0 0 3px #e3efe7;background:#fff}
-textarea{line-height:1.7}
-.primary{border-radius:11px;padding:14px 19px;background:linear-gradient(135deg,#1b5848,#123d34);box-shadow:0 5px 13px #17483d20;font-size:13px;transition:transform .16s,box-shadow .16s}
-.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 18px #17483d2b}
-.outline{border-radius:10px;background:#fff;border-color:#d5e1d9;color:#315849}
-.alert{border-radius:11px;line-height:1.65;padding:13px 16px}
-.alert.warning{background:#fff8e9;border-color:#efdfbc;color:#755d32}
-.update-status{background:#eef5ef;border-color:#dce9df;color:#456354}
-.login-panel{max-width:500px;padding:32px}
-.dashboard{padding:28px 30px}
-.dash-head{padding-bottom:18px;border-bottom:1px solid #edf1ed}
-.dash-head h2{margin:0 0 5px}.dash-tools{margin:18px 0 20px}
+:root{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  color:#18243a;background:#f4f6fa;font-synthesis:none;text-rendering:optimizeLegibility;
+  --ink:#18243a;--muted:#69758a;--line:#e3e8f0;--paper:#fff;
+  --blue:#315bd6;--blue-dark:#203e9c;--blue-soft:#edf2ff;
+  --coral:#f08a62;--green:#267b66;--radius:18px;
+}
+*{box-sizing:border-box}
+html,body,#root{width:100%;max-width:100%;min-height:100%;overflow-x:clip}
+body{margin:0;min-width:320px;background:radial-gradient(ellipse at 10% 0%,#eaf0ff 0,transparent 34%),#f4f6fa;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bb4ff;outline-offset:2px}
+.app-shell{width:min(100% - 64px,1280px);margin:0 auto}
+.topbar{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #e1e6ef}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#4269e2,#2447b4);color:#fff;font-size:17px;font-weight:900;letter-spacing:-1px;box-shadow:0 8px 20px #315bd632}
+.brand-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.brand-copy strong{font-size:20px;line-height:1.15;letter-spacing:.3px;font-weight:900;color:#1d2c4a}
+.brand-copy span{font-size:10px;line-height:1.4;letter-spacing:.8px;font-weight:700;color:#72809a}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.install-hint,.update-hint,.outline{min-height:42px;padding:10px 15px;border:1px solid #d8dfeb;border-radius:11px;background:#fff;color:#344665;font-size:12px;font-weight:700;transition:transform .18s,border-color .18s,box-shadow .18s}
+.update-hint{border-color:#d6def9;background:#eef2ff;color:#3154bc}
+.install-hint:hover,.update-hint:hover,.outline:hover{transform:translateY(-1px);border-color:#9aaddd;box-shadow:0 5px 14px #263c7110}
+.update-control{min-width:145px;max-width:190px}
+.update-control .update-hint{width:100%}
+.update-inline-status{margin:5px 0 0;color:#8993a5;font-size:10px;line-height:1.4;text-align:right}
+.update-inline-status.is-available{padding:6px 8px;border:1px solid #f1d0ad;border-radius:8px;background:#fff7ed;color:#9a541f;font-weight:700}
+.update-control:has(.update-inline-status.is-available) .update-hint{background:#244bbd;border-color:#244bbd;color:#fff}
+main{padding-bottom:8px}
+.hero.hero-slogan-clean{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:345px;margin:34px 0 25px;padding:42px 52px;
+  display:flex;align-items:center;border:0;border-radius:26px;
+  color:#fff;background:linear-gradient(112deg,#172b58 0%,#203e83 58%,#315bd6 100%);
+  box-shadow:0 22px 50px #1d34701c;
+}
+.hero.hero-slogan-clean::before{
+  content:"";position:absolute;z-index:-1;right:7%;top:50%;width:350px;height:350px;
+  transform:translateY(-50%);border:1px solid #ffffff30;border-radius:50%;
+  box-shadow:0 0 0 24px #ffffff08,0 0 0 58px #ffffff07,0 0 0 94px #ffffff05;
+}
+.hero.hero-slogan-clean::after{
+  content:"NX";position:absolute;z-index:-1;right:9%;top:50%;transform:translateY(-53%);
+  color:#ffffff0c;font-size:clamp(170px,22vw,285px);line-height:1;font-weight:900;letter-spacing:-.12em;
+}
+.hero-slogan-clean .hero-copy{position:relative;z-index:2;width:70%;max-width:760px}
+.hero-slogan-clean .eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#c6d3ff;font-size:11px;letter-spacing:1.9px;font-weight:800}
+.slogan-eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 5px #f08a6226}
+.hero-slogan-clean h1{display:grid;gap:0;margin:0;color:#fff;font-size:clamp(39px,4.5vw,56px);font-weight:900;line-height:1.17;letter-spacing:-1.8px}
+.hero-slogan-clean h1 .slogan-line{display:block}
+.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#a9c0ff}
+.hero-slogan-clean h1 em{font-style:normal;color:#ffb08d}
+.slogan-intro{max-width:590px;margin:13px 0 0;color:#d5def8;font-size:13px;line-height:1.7}
+.hero-slogan-clean .hero-values.slogan-pillars{display:flex;flex-wrap:wrap;gap:9px 0;max-width:760px;margin-top:23px;padding-top:15px;border-top:1px solid #ffffff30}
+.slogan-pillars .hero-value{position:relative;min-height:25px;margin:0 19px 0 0;padding:0 19px 0 0;display:flex;align-items:center}
+.slogan-pillars .hero-value:not(:last-child)::after{content:"";position:absolute;right:0;top:3px;width:1px;height:19px;background:#ffffff42}
+.slogan-pillars .hero-value strong{font-size:12px;font-weight:700;color:#f0f3ff}
+.slogan-circuit-art{display:none!important}
+.tabs:not(.section-tabs):not(.install-platform-tabs){display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#e9edf5}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button{min-height:42px;padding:10px 23px;border:0;border-radius:9px;background:transparent;color:#65728a;font-size:13px;font-weight:700;white-space:nowrap}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{background:#fff;color:#2448b7;box-shadow:0 2px 8px #20345b12}
+.section-tabs{display:flex;align-items:center;gap:4px;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#fff;box-shadow:0 4px 14px #24385e08;overflow-x:auto;scrollbar-width:none}
+.section-tabs::-webkit-scrollbar{display:none}
+.section-tabs button{flex:0 0 auto;min-height:42px;padding:10px 17px;border:0;border-radius:9px;background:transparent;color:#68758c;font-size:12px;font-weight:700;white-space:nowrap}
+.section-tabs button.active{background:#edf2ff;color:#2b50c1}
+.content-grid{display:grid;grid-template-columns:minmax(280px,.84fr) minmax(0,1.16fr);gap:18px;align-items:stretch}
+.panel{min-width:0;padding:29px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 8px 26px #26395f08}
+.eyebrow{margin:0 0 12px;color:#4262c1;font-size:10px;line-height:1.5;letter-spacing:1.4px;font-weight:800}
+.intro-panel{position:relative;overflow:hidden;background:linear-gradient(150deg,#fff 0%,#f4f7ff 100%)}
+.intro-panel::after{content:"";position:absolute;right:-62px;bottom:-78px;width:190px;height:190px;border:1px solid #d8e1fb;border-radius:50%;box-shadow:0 0 0 20px #e8edfb70,0 0 0 42px #edf1fb80;pointer-events:none}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{margin:0 0 13px;color:#1c2c4b;font-size:24px;line-height:1.32;font-weight:800;letter-spacing:-.65px}
+.intro-panel>p:not(.eyebrow){max-width:440px;margin:0;color:#64718a;font-size:13px;line-height:1.85}
+.notice-card{position:relative;z-index:1;margin:24px 0 19px;padding:16px 17px;border:1px solid #f2dfcf;border-left:3px solid #ef986c;border-radius:0 12px 12px 0;background:#fff8f2}
+.notice-card strong{font-size:12px;color:#8c4f32}
+.notice-card p,.privacy-note p{margin:6px 0 0;color:#6c7482;font-size:11px;line-height:1.75}
+.privacy-note{position:relative;z-index:1;display:flex;align-items:flex-start;gap:10px}
+.privacy-note span{color:#4866c6;font-size:19px;line-height:1}
+.privacy-note p{margin:0}
+.form-panel{padding:29px 31px}
+.form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:17px}
+.form-heading h2{margin:0}
+.form-heading span,.small-muted{color:#8791a3;font-size:11px;line-height:1.6}
+label{display:block;margin:16px 0 7px;color:#35445f;font-size:12px;font-weight:700;line-height:1.5}
+input,select,textarea{display:block;width:100%;min-width:0;max-width:100%;padding:13px 14px;border:1px solid #dbe2ed;border-radius:10px;background:#fbfcfe;color:#24324d;font-size:13px;line-height:1.55;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+input::placeholder,textarea::placeholder{color:#a0a9b8}
+input:hover,select:hover,textarea:hover{border-color:#b9c6e0;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#6885e5;box-shadow:0 0 0 3px #eaf0ff;background:#fff}
+input[type=file]{padding:10px;background:#f8faff;font-size:12px}
+textarea{min-height:145px;resize:vertical;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:60vh;overflow-y:auto}
+.consent{margin:13px 0;color:#7c8798;font-size:10px;line-height:1.7}
+.primary{min-height:46px;padding:12px 19px;border:0;border-radius:10px;background:linear-gradient(110deg,#315bd6,#2449b8);color:#fff;font-size:13px;font-weight:800;box-shadow:0 6px 15px #315bd626;transition:transform .16s,box-shadow .16s,filter .16s}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 20px #315bd638;filter:saturate(1.08)}
+.primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.full{width:100%}
+.outline{background:#fff;border-color:#d9e1ee;color:#3a4e78}
+.success-state{text-align:center;padding:23px 5px}
+.check{width:48px;height:48px;margin:0 auto 16px;display:grid;place-items:center;border-radius:16px;background:#e8f5ee;color:#267b58;font-size:24px;font-weight:800}
+.code-box{display:inline-block;margin:8px 0;padding:13px 20px;border:1px dashed #aab9e4;border-radius:10px;background:#f3f6ff;color:#2948a6;font-size:19px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere}
+.secret-code{font-size:14px;letter-spacing:.4px;word-break:break-all}
+.copy-button{margin:4px}.copy-combined{display:block;margin:12px auto}
+.success-state .primary{margin-top:14px}
+.alert{margin:12px 0;padding:13px 15px;border:1px solid #dce5fa;border-radius:11px;background:#f0f4ff;color:#344f9b;font-size:12px;line-height:1.7}
+.alert.warning{border-color:#f2dfbd;background:#fff8e9;color:#805e2c}
+.admin-area{min-height:300px}
+.login-panel{max-width:500px;margin:28px auto;padding:32px}
+.muted{color:#7b879a;font-size:12px;line-height:1.7}
+.dashboard{padding:27px 29px}
+.dash-head,.dash-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dash-head{padding-bottom:18px;border-bottom:1px solid #edf0f6}
+.dash-head h2{margin-bottom:4px}
+.dash-tools{justify-content:flex-start;margin:18px 0 20px}
 .dash-tools select{max-width:280px}
-.report-list{gap:13px}
-.report-card{border:1px solid #e2eae4;border-radius:13px;padding:19px;background:#fff;transition:border-color .16s,box-shadow .16s}
-.report-card:hover{border-color:#c5d8cb;box-shadow:0 5px 16px #183c2b09}
-.report-top{align-items:center;color:#24483b}.report-top span{color:#87968e;font-size:11px}
-.report-code{font-size:11px;color:#987443;letter-spacing:.8px}
-.report-card p{font-size:13px;line-height:1.75;color:#50665b}
-.status-row{border-top:1px solid #edf2ee;padding-top:14px}
-.status-row label{font-size:11px;color:#60756a}
-.empty{border:1px dashed #d7e3db;background:#f8fbf8;border-radius:13px;padding:52px 16px}
+.empty{padding:48px 16px;border:1px dashed #d9e1ee;border-radius:13px;background:#f8faff;color:#8792a5;font-size:12px;text-align:center}
+.report-list{display:grid;gap:12px}
+.report-card{padding:18px;border:1px solid #e2e7f0;border-radius:13px;background:#fff;transition:border-color .16s,box-shadow .16s}
+.report-card:hover{border-color:#c5d1ed;box-shadow:0 5px 16px #243b700c}
+.report-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#2b3c5b;font-size:13px}
+.report-top span,.report-code,.contact{color:#8792a4;font-size:11px}
+.report-code{margin-top:8px;color:#4562bd;font-weight:800;letter-spacing:.6px}
+.report-card p{color:#59677e;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.report-location{margin-bottom:3px}
+.status-row{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid #edf0f6}
+.status-row label{margin:0;white-space:nowrap}
+.status-row select{max-width:280px;padding:10px}
 .lookup-panel,.announcements-section{margin-top:0}
-.lookup-result{border-radius:12px;background:#f0f6f1;border-color:#dce9df}
-.announcement-card{padding:18px 2px;border-color:#e9efea}
-.announcement-card h3{font-size:17px;color:#1c493b}
-.announcement-card p{font-size:13px;line-height:1.75}
-.announcement-editor{padding:20px;border:1px solid #e2ebe4;border-radius:13px;background:#f9fbf9}
-.install-help{border-radius:13px}
-.install-instructions{border-radius:12px;border-color:#e1eae4;background:#fbfdfb}
-footer{border-color:#dce7e0;color:#87958e;font-size:10px;letter-spacing:.35px}
-@media(max-width:900px){.app-shell{padding:0 22px}.content-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.panel{padding:24px}.form-panel{padding:25px}}
+.lookup-panel>p:not(.eyebrow){color:#68758b;font-size:12px;line-height:1.7}
+.lookup-panel form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
+.lookup-panel form button{margin:14px 0}
+.lookup-result{margin-top:14px;padding:16px;border:1px solid #dce5fb;border-radius:12px;background:#f4f7ff;color:#344b83}
+.lookup-result p{font-size:12px;line-height:1.65}
+.announcements-section{display:grid;gap:16px}
+.announcements-panel{padding:28px}
+.announcement-list{display:grid;gap:0}
+.announcement-card{padding:19px 2px;border-bottom:1px solid #edf0f5}
+.announcement-card:last-child{border-bottom:0}
+.announcement-card h3{margin:9px 0;color:#20365f;font-size:17px;line-height:1.45;font-weight:800}
+.announcement-card p{margin:8px 0;color:#59677d;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-meta{display:flex;justify-content:space-between;gap:12px;color:#71809b;font-size:10px;font-weight:700}
+.announcement-actions,.editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.danger-outline{border-color:#efd5d2;color:#a34e46}
+.announcement-editor{margin-top:0;padding:27px;background:#fbfcff}
+.announcement-editor .publish-check{display:flex;align-items:center;gap:8px}
+.announcement-editor .publish-check input{width:auto;margin:0}
+.editor-actions{margin-top:12px}
+.report-images{display:grid;gap:8px;margin:12px 0}
+.report-image-grid{display:flex;gap:8px;flex-wrap:wrap}
+.report-image-grid img{width:100px;height:100px;object-fit:cover;border:1px solid #e0e6f0;border-radius:10px}
+.report-image-item{display:grid;gap:6px;justify-items:center}
+.report-image-item button{padding:7px 10px;border:1px solid #efd5d2;border-radius:8px;background:#fff;color:#a34e46;font-size:10px;cursor:pointer}
+footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding:22px 2px 28px;border-top:1px solid #e1e6ef;color:#8b95a6;font-size:10px;line-height:1.7;letter-spacing:.3px}
+.install-help{line-height:1.7}
+.dismiss-help{float:right;margin-left:12px;padding:7px 11px;border:1px solid #d9e1ee;border-radius:8px;background:#fff;color:#3a4e78;font-size:11px;font-weight:700;cursor:pointer}
+.install-platform-tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.install-platform-tabs button{padding:9px 14px;border:1px solid #d9e1ee;border-radius:9px;background:#fff;color:#3a4e78;font-size:12px;font-weight:700}
+.install-platform-tabs button.active{border-color:#315bd6;background:#315bd6;color:#fff}
+.install-instructions{margin:8px 0 12px;padding:15px;border:1px solid #e1e6f0;border-radius:11px;background:#fff}
+.install-instructions ol{margin:10px 0;padding-left:22px}
+.install-instructions li,.install-instructions p{margin:6px 0;color:#59677d;font-size:12px;line-height:1.75}
+.update-now-button{display:block;margin:12px 0 4px;padding:11px 16px;border:0;border-radius:9px;background:#315bd6;color:#fff;font-weight:700;cursor:pointer}
+.install-instructions .update-now-button{color:#fff}
+.install-help{font-size:12px}
+@media(max-width:960px){
+ .app-shell{width:min(100% - 40px,1280px)}
+ .hero.hero-slogan-clean{padding:38px 38px;min-height:320px}
+ .hero-slogan-clean .hero-copy{width:78%}
+ .content-grid{grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr)}
+ .panel{padding:24px}
+ .form-panel{padding:25px}
+}
 @media(max-width:760px){
- .app-shell{padding:0 14px}
- .topbar{height:auto;min-height:72px;padding:12px 0;align-items:center}
- .brand{gap:9px}.brand-mark{width:39px;height:39px;border-radius:12px}.brand strong{font-size:15px}.brand span{font-size:6.5px;letter-spacing:.5px}
- .top-actions{max-width:none;gap:5px}.install-hint,.update-hint{font-size:9px;min-height:36px;padding:8px 9px;border-radius:9px}
- .hero{margin:18px 0 17px;padding:29px 23px 25px;min-height:0;border-radius:17px}
- .hero h1{font-size:31px;line-height:1.16;letter-spacing:-1.1px}
- .hero-sub{font-size:12px;line-height:1.7;margin-top:12px}
- .hero-stamp{margin-top:22px;font-size:8px;gap:7px}
- .tabs:not(.section-tabs):not(.install-platform-tabs){width:100%;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;margin-bottom:14px}
- .tabs:not(.section-tabs):not(.install-platform-tabs) button{padding:11px 8px;font-size:12px}
- .section-tabs{width:100%;margin-bottom:13px;padding:4px}
- .section-tabs button{padding:11px 13px;font-size:11px}
- .content-grid{grid-template-columns:1fr;gap:13px}
- .panel,.form-panel,.dashboard{padding:20px;border-radius:14px}
- .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:22px}
+ .app-shell{width:calc(100% - 28px)}
+ .topbar{min-height:0;padding:12px 0;align-items:center;gap:9px}
+ .brand{gap:9px}
+ .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:14px}
+ .brand-copy{gap:3px}
+ .brand-copy strong{font-size:15px;letter-spacing:.1px}
+ .brand-copy span{max-width:190px;font-size:8px;letter-spacing:.15px;line-height:1.35}
+ .top-actions{gap:5px;max-width:54%}
+ .install-hint,.update-hint{min-height:36px;padding:8px 9px;border-radius:9px;font-size:10px}
+ .update-control{min-width:0;max-width:132px}
+ .update-inline-status{font-size:9px}
+ .hero.hero-slogan-clean{min-height:0;margin:19px 0 17px;padding:28px 22px 25px;border-radius:19px}
+ .hero.hero-slogan-clean::before{right:-75px;width:230px;height:230px}
+ .hero.hero-slogan-clean::after{right:2%;font-size:155px}
+ .hero-slogan-clean .hero-copy{width:100%;max-width:100%}
+ .hero-slogan-clean .eyebrow{font-size:9px;letter-spacing:1.15px;margin-bottom:13px}
+ .hero-slogan-clean h1{font-size:clamp(30px,8vw,39px);line-height:1.2;letter-spacing:-.9px}
+ .slogan-intro{max-width:100%;margin-top:10px;font-size:11px;line-height:1.65}
+ .hero-slogan-clean .hero-values.slogan-pillars{display:grid;grid-template-columns:1fr;gap:7px;margin-top:16px;padding-top:12px}
+ .slogan-pillars .hero-value{min-height:22px;margin:0;padding:0}
+ .slogan-pillars .hero-value strong{font-size:10px}
+ .slogan-pillars .hero-value::after{display:none}
+ .tabs:not(.section-tabs):not(.install-platform-tabs){display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:13px}
+ .tabs:not(.section-tabs):not(.install-platform-tabs) button{min-height:40px;padding:9px 10px;font-size:12px}
+ .section-tabs{width:100%;margin-bottom:13px}
+ .section-tabs button{min-height:40px;padding:9px 13px;font-size:11px}
+ .content-grid{grid-template-columns:1fr;gap:12px}
+ .panel,.form-panel,.dashboard,.announcements-panel{padding:20px 18px;border-radius:15px}
+ .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{font-size:21px}
  .intro-panel>p:not(.eyebrow){font-size:12px}
- .form-heading{display:flex;align-items:baseline;gap:8px}
- .form-heading span{font-size:10px;white-space:nowrap}
- label{font-size:12px;margin-top:15px}
- input,select,textarea{font-size:16px;padding:13px;border-radius:10px}
- textarea{min-height:160px}
- .primary{min-height:46px}
- .dash-head{gap:8px}.dash-head h2{font-size:20px}.dash-tools{gap:8px}.dash-tools select{max-width:none;flex:1}
- .report-card{padding:15px}.report-top{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
- .report-top span{margin:0;font-size:10px}
- .status-row{gap:8px}.status-row select{max-width:none}
+ .notice-card{margin:18px 0 16px;padding:14px}
+ .notice-card p,.privacy-note p{font-size:11px}
+ .form-heading{align-items:baseline;gap:8px}
+ .form-heading h2{font-size:21px}
+ .form-heading span{font-size:9px;white-space:nowrap}
+ label{margin-top:14px;font-size:12px}
+ input,select,textarea{padding:12px;font-size:16px}
+ textarea{min-height:155px}
+ .primary{min-height:46px;font-size:13px}
  .lookup-panel form{grid-template-columns:1fr}
  .lookup-panel form button{width:100%}
+ .dash-head{align-items:flex-start;gap:8px}
+ .dash-head h2{font-size:20px}
+ .dash-tools{gap:8px;align-items:stretch}
+ .dash-tools select{max-width:none;flex:1}
+ .report-card{padding:14px}
+ .report-top{align-items:flex-start;flex-direction:column;gap:5px}
+ .report-top span{font-size:10px}
+ .status-row{align-items:flex-start;flex-direction:column;gap:8px}
+ .status-row select{max-width:none}
  .announcement-meta{flex-direction:column;gap:4px}
  .announcement-actions button{flex:1}
- .install-help,.update-status{font-size:11px;line-height:1.65}
- footer{padding:20px 2px 25px;line-height:2.1}
+ .report-image-grid img{width:82px;height:82px}
+ .login-panel{margin:18px auto;padding:22px}
+ footer{display:block;padding:18px 2px 23px;line-height:2.1}
+ .install-help,.alert{font-size:11px;line-height:1.7}
+ .dismiss-help{margin-top:5px}
+ .install-platform-tabs button{flex:1}
+ .install-instructions li,.install-instructions p{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
-/* Preserve visual affordances for the existing PWA, editor and attachment controls. */
-.report-image-item{display:grid;gap:6px;justify-items:center}
-.report-image-item button{font-size:11px;padding:7px 10px;border:1px solid #e6ceca;background:#fff;color:#91473e;border-radius:8px;cursor:pointer}
-.editor-actions{display:flex;gap:8px;flex-wrap:wrap}
-.dismiss-help{float:right;margin-left:12px;border:1px solid #d5e1d9;background:#fff;color:#38584a;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
-.install-platform-tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
-.install-platform-tabs button{border:1px solid #d4e1d8;background:#fff;color:#38584a;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
-.install-platform-tabs button.active{background:#254d3e;color:#fff;border-color:#254d3e}
-.install-instructions ol{padding-left:22px;margin:10px 0}
-.install-instructions li,.install-instructions p{font-size:13px;line-height:1.7;color:#435b4d;margin:6px 0}
-.update-now-button{display:block;margin:12px 0 4px;padding:11px 16px;border:0;border-radius:9px;background:#254d3e;color:#fff;font-weight:700;cursor:pointer}
-@media(max-width:760px){.report-image-grid img{width:82px;height:82px}.announcement-meta{font-size:10px}.dismiss-help{margin-top:5px}.install-platform-tabs button{flex:1}.install-help,.update-status{font-size:11px;line-height:1.65}}
-
-
-/* NINH XÁ SỐ — bright, youthful community theme; presentation only. */
-:root{
- font-family:'Be Vietnam Pro',system-ui,sans-serif;
- color:#203b32;background:#f4faf7;
- font-synthesis:none;text-rendering:optimizeLegibility;
- --nx-forest:#238b63;--nx-forest-2:#36a879;--nx-ink:#203b32;
- --nx-muted:#687d74;--nx-line:#e2eee7;--nx-paper:#fff;
- --nx-gold:#ffb86b;--nx-soft:#eaf6ef;--nx-blue:#5b8def;
-}
-body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#203b32;background:radial-gradient(ellipse at 12% 0%,#e4f6eb 0,transparent 35%),radial-gradient(ellipse at 92% 8%,#edf4ff 0,transparent 28%),#f4faf7}
-.app-shell{max-width:1340px}
-.topbar{border-color:#e3eee7}
-.brand-mark{background:linear-gradient(145deg,#45bd88,#258b64);color:#fff;box-shadow:0 7px 18px #36a87930}
-.brand strong{font-family:'Be Vietnam Pro',sans-serif;color:#237d5a;letter-spacing:.4px}
-.brand span{font-family:'Be Vietnam Pro',sans-serif;color:#789087;letter-spacing:.55px}
-.install-hint,.outline{font-family:'Be Vietnam Pro',sans-serif;border-color:#d7e9de;background:#fff;color:#287a58;border-radius:12px}
-.update-hint{font-family:'Be Vietnam Pro',sans-serif;background:#fff4e8;border-color:#ffdfbd;color:#9a5b20;border-radius:12px}
-.hero{background:linear-gradient(115deg,#dff5e8 0%,#e9f8ef 55%,#e9f2ff 100%);color:#204a38;border:1px solid #d7eddf;box-shadow:0 14px 34px #31845b12}
-.hero:before{border-color:#6fc99a35;box-shadow:0 0 0 30px #36a8790a,0 0 0 65px #36a87908,0 0 0 95px #36a87905}
-.hero:after{border-color:#55b98738;box-shadow:0 0 0 38px #36a8790a,0 0 0 82px #36a87907}
-.hero .eyebrow{color:#25885f}
-.hero h1{font-family:'Be Vietnam Pro',sans-serif;color:#20543d;letter-spacing:-1.25px}
-.hero h1 em{color:#269b6b}
-.hero-sub{color:#58776a}
-.hero-stamp{color:#438c69}
-.eyebrow{font-family:'Be Vietnam Pro',sans-serif;color:#25885f;letter-spacing:1.1px}
-.tabs:not(.section-tabs):not(.install-platform-tabs){background:#e9f5ed}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button{font-family:'Be Vietnam Pro',sans-serif}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{color:#238b63}
-.section-tabs{border:1px solid #e5eee8;background:#fff}
-.section-tabs button{font-family:'Be Vietnam Pro',sans-serif}
-.section-tabs button.active{background:#e7f7ed;color:#238b63}
-.panel{border-color:#e4eee8;box-shadow:0 8px 26px #2d76500a}
-.intro-panel{background:linear-gradient(160deg,#fff 0%,#f8fdf9 100%)}
-.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-family:'Be Vietnam Pro',sans-serif;color:#234b39;letter-spacing:-.45px}
-.notice-card{background:#fff7ed;border-left-color:#ffb86b}
-.notice-card strong{color:#8b5a2d}
-.notice-card p,.privacy-note p{color:#657b70}
-.privacy-note span{color:#e49a4d}
-label{font-family:'Be Vietnam Pro',sans-serif;color:#365c49}
-input,select,textarea{font-family:'Be Vietnam Pro',sans-serif;border-color:#dce9e1;background:#fcfefc;color:#244536;border-radius:11px}
-input:focus,select:focus,textarea:focus{border-color:#65bd8d;box-shadow:0 0 0 3px #e2f5e9}
-.primary{font-family:'Be Vietnam Pro',sans-serif;background:linear-gradient(135deg,#42b77f,#278c63);box-shadow:0 5px 13px #36a87926;border-radius:12px}
-.primary:hover:not(:disabled){box-shadow:0 8px 18px #36a87935}
-.outline{font-family:'Be Vietnam Pro',sans-serif}
-.alert{font-family:'Be Vietnam Pro',sans-serif;background:#edf8f1;border-color:#d8eddf;color:#32664b}
-.alert.warning{background:#fff6e9;border-color:#ffe2bd;color:#8b5e2e}
-.update-status{background:#edf6ff;border-color:#d9e8fc;color:#426b9f}
-.check{background:#e5f7ec;color:#238b63}
-.code-box{font-family:'Be Vietnam Pro',sans-serif;background:#f0f8f3;border-color:#b9ddc6;color:#267b57}
-.report-card{border-color:#e5eee8}
-.report-card:hover{border-color:#bfe4cd;box-shadow:0 5px 16px #36a87912}
-.report-code{color:#b17b3f}
-.lookup-result{background:#eef8f2;border-color:#d9eddf}
-.announcement-card h3{font-family:'Be Vietnam Pro',sans-serif;color:#287d59}
-.announcement-editor{background:#f8fcf9;border-color:#e1eee5}
-.install-platform-tabs button{font-family:'Be Vietnam Pro',sans-serif;border-color:#dce9e1;color:#347554}
-.install-platform-tabs button.active,.update-now-button{background:#36a879;border-color:#36a879;color:#fff}
-.install-instructions{border-color:#e2eee7;background:#fbfefc}
-.install-instructions li,.install-instructions p{font-family:'Be Vietnam Pro',sans-serif;color:#496b59}
-.dismiss-help{font-family:'Be Vietnam Pro',sans-serif;color:#347554;border-color:#d8e9df}
-.report-image-item button{font-family:'Be Vietnam Pro',sans-serif}
-footer{border-color:#e3eee7;color:#82958a}
-@media(max-width:760px){
- .hero{background:linear-gradient(145deg,#e0f5e8,#edf8f0 65%,#eaf2ff);border-radius:18px}
- .hero h1{font-size:29px}
- .brand strong{font-size:14px}
-}
-
-
-/* NINH XA SO — new visual direction: warm ivory + vivid blue + tangerine.
-   Presentation-only overrides; preserve existing components and behavior. */
-:root{
- color:#182b49;background:#f7f8fc;
- --nx-forest:#2563eb;--nx-forest-2:#3980f6;--nx-ink:#182b49;
- --nx-muted:#64748b;--nx-line:#e5eaf2;--nx-paper:#fff;
- --nx-gold:#f58a45;--nx-soft:#edf3ff;--nx-blue:#2563eb;
-}
-body{
- color:#182b49;
- background:radial-gradient(ellipse at 8% 0%,#eaf1ff 0,transparent 34%),radial-gradient(ellipse at 96% 8%,#fff0e7 0,transparent 25%),#f7f8fc;
- font-family:'Be Vietnam Pro',system-ui,sans-serif;
-}
-.topbar{border-color:#e5eaf2}
-.brand-mark{background:linear-gradient(145deg,#4388ff,#245bd7);color:#fff;box-shadow:0 8px 20px #2563eb30}
-.brand strong{color:#214fbd}
-.brand span{color:#78869c}
-.install-hint,.outline{background:#fff;border-color:#dce4f0;color:#315b9f}
-.update-hint{background:#fff2e9;border-color:#ffddc7;color:#a95325}
-.hero{
- background:linear-gradient(115deg,#1f55c8 0%,#2874ed 58%,#3988f5 100%);
- border:1px solid #2d6de0;box-shadow:0 18px 42px #245bd725;
-}
-.hero:before{border-color:#ffffff30;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff08,0 0 0 90px #ffffff05}
-.hero:after{border-color:#ffffff2b;box-shadow:0 0 0 38px #ffffff0b,0 0 0 82px #ffffff06}
-.hero .eyebrow{color:#ffcf9f}
-.hero h1{color:#fff}
-.hero h1 em{color:#ffd09b}
-.hero-sub{color:#e4edff}
-.hero-stamp{color:#ffddb8}
-.eyebrow{color:#d8753d}
-.tabs:not(.section-tabs):not(.install-platform-tabs){background:#eaf0fb}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{color:#245ed0}
-.section-tabs{background:#fff;border:1px solid #e6ebf3;box-shadow:0 3px 14px #1d35590a}
-.section-tabs button.active{background:#eaf1ff;color:#245fd2}
-.panel{border-color:#e6eaf1;box-shadow:0 8px 26px #20395c0b}
-.intro-panel{background:linear-gradient(160deg,#fff 0%,#fffdfa 100%)}
-.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{color:#1e3558}
-.intro-panel>p:not(.eyebrow){color:#66758d}
-.notice-card{background:#fff4eb;border-left-color:#f58a45}
-.notice-card strong{color:#98502a}
-.notice-card p,.privacy-note p{color:#68758a}
-.privacy-note span{color:#ef8748}
-label{color:#334c70}
-input,select,textarea{border-color:#dce4ef;background:#fcfdff;color:#1d3558}
-input:hover,select:hover,textarea:hover{border-color:#b9cbed;background:#fff}
-input:focus,select:focus,textarea:focus{border-color:#6b9df5;box-shadow:0 0 0 3px #e8f0ff;background:#fff}
-.primary{background:linear-gradient(135deg,#347cf0,#245fd4);box-shadow:0 5px 14px #2563eb2b}
-.primary:hover:not(:disabled){box-shadow:0 8px 19px #2563eb38}
-.alert{background:#edf8f2;border-color:#d5eee0;color:#28634a}
-.alert.warning{background:#fff4e9;border-color:#ffdfc3;color:#965326}
-.update-status{background:#edf4ff;border-color:#d9e6ff;color:#355f9f}
-.check{background:#e9f1ff;color:#245fd2}
-.code-box{background:#edf3ff;border-color:#c8d9fb;color:#2456b6}
-.report-card{border-color:#e5eaf2}
-.report-card:hover{border-color:#c4d7fb;box-shadow:0 5px 16px #2563eb12}
-.report-code{color:#d17842}
-.lookup-result{background:#eef5ff;border-color:#dce8fc}
-.announcement-card h3{color:#2459bd}
-.announcement-editor{background:#fafcff;border-color:#e2eaf5}
-.install-platform-tabs button{border-color:#dce4f0;color:#315b9f}
-.install-platform-tabs button.active,.update-now-button{background:#2563eb;border-color:#2563eb;color:#fff}
-.install-instructions{border-color:#e3eaf4;background:#fcfdff}
-.install-instructions li,.install-instructions p{color:#4d6281}
-.dismiss-help{color:#315b9f;border-color:#dce4f0}
-.report-image-item button{border-color:#f1d3c4;color:#a65332}
-footer{border-color:#e4e9f1;color:#8793a6}
-@media(max-width:760px){
- .hero{background:linear-gradient(145deg,#2056c9,#347ef0 72%,#438af4);border-radius:18px}
- .hero h1{color:#fff}
-}
-
-
-/* Slogan hero — digital ecosystem identity, preview only. */
-.hero.hero-slogan{
- min-height:300px;isolation:isolate;position:relative;overflow:hidden;
- display:flex;align-items:center;justify-content:space-between;
- padding:42px 52px;background:linear-gradient(112deg,#174fc2 0%,#256be2 52%,#3988f5 100%);
- border:1px solid #3b79e4;box-shadow:0 18px 44px #245bd72b;
-}
-.hero-slogan .hero-slogan-watermark{
- position:absolute;z-index:-1;right:22%;top:50%;transform:translateY(-58%);
- font:900 330px/.8 'Be Vietnam Pro',sans-serif;letter-spacing:-24px;
- color:#fff;opacity:.085;pointer-events:none;user-select:none;
-}
-.hero-slogan .hero-copy{position:relative;z-index:2;max-width:720px}
-.hero-slogan .eyebrow{color:#ffcf9f;font-size:10px;letter-spacing:1.6px;margin-bottom:17px}
-.hero-slogan h1{font-size:clamp(34px,4.2vw,53px);line-height:1.17;letter-spacing:-1.6px;color:#fff}
-.hero-slogan h1 em{font-style:normal;color:#ffd19d}
-.hero-slogan .slogan-dash{color:#a9c9ff;font-weight:500}
-.hero-slogan .hero-sub{max-width:650px;color:#e5efff;font-size:13px;letter-spacing:.1px;margin-top:17px}
-.hero-slogan .hero-stamp{position:relative;z-index:3;align-self:flex-end;margin-left:18px;color:#ffe0bd;font-size:9px;letter-spacing:1.1px}
-.hero-digital-art{position:absolute;z-index:1;right:4%;top:0;width:42%;height:100%;pointer-events:none;opacity:.92}
-.digital-orbit{position:absolute;border:1px solid #d8e7ff4d;border-radius:50%;transform:rotate(-24deg)}
-.orbit-one{width:300px;height:180px;right:8%;top:20%}
-.orbit-two{width:390px;height:235px;right:-1%;top:11%;transform:rotate(34deg);border-color:#ffffff28}
-.digital-icon{position:absolute;width:43px;height:43px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:14px;background:linear-gradient(145deg,#ffffff2b,#ffffff12);box-shadow:0 8px 22px #0b327d26;color:#fff;font:700 23px 'Be Vietnam Pro',sans-serif;backdrop-filter:blur(5px)}
-.icon-cloud{right:34%;top:17%;font-size:25px}
-.icon-network{right:8%;top:38%;font-size:26px}
-.icon-phone{right:47%;top:58%;font-size:20px}
-.icon-data{right:17%;top:72%;font-size:21px}
-.icon-ai{right:65%;top:32%;font-size:24px;color:#ffddb4}
-.digital-node{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd19d;box-shadow:0 0 0 6px #ffd19d20}
-.node-one{right:28%;top:49%}.node-two{right:58%;top:76%}.node-three{right:3%;top:21%}
-@media(max-width:760px){
- .hero.hero-slogan{display:block;min-height:270px;padding:27px 22px 23px}
- .hero-slogan .hero-copy{max-width:100%}
- .hero-slogan .eyebrow{font-size:8px;letter-spacing:1px;margin-bottom:13px}
- .hero-slogan h1{font-size:30px;line-height:1.22;letter-spacing:-.8px}
- .hero-slogan .hero-sub{max-width:85%;font-size:10px;line-height:1.65;margin-top:12px}
- .hero-slogan .hero-stamp{margin:20px 0 0;display:flex;gap:6px;font-size:7px;letter-spacing:.65px}
- .hero-slogan .hero-slogan-watermark{right:4%;top:47%;font-size:245px;opacity:.09}
- .hero-digital-art{right:-7%;width:63%;opacity:.68}
- .digital-icon{width:34px;height:34px;border-radius:11px;font-size:19px}
- .icon-cloud{right:30%;top:16%}.icon-network{right:4%;top:42%}
- .icon-phone{right:45%;top:64%}.icon-data{right:13%;top:76%}.icon-ai{right:68%;top:31%}
- .orbit-one{width:220px;height:135px;right:2%;top:23%}
- .orbit-two{width:290px;height:180px;right:-13%;top:14%}
-}
-@media(prefers-reduced-motion:reduce){.hero-slogan *{transition:none!important;animation:none!important}}
-
-
-/* Clean slogan direction: quiet typography, one watermark, restrained digital marks. */
-.hero.hero-slogan-clean{
- position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
- min-height:292px;padding:42px 52px;
- background:linear-gradient(110deg,#f5f8ff 0%,#edf3ff 62%,#fff6ef 100%);
- border:1px solid #dce6f7;box-shadow:0 16px 38px #234c8510;
-}
-.hero-slogan-clean:before,.hero-slogan-clean:after{display:none}
-.hero-slogan-clean .hero-copy{position:relative;z-index:3;max-width:690px}
-.hero-slogan-clean .eyebrow{color:#5274ad;font-size:10px;letter-spacing:1.45px;margin-bottom:15px}
-.hero-slogan-clean h1{color:#172e53;font-size:clamp(34px,4vw,49px);line-height:1.18;letter-spacing:-1.4px}
-.hero-slogan-clean h1 span{color:#9aaccb;font-weight:400}
-.hero-slogan-clean h1 em{font-style:normal;color:#2563eb}
-.hero-slogan-clean .hero-sub{color:#61718d;font-size:12px;margin-top:15px;max-width:600px}
-.hero-slogan-clean .hero-slogan-watermark{
- position:absolute;z-index:1;right:17%;top:48%;transform:translateY(-53%);
- font:900 340px/.8 'Be Vietnam Pro',sans-serif;letter-spacing:-22px;
- color:transparent;-webkit-text-stroke:2px #2563eb;opacity:.12;pointer-events:none;user-select:none;
-}
-.hero-digital-mark{position:absolute;z-index:2;right:6%;top:50%;transform:translateY(-50%);width:225px;height:180px}
-.hero-digital-mark span{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid #b9cbed;border-radius:15px;background:#ffffffc9;color:#3568bd;font-size:23px;box-shadow:0 8px 20px #1c4a8b0c}
-.digital-mark-cloud{top:8px;left:75px}.digital-mark-grid{top:72px;left:15px}.digital-mark-link{top:105px;right:8px}
-.hero-digital-mark i{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#f58a45;box-shadow:0 0 0 5px #f58a4520}
-.hero-digital-mark i:nth-of-type(1){top:54px;left:38px}.hero-digital-mark i:nth-of-type(2){top:29px;right:16px}.hero-digital-mark i:nth-of-type(3){bottom:12px;left:100px}
-.update-banner{
- display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 16px;padding:13px 16px;
- border:1px solid #dce6f3;border-radius:13px;background:#f4f7fc;color:#3e5578;
-}
-.update-banner-copy{display:grid;gap:3px;min-width:0}
-.update-banner-copy strong{font-size:12px;color:#25456f}
-.update-banner-copy span{font-size:11px;line-height:1.5}
-.update-banner.is-available{background:linear-gradient(100deg,#fff6e9,#fffaf4);border-color:#f4d4ad;color:#80552e;box-shadow:0 6px 20px #b76c2010}
-.update-banner.is-available .update-banner-copy strong{color:#9a541f}
-.update-banner .update-now-button{flex:0 0 auto;margin:0;padding:11px 15px;background:#2563eb;border:0;border-radius:10px;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
-.update-banner .update-now-button:hover{background:#1d4fc4}
-@media(max-width:760px){
- .hero.hero-slogan-clean{display:block;min-height:248px;padding:27px 22px 24px;background:linear-gradient(145deg,#f3f7ff,#edf3ff 72%,#fff5ed)}
- .hero-slogan-clean .eyebrow{font-size:8px;letter-spacing:.85px;margin-bottom:13px}
- .hero-slogan-clean h1{font-size:29px;line-height:1.23;letter-spacing:-.8px}
- .hero-slogan-clean .hero-sub{max-width:80%;font-size:10px;line-height:1.6;margin-top:11px}
- .hero-slogan-clean .hero-slogan-watermark{right:3%;top:48%;font-size:245px;opacity:.1;-webkit-text-stroke-width:1.5px}
- .hero-digital-mark{right:-8px;top:auto;bottom:2px;transform:none;width:130px;height:110px;opacity:.68}
- .hero-digital-mark span{width:34px;height:34px;border-radius:11px;font-size:17px}
- .digital-mark-cloud{top:0;left:55px}.digital-mark-grid{top:42px;left:10px}.digital-mark-link{top:65px;right:4px}
- .hero-digital-mark i{width:5px;height:5px;box-shadow:0 0 0 3px #f58a4520}
- .hero-digital-mark i:nth-of-type(1){top:32px;left:25px}.hero-digital-mark i:nth-of-type(2){top:12px;right:5px}.hero-digital-mark i:nth-of-type(3){bottom:3px;left:60px}
- .update-banner{align-items:flex-start;flex-wrap:wrap;padding:12px}
- .update-banner-copy{flex:1 1 100%}
- .update-banner .update-now-button{width:100%}
-}
-
-
-/* Final refinement: plain slogan, editorial digital illustration, persistent update status. */
-.top-actions{align-items:flex-start}
-.update-control{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:150px;max-width:220px}
-.update-control .update-hint{width:100%;min-height:38px}
-.update-inline-status{margin:0;padding:0 3px;color:#64748b;font-size:10px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
-.update-inline-status.is-available{color:#a95325;font-weight:700}
-.hero-slogan-clean h1 span{display:none}
-.hero-slogan-clean h1{line-height:1.22}
-.hero-illustration{position:absolute;z-index:2;right:3%;top:50%;transform:translateY(-50%);width:min(42%,460px);height:auto;max-height:94%;object-fit:contain;pointer-events:none}
-.hero-slogan-clean .hero-copy{max-width:62%}
-@media(max-width:760px){
- .top-actions{align-items:flex-start;gap:6px}
- .update-control{min-width:112px;max-width:132px;gap:4px}
- .update-control .update-hint{width:100%;font-size:9px;padding:8px 6px;white-space:normal;line-height:1.25}
- .update-inline-status{font-size:8px;line-height:1.35;padding:0 1px}
- .hero-slogan-clean .hero-copy{max-width:100%;position:relative;z-index:3}
- .hero-illustration{right:-8px;top:auto;bottom:0;transform:none;width:47%;max-height:56%;opacity:.9}
- .hero-slogan-clean .hero-sub{max-width:72%}
-}
-
-
-/* Circuit-board visual identity: subtle PCB traces frame the slogan without competing with it. */
-.hero.hero-slogan-clean{position:relative;isolation:isolate;overflow:hidden;background-color:#f4f7ff;background-image:url('/circuit-board-bg.svg');background-position:center;background-size:cover;background-repeat:no-repeat}
-.hero.hero-slogan-clean::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(248,250,255,.97) 0%,rgba(248,250,255,.91) 43%,rgba(238,244,255,.36) 100%);pointer-events:none}
-.hero-slogan-clean .hero-copy{position:relative;z-index:1;max-width:72%}
-.hero-slogan-clean .hero-slogan-watermark{display:none}
-.hero-illustration{display:none}
-@media(max-width:760px){
- .hero.hero-slogan-clean{background-position:center;background-size:auto 100%;background-color:#f3f7ff}
- .hero.hero-slogan-clean::before{background:linear-gradient(90deg,rgba(248,250,255,.96),rgba(248,250,255,.83) 72%,rgba(238,244,255,.58))}
- .hero-slogan-clean .hero-copy{max-width:100%}
-}
-
-
-/* Professional community platform + senior-friendly typography. Preview branch only. */
-:root{
-  font-size:17px;
-  --nx-ink:#172b4d;
-  --nx-blue:#245bc7;
-  --nx-blue-deep:#173d83;
-  --nx-copper:#d9854b;
-}
-body{font-size:17px;line-height:1.65;color:#172b4d}
-.app-shell{max-width:1400px;padding-left:36px;padding-right:36px}
-.topbar{min-height:94px;height:auto;padding:14px 0}
-.brand-mark{width:50px;height:50px;border-radius:14px;font-size:17px}
-.brand strong{font-size:19px;letter-spacing:.6px}
-.brand span{font-size:11px;letter-spacing:.65px;line-height:1.45}
-.install-hint,.update-hint,.outline,.primary,.tabs button,.section-tabs button{
-  font-size:16px;min-height:48px;padding:12px 18px
-}
-.update-control{min-width:170px;max-width:250px}
-.update-control .update-hint{min-height:48px}
-.update-inline-status{font-size:13px;line-height:1.5}
-.hero.hero-slogan-clean{
-  min-height:330px;padding:48px 56px;border-radius:22px;
-  background-image:linear-gradient(112deg,#f8faff 0%,#edf3ff 67%,#fff7f0 100%);
-  border:1px solid #d7e2f3;box-shadow:0 18px 42px rgba(25,54,100,.10)
-}
-.hero.hero-slogan-clean:before{display:block;z-index:0;background:linear-gradient(90deg,rgba(250,252,255,.98),rgba(242,247,255,.92) 70%,rgba(255,248,241,.78))}
-.hero-slogan-clean .hero-copy{max-width:100%;z-index:2}
-.hero-slogan-clean .eyebrow{font-size:13px;letter-spacing:1.5px;margin-bottom:20px}
-.hero-slogan-clean h1{font-size:clamp(40px,4.3vw,58px);line-height:1.18;letter-spacing:-1.4px}
-.hero-slogan-clean h1 em{color:#245bc7}
-.hero-values{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:25px;max-width:980px}
-.hero-value{display:flex;align-items:center;gap:10px;min-height:34px}
-.hero-value span{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#e5edfb;color:#245bc7;font-size:12px;font-weight:800}
-.hero-value strong{font-size:16px;line-height:1.45;font-weight:700;color:#30496f}
-.hero-value:nth-child(2) strong{color:#245bc7}
-.hero-value:nth-child(3) strong{color:#a45c32}
-.panel{padding:32px;border-radius:16px}
-.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:28px;line-height:1.3}
-.intro-panel>p:not(.eyebrow){font-size:17px;line-height:1.75}
-.notice-card strong{font-size:16px}
-.notice-card p,.privacy-note p{font-size:15px;line-height:1.7}
-label{font-size:16px;line-height:1.5;margin-top:18px;margin-bottom:9px}
-input,select,textarea{font-size:17px!important;line-height:1.5;padding:14px 15px;min-height:50px;border-radius:10px}
-textarea{min-height:140px}
-input::placeholder,textarea::placeholder{font-size:15px}
-.primary{min-height:52px;font-size:17px;padding:14px 22px}
-.alert{font-size:16px;line-height:1.7;padding:14px 17px}
-.tabs button{font-size:16px;padding:14px 22px}
-.section-tabs button{font-size:16px}
-.report-card,.announcement-card{font-size:16px;line-height:1.65}
-.report-code,.small-muted,.form-heading span{font-size:14px}
-footer{font-size:14px;line-height:1.6}
-.install-instructions li,.install-instructions p{font-size:16px;line-height:1.75}
-.dismiss-help{font-size:14px;padding:9px 13px}
-.update-banner-copy strong{font-size:15px}
-.update-banner-copy span{font-size:14px;line-height:1.6}
-.update-banner .update-now-button{font-size:15px;min-height:46px}
-@media(max-width:760px){
-  :root{font-size:16px}
-  body{font-size:16px}
-  .app-shell{padding-left:16px;padding-right:16px}
-  .topbar{align-items:flex-start;gap:12px;min-height:0;padding:13px 0}
-  .brand{gap:9px;min-width:0}
-  .brand-mark{width:44px;height:44px;flex:0 0 44px}
-  .brand strong{font-size:16px}
-  .brand span{font-size:9px;letter-spacing:.25px}
-  .top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .install-hint,.update-hint{font-size:13px;min-height:44px;padding:9px 10px}
-  .update-control{min-width:118px;max-width:142px}
-  .update-control .update-hint{font-size:13px;min-height:44px}
-  .update-inline-status{font-size:12px;line-height:1.4}
-  .hero.hero-slogan-clean{min-height:0;padding:30px 22px 28px;border-radius:18px}
-  .hero-slogan-clean .eyebrow{font-size:11px;letter-spacing:.8px;margin-bottom:15px}
-  .hero-slogan-clean h1{font-size:clamp(34px,8vw,43px);line-height:1.2}
-  .hero-values{display:grid;grid-template-columns:1fr;gap:11px;margin-top:20px}
-  .hero-value{gap:10px;min-height:38px}
-  .hero-value strong{font-size:15px}
-  .hero-value span{width:28px;height:28px;flex-basis:28px}
-  .panel{padding:22px 18px}
-  .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:24px}
-  .intro-panel>p:not(.eyebrow){font-size:16px}
-  label{font-size:16px}
-  input,select,textarea{font-size:16px!important;min-height:50px}
-  .primary{font-size:16px;min-height:52px;width:100%}
-  .tabs button,.section-tabs button{font-size:14px;min-height:48px;padding:11px 12px}
-  .alert{font-size:15px}
-  .notice-card p,.privacy-note p{font-size:15px}
-  .install-instructions li,.install-instructions p{font-size:15px}
-  .hero-slogan-clean .hero-sub{display:none}
-}
-
-
-/* Brand hierarchy + PCB hero: balanced desktop and legible on small screens. */
-.brand{display:flex;align-items:center;gap:15px;flex:1 1 auto;min-width:0}
-.brand-copy{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
-.brand-copy strong{display:block;color:#17345f;font-size:clamp(22px,2.25vw,30px);font-weight:850;line-height:1.12;letter-spacing:.45px}
-.brand-copy span{display:block;color:#486184;font-size:clamp(12px,1.05vw,14px);font-weight:750;line-height:1.45;letter-spacing:.65px;max-width:560px}
-.brand-mark{width:58px;height:58px;flex:0 0 58px;border-radius:16px;font-size:19px;box-shadow:0 7px 18px rgba(36,91,199,.16)}
-.hero.hero-slogan-clean{
-  background-color:#f3f7ff;
-  background-image:url('/circuit-board-bg.svg');
-  background-position:center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  border:1px solid #cbdaf0;
-  box-shadow:0 18px 42px rgba(25,54,100,.12);
-}
-.hero.hero-slogan-clean::before{
-  display:block;
-  z-index:0;
-  background:linear-gradient(90deg,rgba(249,251,255,.95) 0%,rgba(244,248,255,.88) 57%,rgba(238,245,255,.63) 100%);
-}
-.hero-slogan-clean .hero-copy{position:relative;z-index:2}
-@media(max-width:760px){
-  .brand{gap:10px;align-items:center}
-  .brand-mark{width:46px;height:46px;flex-basis:46px;border-radius:13px;font-size:16px}
-  .brand-copy{gap:3px}
-  .brand-copy strong{font-size:19px;letter-spacing:.2px}
-  .brand-copy span{font-size:10px;line-height:1.35;letter-spacing:.25px;max-width:245px}
-  .hero.hero-slogan-clean{
-    background-image:url('/circuit-board-bg.svg');
-    background-position:center;
-    background-size:auto 100%;
-    background-repeat:no-repeat;
-  }
-  .hero.hero-slogan-clean::before{
-    background:linear-gradient(90deg,rgba(249,251,255,.94),rgba(244,248,255,.86) 76%,rgba(238,245,255,.7));
-  }
-}
-
-
-/* NINH XA SO slogan panel — editorial hierarchy, connected principles, visible PCB detail. */
-.hero.hero-slogan-clean{
-  min-height:370px;
-  padding:48px 58px;
-  border:1px solid #c8d8ef;
-  border-radius:24px;
-  background-color:#f2f6ff;
-  background-image:url('/circuit-board-bg.svg');
-  background-position:center;
-  background-size:cover;
-  box-shadow:0 20px 48px rgba(25,54,100,.13);
-}
-.hero.hero-slogan-clean::before{
-  z-index:0;
-  background:linear-gradient(90deg,rgba(248,251,255,.96) 0%,rgba(246,249,255,.91) 52%,rgba(239,246,255,.58) 100%);
-}
-.hero-slogan-clean .hero-copy{max-width:100%;position:relative;z-index:2}
-.hero-slogan-clean .eyebrow{
-  display:flex;align-items:center;gap:10px;
-  margin:0 0 18px;color:#42669e;
-  font-size:13px;font-weight:800;letter-spacing:1.8px;
-}
-.slogan-eyebrow-dot{width:9px;height:9px;border-radius:50%;background:#f28a4b;box-shadow:0 0 0 5px rgba(242,138,75,.14)}
-.hero-slogan-clean h1{
-  display:grid;gap:1px;margin:0;
-  color:#18345e;font-size:clamp(42px,5vw,64px);
-  font-weight:850;line-height:1.12;letter-spacing:-1.9px;
-}
-.hero-slogan-clean h1 .slogan-line{display:block}
-.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#245bc7}
-.hero-slogan-clean h1 em{font-style:normal;color:#d7793e}
-.slogan-intro{max-width:650px;margin:15px 0 0;color:#526987;font-size:16px;line-height:1.65;font-weight:500}
-.hero-slogan-clean .hero-values.slogan-pillars{
-  display:flex;flex-wrap:wrap;gap:12px 0;
-  max-width:1040px;margin-top:27px;
-  border-top:1px solid rgba(91,125,174,.28);padding-top:17px;
-}
-.slogan-pillars .hero-value{
-  position:relative;gap:10px;min-height:32px;padding:0 25px 0 0;margin-right:25px;
-}
-.slogan-pillars .hero-value:not(:last-child)::after{
-  content:"";position:absolute;right:0;top:4px;width:1px;height:24px;background:rgba(91,125,174,.32);
-}
-.slogan-pillars .hero-value span{
-  width:28px;height:28px;flex:0 0 28px;border-radius:9px;
-  background:#e5edfb;color:#245bc7;font-size:11px;
-}
-.slogan-pillars .hero-value strong{font-size:15px;font-weight:750;color:#30496f}
-.slogan-pillars .hero-value:nth-child(2) strong{color:#245bc7}
-.slogan-pillars .hero-value:nth-child(3) strong{color:#a45c32}
-.slogan-circuit-stamp{
-  position:absolute;z-index:1;right:6%;top:50%;transform:translateY(-50%);
-  width:176px;height:176px;display:grid;place-items:center;
-  border:1px solid rgba(37,99,180,.25);border-radius:50%;
-  background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 12px rgba(255,255,255,.28),0 12px 36px rgba(31,75,139,.08);
-}
-.slogan-circuit-stamp::before,.slogan-circuit-stamp::after{
-  content:"";position:absolute;border:1px dashed rgba(37,99,180,.35);border-radius:50%;
-}
-.slogan-circuit-stamp::before{inset:17px}
-.slogan-circuit-stamp::after{inset:34px;border-style:solid;opacity:.55}
-.slogan-circuit-stamp span{font-size:46px;font-weight:900;letter-spacing:-3px;color:#245bc7;text-shadow:0 2px 0 #fff}
-.slogan-circuit-stamp i{position:absolute;width:9px;height:9px;border-radius:50%;background:#f28a4b;box-shadow:0 0 0 5px rgba(242,138,75,.13)}
-.slogan-circuit-stamp i:nth-of-type(1){top:12%;left:48%}
-.slogan-circuit-stamp i:nth-of-type(2){right:9%;top:54%}
-.slogan-circuit-stamp i:nth-of-type(3){bottom:13%;left:27%}
-@media(max-width:760px){
-  .hero.hero-slogan-clean{min-height:0;padding:29px 22px 24px;border-radius:18px;background-position:center;background-size:auto 100%}
-  .hero.hero-slogan-clean::before{background:linear-gradient(90deg,rgba(249,251,255,.97),rgba(244,248,255,.9) 76%,rgba(238,245,255,.76))}
-  .hero-slogan-clean .eyebrow{font-size:10px;letter-spacing:1.1px;margin-bottom:14px}
-  .hero-slogan-clean h1{font-size:clamp(34px,8.2vw,44px);line-height:1.17;letter-spacing:-1.1px}
-  .slogan-intro{max-width:100%;font-size:13px;line-height:1.55;margin-top:11px}
-  .hero-slogan-clean .hero-values.slogan-pillars{display:grid;grid-template-columns:1fr;gap:10px;margin-top:17px;padding-top:14px}
-  .slogan-pillars .hero-value{padding:0;margin:0;min-height:30px}
-  .slogan-pillars .hero-value::after{display:none}
-  .slogan-pillars .hero-value strong{font-size:13px}
-  .slogan-circuit-stamp{right:-25px;top:auto;bottom:-28px;transform:none;width:112px;height:112px;opacity:.42}
-  .slogan-circuit-stamp span{font-size:30px}
-  .slogan-circuit-stamp::before{inset:11px}
-  .slogan-circuit-stamp::after{inset:22px}
-}
-.update-inline-status.is-available{display:block;padding:7px 9px;border:1px solid #f1d0ad;border-radius:9px;background:#fff7ed;color:#9a541f;font-weight:800}
-.update-control:has(.update-inline-status.is-available) .update-hint{background:#1d4fc4;border-color:#1d4fc4;color:#fff}
-
-
-/* Slogan refinement: remove numeric markers, strengthen type, and make digital circuitry unmistakable. */
-.brand-copy span{letter-spacing:.35px}
-.hero-slogan-clean h1{font-weight:900;text-shadow:0 .35px 0 currentColor}
-.hero-slogan-clean h1 .slogan-line{font-weight:900}
-.slogan-pillars .hero-value span{display:none}
-.slogan-pillars .hero-value{padding-left:0}
-.slogan-pillars .hero-value strong{font-size:16px;font-weight:800}
-.slogan-circuit-art{
-  position:absolute;z-index:1;right:3.5%;top:50%;transform:translateY(-50%);
-  width:min(38%,420px);height:280px;pointer-events:none;
-}
-.circuit-traces{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.circuit-traces path{stroke:#4d80c5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
-.circuit-traces circle{fill:#f28a4b;stroke:#fff;stroke-width:2}
-.circuit-icon{
-  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:5px;width:88px;height:88px;border:1px solid rgba(75,119,184,.34);
-  border-radius:20px;background:rgba(255,255,255,.88);
-  box-shadow:0 12px 28px rgba(35,78,139,.12),inset 0 1px 0 #fff;
-  color:#245bc7;backdrop-filter:blur(5px);
-}
-.circuit-icon svg{width:42px;height:42px;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.circuit-icon span{font-size:9px;font-weight:850;letter-spacing:.65px;color:#45658f;white-space:nowrap}
-.circuit-chip{left:4%;top:9%}
-.circuit-network{right:1%;top:37%}
-.circuit-cloud{left:34%;bottom:1%}
-.circuit-node{position:absolute;width:9px;height:9px;border-radius:50%;background:#f28a4b;box-shadow:0 0 0 6px rgba(242,138,75,.15)}
-.circuit-node.node-a{left:34%;top:23%}
-.circuit-node.node-b{right:23%;top:13%}
-.circuit-node.node-c{left:18%;bottom:13%}
-@media(max-width:760px){
-  .hero.hero-slogan-clean{padding-right:20px;padding-bottom:148px}
-  .hero-slogan-clean h1{font-weight:900;text-shadow:0 .3px 0 currentColor}
-  .slogan-pillars .hero-value strong{font-size:13px;font-weight:800}
-  .slogan-circuit-art{right:1%;top:auto;bottom:2px;transform:none;width:58%;height:140px;opacity:.88}
-  .circuit-icon{width:54px;height:54px;border-radius:14px;gap:2px}
-  .circuit-icon svg{width:27px;height:27px}
-  .circuit-icon span{font-size:6px;letter-spacing:.2px}
-  .circuit-chip{left:3%;top:3%}
-  .circuit-network{right:0;top:27%}
-  .circuit-cloud{left:38%;bottom:0}
-  .circuit-traces path{stroke-width:2.7}
-  .circuit-node{width:6px;height:6px;box-shadow:0 0 0 4px rgba(242,138,75,.15)}
-}
-
-
-/* 2026 brand refinement: smaller slogan, richer navy PCB canvas, integrated vector circuit diagram. */
-.hero.hero-slogan-clean{
-  min-height:350px;
-  padding:42px 48px;
-  background-color:#0b1e3b;
-  background-image:url('/circuit-board-bg.svg');
-  background-position:center;
-  background-size:cover;
-  border:1px solid #244a7c;
-  box-shadow:0 22px 52px rgba(7,22,46,.24);
-}
-.hero.hero-slogan-clean::before{
-  z-index:0;
-  background:linear-gradient(90deg,rgba(8,25,51,.88) 0%,rgba(10,31,62,.77) 48%,rgba(12,39,76,.32) 100%);
-}
-.hero-slogan-clean .hero-copy{
-  width:59%;
-  max-width:650px;
-  z-index:2;
-}
-.hero-slogan-clean .eyebrow{
-  color:#b8d0f4;
-  font-size:12px;
-  letter-spacing:1.55px;
-  margin-bottom:16px;
-}
-.slogan-eyebrow-dot{background:#f4a064;box-shadow:0 0 0 5px rgba(244,160,100,.18)}
-.hero-slogan-clean h1{
-  font-size:clamp(38px,4.1vw,52px);
-  line-height:1.16;
-  letter-spacing:-1.25px;
-  font-weight:850;
-  color:#f6f9ff;
-  text-shadow:0 3px 18px rgba(0,0,0,.16);
-}
-.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#9fc5ff}
-.hero-slogan-clean h1 em{color:#ffb27e}
-.slogan-intro{
-  max-width:560px;
-  margin-top:13px;
-  color:#d0def2;
-  font-size:14px;
-  line-height:1.65;
-}
-.hero-slogan-clean .hero-values.slogan-pillars{
-  max-width:640px;
-  margin-top:22px;
-  padding-top:14px;
-  border-top:1px solid rgba(184,208,244,.28);
-  gap:9px 0;
-}
-.slogan-pillars .hero-value{padding-right:18px;margin-right:18px}
-.slogan-pillars .hero-value:not(:last-child)::after{background:rgba(184,208,244,.32)}
-.slogan-pillars .hero-value strong{font-size:13px;color:#e0eaf8}
-.slogan-pillars .hero-value:nth-child(2) strong{color:#a9cbff}
-.slogan-pillars .hero-value:nth-child(3) strong{color:#ffc092}
-.slogan-circuit-art{
-  position:absolute;
-  z-index:1;
-  right:2.5%;
-  top:50%;
-  transform:translateY(-50%);
-  width:42%;
-  max-width:520px;
-  height:auto;
-  aspect-ratio:520/360;
-  pointer-events:none;
-}
-.slogan-pcb-diagram{display:block;width:100%;height:100%;overflow:visible}
-.pcb-traces{stroke:#8db9f4;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
-.pcb-endpoints{fill:#ffad78;stroke:#fff0e5;stroke-width:1.5}
-.pcb-node rect{fill:rgba(20,49,88,.92);stroke:rgba(151,190,243,.72);stroke-width:1.5}
-.pcb-node path,.pcb-node circle{stroke:#b7d3fa;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pcb-node circle{fill:none}
-.pcb-node text{fill:#d5e5fb;font:700 10px 'Be Vietnam Pro',sans-serif;letter-spacing:1.1px;text-anchor:middle}
-.pcb-core circle{stroke:rgba(139,185,244,.45);stroke-width:1.4}
-.pcb-core circle:first-child{fill:rgba(88,143,218,.08)}
-.pcb-core circle:nth-child(2){stroke-dasharray:4 7}
-.pcb-core rect{fill:url(#pcbCoreFill);stroke:#9fc5ff;stroke-width:1.7}
-.pcb-core path{stroke:#d8e8ff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pcb-core text{fill:#c4dbfb;font:800 10px 'Be Vietnam Pro',sans-serif;letter-spacing:1.8px;text-anchor:middle}
-@media(max-width:760px){
-  .hero.hero-slogan-clean{min-height:0;padding:28px 22px 178px;border-radius:18px;background-position:center;background-size:auto 100%}
-  .hero.hero-slogan-clean::before{background:linear-gradient(180deg,rgba(8,25,51,.89) 0%,rgba(10,31,62,.82) 65%,rgba(12,39,76,.48) 100%)}
-  .hero-slogan-clean .hero-copy{width:100%;max-width:100%}
-  .hero-slogan-clean .eyebrow{font-size:9px;letter-spacing:1px;margin-bottom:12px}
-  .hero-slogan-clean h1{font-size:clamp(29px,7.3vw,36px);line-height:1.2;letter-spacing:-.65px}
-  .slogan-intro{font-size:12px;line-height:1.55;margin-top:9px;max-width:100%}
-  .hero-slogan-clean .hero-values.slogan-pillars{display:flex;flex-direction:column;gap:7px;margin-top:13px;padding-top:11px}
-  .slogan-pillars .hero-value{padding:0;margin:0;min-height:24px}
-  .slogan-pillars .hero-value strong{font-size:11px}
-  .slogan-pillars .hero-value::after{display:none}
-  .slogan-circuit-art{right:6%;top:auto;bottom:3px;transform:none;width:88%;max-width:390px;height:auto;aspect-ratio:520/360;opacity:.98}
-  .pcb-node text{font-size:11px}
-}
