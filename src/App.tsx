@@ -35,35 +35,57 @@ export default function App() {
   const [installHelp, setInstallHelp] = useState('')
   const [showInstallGuide, setShowInstallGuide] = useState(false)
   const [installPlatform, setInstallPlatform] = useState<'ios' | 'android'>('ios')
-  const [updateMessage, setUpdateMessage] = useState('Đang kiểm tra phiên bản ứng dụng…')
+  const [updateMessage, setUpdateMessage] = useState('')
   const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateAvailable, setUpdateAvailable] = useState(false)
+  const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
   const { needRefresh, updateServiceWorker } = useRegisterSW({
     immediate: true,
     onRegisteredSW(_swUrl, registration) {
-      if (registration) {
-        // Check periodically so installed copies discover new releases without users reopening the original link.
-        const refreshStatus = () => {
-          if (registration.waiting) {
-            setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
-          } else if (!registration.installing) {
-            setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
-          }
-        }
-        void registration.update().then(refreshStatus).catch(() => {
-          setUpdateMessage('Chưa kiểm tra được phiên bản mới. Vui lòng kiểm tra kết nối mạng.')
-        })
-        window.setInterval(() => {
-          void registration.update().then(refreshStatus).catch(() => undefined)
-        }, 60 * 60 * 1000)
-      }
+      if (registration) setSwRegistration(registration)
     }
   })
 
   useEffect(() => {
-    if (needRefresh[0]) {
-      setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
-    }
+    if (needRefresh[0]) setUpdateAvailable(true)
   }, [needRefresh])
+
+  // Check for a waiting worker when the app opens, returns to foreground, or regains connectivity.
+  useEffect(() => {
+    if (!swRegistration) return
+    let active = true
+    const refreshStatus = () => {
+      if (active && swRegistration.waiting) setUpdateAvailable(true)
+    }
+    const checkForUpdate = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void swRegistration.update().then(refreshStatus).catch(() => undefined)
+      }
+    }
+    const onUpdateFound = () => {
+      const worker = swRegistration.installing
+      if (!worker) return
+      worker.addEventListener('statechange', () => {
+        if (active && worker.state === 'installed' && swRegistration.waiting) {
+          setUpdateAvailable(true)
+        }
+      })
+    }
+    swRegistration.addEventListener('updatefound', onUpdateFound)
+    window.addEventListener('focus', checkForUpdate)
+    window.addEventListener('online', checkForUpdate)
+    document.addEventListener('visibilitychange', checkForUpdate)
+    checkForUpdate()
+    const interval = window.setInterval(checkForUpdate, 30 * 60 * 1000)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      swRegistration.removeEventListener('updatefound', onUpdateFound)
+      window.removeEventListener('focus', checkForUpdate)
+      window.removeEventListener('online', checkForUpdate)
+      document.removeEventListener('visibilitychange', checkForUpdate)
+    }
+  }, [swRegistration])
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -224,7 +246,7 @@ export default function App() {
       setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
     }
-    if (needRefresh[0]) {
+    if (needRefresh[0] || updateAvailable) {
       setUpdateMessage('Đang cài đặt phiên bản mới…')
       void updateServiceWorker(true)
       return
@@ -239,14 +261,16 @@ export default function App() {
       }
       await registration.update()
       if (registration.waiting) {
-        setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
         return
       }
       if (registration.installing) {
         const worker = registration.installing
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && registration.waiting) {
-            setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
+            setUpdateAvailable(true)
+            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
           } else if (worker.state === 'activated') {
             setUpdateMessage('Ứng dụng đã được cập nhật.')
           }
@@ -254,6 +278,7 @@ export default function App() {
         setUpdateMessage('Đang tải bản cập nhật. Vui lòng chờ…')
         return
       }
+      setUpdateAvailable(false)
       setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
     } catch {
       setUpdateMessage('Chưa kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.')
@@ -381,23 +406,24 @@ export default function App() {
         {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
-    <div className="alert update-status" role="status" aria-live="polite">{updateMessage}</div>
+    {(updateAvailable || updateMessage) && <div className={updateAvailable ? 'update-banner is-available' : 'update-banner'} role="status" aria-live="polite">
+      <div className="update-banner-copy"><strong>{updateAvailable ? 'Đã có phiên bản mới!' : 'Trạng thái cập nhật'}</strong><span>{updateMessage || 'Có cải tiến mới cho NINH XÁ SỐ. Cập nhật để sử dụng phiên bản mới nhất.'}</span></div>
+      {updateAvailable && <button type="button" className="update-now-button" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang cập nhật…' : 'Cập nhật ngay'}</button>}
+      {!updateAvailable && <button type="button" className="dismiss-help" onClick={() => setUpdateMessage('')}>Đóng</button>}
+    </div>}
 
     <main>
-      <section className="hero hero-slogan">
+      <section className="hero hero-slogan hero-slogan-clean">
         <div className="hero-slogan-watermark" aria-hidden="true">5</div>
-        <div className="hero-digital-art" aria-hidden="true">
-          <span className="digital-orbit orbit-one"></span><span className="digital-orbit orbit-two"></span>
-          <span className="digital-icon icon-cloud">☁</span><span className="digital-icon icon-network">⌘</span>
-          <span className="digital-icon icon-phone">▣</span><span className="digital-icon icon-data">▤</span>
-          <span className="digital-icon icon-ai">✳</span><span className="digital-node node-one"></span><span className="digital-node node-two"></span><span className="digital-node node-three"></span>
-        </div>
         <div className="hero-copy slogan-copy">
           <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
-          <h1>Một nền tảng <span className="slogan-dash">–</span><br/>Triệu kết nối <span className="slogan-dash">–</span><br/><em>Vạn niềm tin.</em></h1>
+          <h1>Một nền tảng <span>–</span><br/>Triệu kết nối <span>–</span><br/><em>Vạn niềm tin.</em></h1>
           <p className="hero-sub">Kết nối người dân · Đồng hành cùng cộng đồng · Kiến tạo tương lai số</p>
         </div>
-        <div className="hero-stamp"><span>KẾT NỐI SỐ</span><b>·</b><span>CỘNG ĐỒNG SỐ</span><b>·</b><span>TƯƠNG LAI SỐ</span></div>
+        <div className="hero-digital-mark" aria-hidden="true">
+          <span className="digital-mark-cloud">☁</span><span className="digital-mark-grid">▦</span><span className="digital-mark-link">⌘</span>
+          <i></i><i></i><i></i>
+        </div>
       </section>
 
       <nav className="tabs">
