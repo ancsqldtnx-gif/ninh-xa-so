@@ -33,6 +33,8 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [installHelp, setInstallHelp] = useState('')
+  const [showInstallGuide, setShowInstallGuide] = useState(false)
+  const [installPlatform, setInstallPlatform] = useState<'ios' | 'android'>('ios')
   const [updateMessage, setUpdateMessage] = useState('')
   const [checkingUpdate, setCheckingUpdate] = useState(false)
   const { needRefresh, updateServiceWorker } = useRegisterSW({
@@ -52,7 +54,7 @@ export default function App() {
       event.preventDefault()
       setInstallPrompt(event as InstallPromptEvent)
     }
-    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); setInstallHelp('') }
+    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); setInstallHelp(''); setShowInstallGuide(false) }
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
     return () => {
@@ -62,26 +64,25 @@ export default function App() {
   }, [])
 
   async function handleInstall() {
-    if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); return }
+    if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); setShowInstallGuide(false); return }
     if (installPrompt) {
       try {
         await installPrompt.prompt()
         const choice = await installPrompt.userChoice
         setInstallPrompt(null)
         setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Nếu biểu tượng chưa xuất hiện, kiểm tra màn hình chính của thiết bị.' : 'Anh/chị có thể cài đặt lại bất cứ lúc nào từ menu trình duyệt.')
+        setShowInstallGuide(false)
       } catch {
         setInstallPrompt(null)
-        setInstallHelp('Trình duyệt chưa thể mở lời nhắc cài đặt. Hãy dùng menu trình duyệt để thêm ứng dụng vào màn hình chính.')
+        setInstallHelp('Trình duyệt chưa thể mở lời nhắc cài đặt. Hãy dùng hướng dẫn theo thiết bị bên dưới.')
+        setShowInstallGuide(true)
       }
       return
     }
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
-    const isInApp = /zalo|fbav|fban|instagram|line|micromessenger/i.test(navigator.userAgent)
-    setInstallHelp(isIOS
-      ? (isInApp
-        ? 'Anh/chị đang mở trong trình duyệt bên trong ứng dụng. Hãy chọn ⋯/Chia sẻ → Mở bằng Safari. Trong Safari: nhấn nút Chia sẻ (hình vuông có mũi tên lên) → kéo xuống “Thêm vào MH chính” → nhấn “Thêm”. iPhone không cho website tự bật bảng cài đặt; cần thao tác này một lần.'
-        : 'Cài trên iPhone: trong Safari, nhấn nút Chia sẻ (hình vuông có mũi tên lên) → kéo xuống “Thêm vào MH chính” → nhấn “Thêm”. Nếu không thấy mục này, cuộn hết danh sách Chia sẻ hoặc bảo đảm đang dùng Safari. iPhone không cho website tự bật bảng cài đặt; cần thao tác này một lần.')
-      : 'Android: mở bằng Chrome, nhấn ⋮ → “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” → xác nhận Cài đặt. Nếu nút Cài đặt hiện phía trên, nhấn nút đó để mở hộp thoại cài.')
+    setInstallPlatform(isIOS ? 'ios' : 'android')
+    setInstallHelp('Chọn loại thiết bị để xem hướng dẫn cài đặt.')
+    setShowInstallGuide(true)
   }
 
   useEffect(() => {
@@ -202,8 +203,7 @@ export default function App() {
       return
     }
     if (needRefresh[0]) {
-      setUpdateMessage('Đã có bản cập nhật. Đang cài đặt…')
-      void updateServiceWorker(true)
+      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
       return
     }
     setCheckingUpdate(true)
@@ -216,16 +216,14 @@ export default function App() {
       }
       await registration.update()
       if (registration.waiting) {
-        setUpdateMessage('Đã tìm thấy bản mới. Đang cập nhật…')
-        void updateServiceWorker(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
         return
       }
       if (registration.installing) {
         const worker = registration.installing
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && registration.waiting) {
-            setUpdateMessage('Đã tìm thấy bản mới. Đang cập nhật…')
-            void updateServiceWorker(true)
+            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
           } else if (worker.state === 'activated') {
             setUpdateMessage('Ứng dụng đã được cập nhật.')
           }
@@ -352,7 +350,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{needRefresh[0] ? 'Cập nhật ngay' : checkingUpdate ? 'Đang kiểm tra…' : 'Kiểm tra cập nhật'}</button></div>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang kiểm tra…' : 'Cập nhật ứng dụng'}</button></div>
     </header>
     {installHelp && <div className="alert install-help" role="status">{installHelp}<button className="dismiss-help" onClick={() => setInstallHelp('')} aria-label="Đóng hướng dẫn">Đóng</button></div>}
     {updateMessage && <div className="alert update-status" role="status">{updateMessage}<button className="dismiss-help" onClick={() => setUpdateMessage('')} aria-label="Đóng thông báo">Đóng</button></div>}
