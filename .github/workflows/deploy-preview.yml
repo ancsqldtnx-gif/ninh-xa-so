@@ -92,8 +92,8 @@ jobs:
             exit 1
           fi
 
-          js_path="$(grep -oE 'src="/assets/[^"]+\.js"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
-          css_path="$(grep -oE 'href="/assets/[^"]+\.css"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
+          js_path="$(grep -oE 'src="/assets/[^"]+\\.js[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
+          css_path="$(grep -oE 'href="/assets/[^"]+\\.css[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2)"
           if [ -z "$js_path" ] || [ -z "$css_path" ]; then
             echo "::error::Built JS/CSS asset references are missing from deployed HTML"
             cat /tmp/preview.html
