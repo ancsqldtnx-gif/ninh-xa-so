@@ -454,11 +454,17 @@ export default function App() {
         <div className="hero-copy slogan-copy">
           <p className="eyebrow"><span className="slogan-eyebrow-dot" /> HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
           <h1 id="ninh-xa-slogan"><span className="slogan-line">Một nền tảng</span><span className="slogan-line">Triệu kết nối</span><em className="slogan-line">Vạn niềm tin</em></h1>
-          <p className="slogan-intro">Công nghệ kết nối cộng đồng, quản trị minh bạch và cùng kiến tạo giá trị bền vững.</p>
-          <div className="hero-values slogan-pillars" aria-label="Phương châm hoạt động">
-            <div className="hero-value"><strong>Kết nối người dân</strong></div>
-            <div className="hero-value"><strong>Đồng hành cùng cộng đồng</strong></div>
-            <div className="hero-value"><strong>Kiến tạo tương lai số</strong></div>
+          <div className="slogan-message">
+            <p className="slogan-section-label">THÔNG ĐIỆP THƯƠNG HIỆU</p>
+            <p className="slogan-intro">Một nền tảng kết nối mọi người, triệu sẻ chia lan tỏa, vạn niềm tin cùng kiến tạo tương lai.</p>
+          </div>
+          <div className="hero-values slogan-pillars" aria-label="Ba giá trị hoạt động">
+            <p className="slogan-section-label">BA GIÁ TRỊ HOẠT ĐỘNG</p>
+            <div className="slogan-values-list">
+              <div className="hero-value"><strong>Kết nối mọi người</strong></div>
+              <div className="hero-value"><strong>Lan tỏa giá trị cộng đồng</strong></div>
+              <div className="hero-value"><strong>Kiến tạo tương lai số</strong></div>
+            </div>
           </div>
         </div>
         <div className="slogan-circuit-art" aria-hidden="true">
