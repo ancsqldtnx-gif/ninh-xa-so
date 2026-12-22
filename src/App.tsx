@@ -33,7 +33,17 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [installHelp, setInstallHelp] = useState('')
-  const { needRefresh, updateServiceWorker } = useRegisterSW({ immediate: true })
+  const [updateStatus, setUpdateStatus] = useState('')
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const { needRefresh, updateServiceWorker } = useRegisterSW({
+    immediate: true,
+    onRegisteredSW(_swUrl, registration) {
+      if (registration) {
+        // Check periodically so installed copies discover new releases without users reopening the original link.
+        window.setInterval(() => { void registration.update().catch(() => undefined) }, 60 * 60 * 1000)
+      }
+    }
+  })
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -66,9 +76,12 @@ export default function App() {
       return
     }
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    const isInApp = /zalo|fbav|fban|instagram|line|micromessenger/i.test(navigator.userAgent)
     setInstallHelp(isIOS
-      ? 'Trên iPhone/iPad: mở trang bằng Safari, nhấn Chia sẻ → Thêm vào màn hình chính → Thêm.'
-      : 'Trên Android/Chrome: mở menu ⋮ → Cài đặt ứng dụng hoặc Thêm vào màn hình chính. Trên máy tính, tìm biểu tượng Cài đặt ở thanh địa chỉ hoặc menu trình duyệt.')
+      ? (isInApp
+        ? 'Anh/chị đang mở trong trình duyệt bên trong ứng dụng. Hãy chọn ⋯/Chia sẻ → Mở bằng Safari. Trong Safari: nhấn nút Chia sẻ (hình vuông có mũi tên lên) → kéo xuống “Thêm vào MH chính” → nhấn “Thêm”. iPhone không cho website tự bật bảng cài đặt; cần thao tác này một lần.'
+        : 'Cài trên iPhone: trong Safari, nhấn nút Chia sẻ (hình vuông có mũi tên lên) → kéo xuống “Thêm vào MH chính” → nhấn “Thêm”. Nếu không thấy mục này, cuộn hết danh sách Chia sẻ hoặc bảo đảm đang dùng Safari. iPhone không cho website tự bật bảng cài đặt; cần thao tác này một lần.')
+      : 'Android: mở bằng Chrome, nhấn ⋮ → “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” → xác nhận Cài đặt. Nếu nút Cài đặt hiện phía trên, nhấn nút đó để mở hộp thoại cài.')
   }
 
   useEffect(() => {
@@ -173,7 +186,7 @@ export default function App() {
     ))
   }
 
-  function handleAppUpdate() {
+  async function handleAppUpdate() {
     if (sentCode && sentSecret) {
       setInstallHelp('Vừa gửi phản ánh. Hãy lưu cả mã tiếp nhận và mã bí mật; sau đó nhấn “Gửi phản ánh khác” rồi mới cập nhật ứng dụng để không mất mã tra cứu.')
       return
@@ -185,10 +198,47 @@ export default function App() {
       return hasText || hasFiles
     })
     if (hasUnsavedInput || hasFormDraft || busy) {
-      setInstallHelp('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
+      setUpdateStatus('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
     }
-    void updateServiceWorker(true)
+    if (needRefresh[0]) {
+      setUpdateStatus('Đã có bản cập nhật. Đang cài đặt…')
+      void updateServiceWorker(true)
+      return
+    }
+    setCheckingUpdate(true)
+    setUpdateStatus('Đang kiểm tra phiên bản mới…')
+    try {
+      const registration = await navigator.serviceWorker?.getRegistration()
+      if (!registration) {
+        setUpdateStatus('Chưa tìm thấy bộ cập nhật của ứng dụng. Hãy tải lại trang khi có kết nối mạng.')
+        return
+      }
+      await registration.update()
+      if (registration.waiting) {
+        setUpdateStatus('Đã tìm thấy bản mới. Đang cập nhật…')
+        void updateServiceWorker(true)
+        return
+      }
+      if (registration.installing) {
+        const worker = registration.installing
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && registration.waiting) {
+            setUpdateStatus('Đã tìm thấy bản mới. Đang cập nhật…')
+            void updateServiceWorker(true)
+          } else if (worker.state === 'activated') {
+            setUpdateStatus('Ứng dụng đã được cập nhật.')
+          }
+        })
+        setUpdateStatus('Đang tải bản cập nhật. Vui lòng chờ…')
+        return
+      }
+      setUpdateStatus('Ứng dụng đang ở phiên bản mới nhất.')
+    } catch {
+      setUpdateStatus('Chưa kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.')
+    } finally {
+      setCheckingUpdate(false)
+    }
   }
 
   async function copyValue(value: string, label: string) {
@@ -302,9 +352,10 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button>{needRefresh[0] && <button className="update-hint" onClick={handleAppUpdate} disabled={busy}>Cập nhật ứng dụng</button>}</div>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{needRefresh[0] ? 'Cập nhật ngay' : checkingUpdate ? 'Đang kiểm tra…' : 'Kiểm tra cập nhật'}</button></div>
     </header>
-    {installHelp && <div className="alert install-help" role="status">{installHelp}</div>}
+    {installHelp && <div className="alert install-help" role="status">{installHelp}<button className="dismiss-help" onClick={() => setInstallHelp('')} aria-label="Đóng hướng dẫn">Đóng</button></div>}
+    {updateStatus && <div className="alert update-status" role="status">{updateStatus}<button className="dismiss-help" onClick={() => setUpdateStatus('')} aria-label="Đóng thông báo">Đóng</button></div>}
 
     <main>
       <section className="hero">
