@@ -669,3 +669,100 @@ footer{font-size:14px;line-height:1.6}
   .circuit-traces path{stroke-width:2.7}
   .circuit-node{width:6px;height:6px;box-shadow:0 0 0 4px rgba(242,138,75,.15)}
 }
+
+
+/* 2026 brand refinement: smaller slogan, richer navy PCB canvas, integrated vector circuit diagram. */
+.hero.hero-slogan-clean{
+  min-height:350px;
+  padding:42px 48px;
+  background-color:#0b1e3b;
+  background-image:url('/circuit-board-bg.svg');
+  background-position:center;
+  background-size:cover;
+  border:1px solid #244a7c;
+  box-shadow:0 22px 52px rgba(7,22,46,.24);
+}
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  background:linear-gradient(90deg,rgba(8,25,51,.88) 0%,rgba(10,31,62,.77) 48%,rgba(12,39,76,.32) 100%);
+}
+.hero-slogan-clean .hero-copy{
+  width:59%;
+  max-width:650px;
+  z-index:2;
+}
+.hero-slogan-clean .eyebrow{
+  color:#b8d0f4;
+  font-size:12px;
+  letter-spacing:1.55px;
+  margin-bottom:16px;
+}
+.slogan-eyebrow-dot{background:#f4a064;box-shadow:0 0 0 5px rgba(244,160,100,.18)}
+.hero-slogan-clean h1{
+  font-size:clamp(38px,4.1vw,52px);
+  line-height:1.16;
+  letter-spacing:-1.25px;
+  font-weight:850;
+  color:#f6f9ff;
+  text-shadow:0 3px 18px rgba(0,0,0,.16);
+}
+.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#9fc5ff}
+.hero-slogan-clean h1 em{color:#ffb27e}
+.slogan-intro{
+  max-width:560px;
+  margin-top:13px;
+  color:#d0def2;
+  font-size:14px;
+  line-height:1.65;
+}
+.hero-slogan-clean .hero-values.slogan-pillars{
+  max-width:640px;
+  margin-top:22px;
+  padding-top:14px;
+  border-top:1px solid rgba(184,208,244,.28);
+  gap:9px 0;
+}
+.slogan-pillars .hero-value{padding-right:18px;margin-right:18px}
+.slogan-pillars .hero-value:not(:last-child)::after{background:rgba(184,208,244,.32)}
+.slogan-pillars .hero-value strong{font-size:13px;color:#e0eaf8}
+.slogan-pillars .hero-value:nth-child(2) strong{color:#a9cbff}
+.slogan-pillars .hero-value:nth-child(3) strong{color:#ffc092}
+.slogan-circuit-art{
+  position:absolute;
+  z-index:1;
+  right:2.5%;
+  top:50%;
+  transform:translateY(-50%);
+  width:42%;
+  max-width:520px;
+  height:auto;
+  aspect-ratio:520/360;
+  pointer-events:none;
+}
+.slogan-pcb-diagram{display:block;width:100%;height:100%;overflow:visible}
+.pcb-traces{stroke:#8db9f4;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
+.pcb-endpoints{fill:#ffad78;stroke:#fff0e5;stroke-width:1.5}
+.pcb-node rect{fill:rgba(20,49,88,.92);stroke:rgba(151,190,243,.72);stroke-width:1.5}
+.pcb-node path,.pcb-node circle{stroke:#b7d3fa;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcb-node circle{fill:none}
+.pcb-node text{fill:#d5e5fb;font:700 10px 'Be Vietnam Pro',sans-serif;letter-spacing:1.1px;text-anchor:middle}
+.pcb-core circle{stroke:rgba(139,185,244,.45);stroke-width:1.4}
+.pcb-core circle:first-child{fill:rgba(88,143,218,.08)}
+.pcb-core circle:nth-child(2){stroke-dasharray:4 7}
+.pcb-core rect{fill:url(#pcbCoreFill);stroke:#9fc5ff;stroke-width:1.7}
+.pcb-core path{stroke:#d8e8ff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcb-core text{fill:#c4dbfb;font:800 10px 'Be Vietnam Pro',sans-serif;letter-spacing:1.8px;text-anchor:middle}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{min-height:0;padding:28px 22px 178px;border-radius:18px;background-position:center;background-size:auto 100%}
+  .hero.hero-slogan-clean::before{background:linear-gradient(180deg,rgba(8,25,51,.89) 0%,rgba(10,31,62,.82) 65%,rgba(12,39,76,.48) 100%)}
+  .hero-slogan-clean .hero-copy{width:100%;max-width:100%}
+  .hero-slogan-clean .eyebrow{font-size:9px;letter-spacing:1px;margin-bottom:12px}
+  .hero-slogan-clean h1{font-size:clamp(29px,7.3vw,36px);line-height:1.2;letter-spacing:-.65px}
+  .slogan-intro{font-size:12px;line-height:1.55;margin-top:9px;max-width:100%}
+  .hero-slogan-clean .hero-values.slogan-pillars{display:flex;flex-direction:column;gap:7px;margin-top:13px;padding-top:11px}
+  .slogan-pillars .hero-value{padding:0;margin:0;min-height:24px}
+  .slogan-pillars .hero-value strong{font-size:11px}
+  .slogan-pillars .hero-value::after{display:none}
+  .slogan-circuit-art{right:6%;top:auto;bottom:3px;transform:none;width:88%;max-width:390px;height:auto;aspect-ratio:520/360;opacity:.98}
+  .pcb-node text{font-size:11px}
+}
