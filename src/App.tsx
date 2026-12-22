@@ -544,11 +544,11 @@ export default function App() {
         <button role="tab" aria-selected={publicSection === 'news'} className={publicSection === 'news' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('news') }}>Bảng tin</button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <div className="panel intro-panel">
-          <p className="eyebrow">KÊNH TIẾP NHẬN THÔNG TIN, PHẢN ÁNH</p><h2>Lắng nghe ý kiến,<br/>cùng xây dựng Ninh Xá.</h2>
+          <p className="eyebrow">KÊNH TIẾP NHẬN THÔNG TIN, PHẢN ÁNH</p><h2>Lắng nghe ý kiến, cùng xây dựng Ninh Xá.</h2>
           <p>Kênh này tiếp nhận thông tin về an ninh, trật tự, vệ sinh môi trường, trật tự đô thị và các vấn đề dân sinh tại địa phương. TDP ghi nhận, rà soát, xác minh bước đầu; đồng thời phối hợp hoặc chuyển thông tin đến cơ quan có thẩm quyền khi cần thiết.</p>
           <div className="notice-card"><strong>Cách gửi phản ánh hiệu quả</strong><p><b>1. Chọn đúng lĩnh vực</b> và ghi rõ địa điểm xảy ra sự việc.</p><p><b>2. Trình bày khách quan</b>: nêu thời gian, diễn biến và tình trạng hiện tại; đính kèm hình ảnh nếu có.</p><p><b>3. Lưu mã tiếp nhận và mã bí mật</b> sau khi gửi để tra cứu, theo dõi thông tin phản ánh.</p></div>
           <div className="notice-card"><strong>Trường hợp khẩn cấp</strong><p>Không chờ phản hồi qua kênh trực tuyến. Gọi 113 khi cần hỗ trợ về an ninh, trật tự; 114 khi xảy ra cháy, sự cố cứu nạn; 115 khi cần cấp cứu y tế.</p></div>
-          <div className="privacy-note"><span>⌑</span><p>Vui lòng chỉ cung cấp thông tin cần thiết. Không đăng tải công khai dữ liệu cá nhân, hình ảnh nhạy cảm hoặc nội dung quy kết khi chưa được kiểm chứng. Hãy mô tả sự việc bằng thông tin cụ thể, khách quan.</p></div>
+          <div className="privacy-note"><span aria-hidden="true">•</span><p>Vui lòng chỉ cung cấp thông tin cần thiết. Không đăng tải công khai dữ liệu cá nhân, hình ảnh nhạy cảm hoặc nội dung quy kết khi chưa được kiểm chứng. Hãy mô tả sự việc bằng thông tin cụ thể, khách quan.</p></div>
         </div>
         <div className="panel form-panel">
           {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
@@ -569,7 +569,7 @@ export default function App() {
             <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
             <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} placeholder="Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết..." />
             <label>Nội dung sự việc *</label><textarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại." />
-            <label>Hình ảnh, tài liệu minh họa (không bắt buộc, tối đa 5 ảnh)</label>
+            <label>Hình ảnh, tài liệu minh họa</label><p className="field-hint">(không bắt buộc, tối đa 5 ảnh)</p>
             <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
               const files = Array.from(e.target.files ?? [])
               if (files.length > 5) { setNotice('Chỉ được chọn tối đa 5 ảnh.'); e.target.value = ''; setSelectedImages([]); return }
