@@ -167,8 +167,7 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
  .hero.hero-slogan-clean{padding:38px 38px;min-height:320px}
  .hero-slogan-clean .hero-copy{width:78%}
  .content-grid{grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr)}
- .panel{padding:24px}
- .form-panel{padding:25px}
+ .panel{padding:24px} .form-panel{padding:25px}
 }
 @media(max-width:760px){
  .app-shell{width:calc(100% - 28px)}
@@ -296,8 +295,7 @@ body{font-size:16px}
 }
 .hero-slogan-clean .eyebrow{margin-bottom:19px}
 .slogan-section-label{letter-spacing:1.55px}
-.slogan-intro{font-size:16px;line-height:1.8}
-.slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
+.slogan-intro{font-size:16px;line-height:1.8}.slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
 .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{font-size:26px}
 .intro-panel>p:not(.eyebrow),.lookup-panel>p:not(.eyebrow){font-size:15px;line-height:1.85}
 label{font-size:14px;line-height:1.55}
@@ -335,11 +333,19 @@ footer{font-size:12px}
 }
 
 
-/* Keep the app-update action on one line on narrow screens. */
+/* Make the app-update action clearer and keep its label on one line. */
 .update-control{min-width:max-content;max-width:none;flex:0 0 auto}
-.update-hint{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.update-hint{
+  min-height:46px;
+  padding:11px 14px;
+  font-size:15px;
+  font-weight:800;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+}
 @media(max-width:760px){
   .top-actions{max-width:58%;flex:0 0 auto}
   .update-control{width:max-content}
-  .update-hint{padding-left:6px;padding-right:6px;font-size:9px}
+  .update-hint{min-height:40px;padding:9px 9px;font-size:12px}
 }
