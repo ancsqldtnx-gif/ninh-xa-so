@@ -100,22 +100,30 @@ jobs:
             exit 1
           fi
 
-          echo "Checking JS asset: $js_path"
-          js_type="$(curl --fail --silent --show-error -D /tmp/js.headers -o /tmp/preview.js -w '%{content_type}' "$origin$js_path")"
+          # Cloudflare deploy propagation can briefly serve HTML from one version
+          # while a hashed asset request reaches another version. Retry assets before failing.
+          js_type=""
+          css_type=""
+          for attempt in {1..12}; do
+            echo "Checking deployed assets (attempt $attempt/12)"
+            js_type="$(curl --silent --show-error -D /tmp/js.headers -o /tmp/preview.js -w '%{content_type}' "$origin$js_path?verify=$attempt-$(date +%s)" || true)"
+            css_type="$(curl --silent --show-error -D /tmp/css.headers -o /tmp/preview.css -w '%{content_type}' "$origin$css_path?verify=$attempt-$(date +%s)" || true)"
+            if [[ "$js_type" == *javascript* ]] && [[ "$css_type" == *css* ]] && test -s /tmp/preview.js && test -s /tmp/preview.css; then
+              break
+            fi
+            echo "Assets not propagated to this edge yet (JS: ${js_type:-no-response}, CSS: ${css_type:-no-response}); waiting 5 seconds."
+            sleep 5
+          done
           echo "JS content-type: $js_type"
-          echo "Checking CSS asset: $css_path"
-          css_type="$(curl --fail --silent --show-error -D /tmp/css.headers -o /tmp/preview.css -w '%{content_type}' "$origin$css_path")"
           echo "CSS content-type: $css_type"
-          head -c 160 /tmp/preview.css | tr '\\n' ' '
-          echo
-          test -s /tmp/preview.js
-          test -s /tmp/preview.css
           if [[ "$js_type" != *javascript* ]]; then
-            echo "::error::JavaScript asset returned unexpected content type: $js_type"
+            echo "::error::JavaScript asset is still unavailable after deployment propagation retries: $js_type"
+            head -c 300 /tmp/preview.js || true
             exit 1
           fi
           if [[ "$css_type" != *css* ]]; then
-            echo "::error::CSS asset returned unexpected content type: $css_type"
+            echo "::error::CSS asset is still unavailable after deployment propagation retries: $css_type"
+            head -c 300 /tmp/preview.css || true
             exit 1
           fi
           echo "Preview HTML, JavaScript and CSS assets are reachable: $origin"
