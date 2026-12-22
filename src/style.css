@@ -603,3 +603,23 @@ footer{font-size:12px}
     line-height:1.35;
   }
 }
+
+
+/* Keep long update messages anchored to the button's right edge.
+   The message may grow leftward, but never beyond the viewport's safe width. */
+.update-control .update-inline-status{
+  align-self:flex-end;
+  box-sizing:border-box;
+  width:max-content;
+  max-width:min(360px, calc(100vw - 24px));
+  margin-left:0;
+  margin-right:0;
+  text-align:right;
+}
+@media(max-width:760px){
+  .update-control .update-inline-status{
+    max-width:min(360px, calc(100vw - 24px));
+    align-self:flex-end;
+    text-align:right;
+  }
+}
