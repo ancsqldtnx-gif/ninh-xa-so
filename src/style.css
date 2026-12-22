@@ -671,3 +671,34 @@ footer{font-size:12px}
     color:#edf6ff1b;
   }
 }
+
+
+/* Targeted fix: keep the NX watermark visibly above the decorative ring. */
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  border-color:#d9ecff20;
+  box-shadow:
+    0 0 0 18px #ffffff06,
+    0 0 0 46px #b9d9f208,
+    0 0 0 82px #ffffff05,
+    inset 0 0 48px #c9e5ff10;
+}
+.hero.hero-slogan-clean::after{
+  z-index:2;
+  color:#edf6ff38;
+  text-shadow:0 10px 32px #0e274a35;
+}
+.hero-slogan-clean .hero-copy{z-index:3}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    z-index:0;
+    border-color:#d9ecff20;
+    box-shadow:
+      0 0 0 18px #ffffff06,
+      0 0 0 46px #b9d9f208,
+      0 0 0 82px #ffffff05,
+      inset 0 0 36px #c9e5ff10;
+  }
+  .hero.hero-slogan-clean::after{z-index:2;color:#edf6ff30}
+  .hero-slogan-clean .hero-copy{z-index:3}
+}
