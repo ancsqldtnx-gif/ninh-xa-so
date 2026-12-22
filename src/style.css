@@ -731,3 +731,17 @@ footer{font-size:12px}
   .hero.hero-slogan-clean::before,
   .hero.hero-slogan-clean::after{animation:none!important}
 }
+
+
+/* Restrained navy depth for the three approved hero text groups only. */
+.hero.hero-slogan-clean .hero-copy > .eyebrow,
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label,
+.hero.hero-slogan-clean .slogan-pillars > .slogan-section-label{
+  text-shadow:0 2px 5px #102744a6,0 0 12px #10274445;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro{
+  text-shadow:0 1px 3px #10274466,0 0 8px #10274424;
+}
+.hero.hero-slogan-clean .slogan-values-list .hero-value strong{
+  text-shadow:0 1px 3px #10274470,0 0 7px #1027442b;
+}
