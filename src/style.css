@@ -52,3 +52,6 @@ textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-h
 .report-image-item{display:grid;gap:5px;justify-items:center}
 .report-image-item button{font-size:10px;padding:5px 8px;border:1px solid #e2c7c4;background:#fff;color:#8c3d35;border-radius:6px;cursor:pointer}
 .editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Nested workspace tabs */
+.section-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-top:2px;gap:4px}.section-tabs::-webkit-scrollbar{display:none}.section-tabs button{flex:0 0 auto;white-space:nowrap;padding:13px 16px}
