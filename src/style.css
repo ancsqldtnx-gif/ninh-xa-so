@@ -499,3 +499,42 @@ footer{font-size:14px;line-height:1.6}
   .install-instructions li,.install-instructions p{font-size:15px}
   .hero-slogan-clean .hero-sub{display:none}
 }
+
+
+/* Brand hierarchy + PCB hero: balanced desktop and legible on small screens. */
+.brand{display:flex;align-items:center;gap:15px;flex:1 1 auto;min-width:0}
+.brand-copy{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.brand-copy strong{display:block;color:#17345f;font-size:clamp(22px,2.25vw,30px);font-weight:850;line-height:1.12;letter-spacing:.45px}
+.brand-copy span{display:block;color:#486184;font-size:clamp(12px,1.05vw,14px);font-weight:750;line-height:1.45;letter-spacing:.65px;max-width:560px}
+.brand-mark{width:58px;height:58px;flex:0 0 58px;border-radius:16px;font-size:19px;box-shadow:0 7px 18px rgba(36,91,199,.16)}
+.hero.hero-slogan-clean{
+  background-color:#f3f7ff;
+  background-image:url('/circuit-board-bg.svg');
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  border:1px solid #cbdaf0;
+  box-shadow:0 18px 42px rgba(25,54,100,.12);
+}
+.hero.hero-slogan-clean::before{
+  display:block;
+  z-index:0;
+  background:linear-gradient(90deg,rgba(249,251,255,.95) 0%,rgba(244,248,255,.88) 57%,rgba(238,245,255,.63) 100%);
+}
+.hero-slogan-clean .hero-copy{position:relative;z-index:2}
+@media(max-width:760px){
+  .brand{gap:10px;align-items:center}
+  .brand-mark{width:46px;height:46px;flex-basis:46px;border-radius:13px;font-size:16px}
+  .brand-copy{gap:3px}
+  .brand-copy strong{font-size:19px;letter-spacing:.2px}
+  .brand-copy span{font-size:10px;line-height:1.35;letter-spacing:.25px;max-width:245px}
+  .hero.hero-slogan-clean{
+    background-image:url('/circuit-board-bg.svg');
+    background-position:center;
+    background-size:auto 100%;
+    background-repeat:no-repeat;
+  }
+  .hero.hero-slogan-clean::before{
+    background:linear-gradient(90deg,rgba(249,251,255,.94),rgba(244,248,255,.86) 76%,rgba(238,245,255,.7));
+  }
+}
