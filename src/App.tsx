@@ -289,42 +289,60 @@ export default function App() {
       setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
     }
-    if (needRefresh[0] || updateAvailable) {
-      setUpdateMessage('Đang cài đặt phiên bản mới…')
-      void updateServiceWorker(true)
-      return
-    }
+
     setCheckingUpdate(true)
-    setUpdateMessage('Đang kiểm tra phiên bản mới…')
+    setUpdateMessage('Đang kết nối máy chủ để kiểm tra bản cập nhật…')
     try {
-      const registration = await navigator.serviceWorker?.getRegistration()
+      const registration = swRegistration ?? await navigator.serviceWorker?.getRegistration()
       if (!registration) {
-        setUpdateMessage('Chưa tìm thấy bộ cập nhật của ứng dụng. Hãy tải lại trang khi có kết nối mạng.')
+        setUpdateMessage('Chưa tìm thấy bộ cập nhật. Hãy mở lại ứng dụng khi có kết nối mạng.')
         return
       }
+      setSwRegistration(registration)
       await registration.update()
-      if (registration.waiting) {
+
+      if (registration.waiting || needRefresh[0] || updateAvailable) {
         setUpdateAvailable(true)
-        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
+        setUpdateMessage('Đã tìm thấy phiên bản mới. Đang kích hoạt và tải lại ứng dụng…')
+        await updateServiceWorker(true)
         return
       }
-      if (registration.installing) {
-        const worker = registration.installing
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && registration.waiting) {
-            setUpdateAvailable(true)
-            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
-          } else if (worker.state === 'activated') {
-            setUpdateMessage('Ứng dụng đã được cập nhật.')
+
+      const installingWorker = registration.installing
+      if (installingWorker) {
+        setUpdateMessage('Đã phát hiện phiên bản mới. Đang tải và xác minh tệp cập nhật…')
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => {
+            installingWorker.removeEventListener('statechange', onStateChange)
+            reject(new Error('update-timeout'))
+          }, 30000)
+          const onStateChange = () => {
+            if (registration.waiting || installingWorker.state === 'installed') {
+              window.clearTimeout(timeout)
+              installingWorker.removeEventListener('statechange', onStateChange)
+              resolve()
+            } else if (installingWorker.state === 'redundant') {
+              window.clearTimeout(timeout)
+              installingWorker.removeEventListener('statechange', onStateChange)
+              reject(new Error('update-redundant'))
+            }
           }
+          installingWorker.addEventListener('statechange', onStateChange)
+          onStateChange()
         })
-        setUpdateMessage('Đang tải bản cập nhật. Vui lòng chờ…')
-        return
+
+        if (registration.waiting) {
+          setUpdateAvailable(true)
+          setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt và tải lại ứng dụng…')
+          await updateServiceWorker(true)
+          return
+        }
       }
+
       setUpdateAvailable(false)
-      setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
+      setUpdateMessage('Đã kiểm tra thành công: ứng dụng đang sử dụng phiên bản mới nhất.')
     } catch {
-      setUpdateMessage('Chưa kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.')
+      setUpdateMessage('Chưa cập nhật được. Hãy kiểm tra kết nối mạng rồi nhấn nút thử lại.')
     } finally {
       setCheckingUpdate(false)
     }
