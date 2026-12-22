@@ -44,7 +44,7 @@ export default function App() {
         // Check periodically so installed copies discover new releases without users reopening the original link.
         const refreshStatus = () => {
           if (registration.waiting) {
-            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
+            setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
           } else if (!registration.installing) {
             setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
           }
@@ -61,7 +61,7 @@ export default function App() {
 
   useEffect(() => {
     if (needRefresh[0]) {
-      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
+      setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
     }
   }, [needRefresh])
 
@@ -225,7 +225,8 @@ export default function App() {
       return
     }
     if (needRefresh[0]) {
-      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
+      setUpdateMessage('Đang cài đặt phiên bản mới…')
+      void updateServiceWorker(true)
       return
     }
     setCheckingUpdate(true)
@@ -238,14 +239,14 @@ export default function App() {
       }
       await registration.update()
       if (registration.waiting) {
-        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
+        setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
         return
       }
       if (registration.installing) {
         const worker = registration.installing
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && registration.waiting) {
-            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” bên dưới để cài đặt.')
+            setUpdateMessage('Đã có phiên bản mới. Nhấn nút “Cập nhật ứng dụng” phía trên để cập nhật.')
           } else if (worker.state === 'activated') {
             setUpdateMessage('Ứng dụng đã được cập nhật.')
           }
@@ -380,7 +381,7 @@ export default function App() {
         {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
-    <div className="alert update-status" role="status" aria-live="polite">{updateMessage}{needRefresh[0] && <button className="update-now-button" onClick={() => {setUpdateMessage('Đang cài đặt phiên bản mới…'); void updateServiceWorker(true)}}>Cập nhật ngay</button>}</div>
+    <div className="alert update-status" role="status" aria-live="polite">{updateMessage}</div>
 
     <main>
       <section className="hero">
