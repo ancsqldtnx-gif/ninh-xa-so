@@ -100,16 +100,22 @@ jobs:
             exit 1
           fi
 
-          curl --fail --silent --show-error "$origin$js_path?smoke=$(date +%s)" -o /tmp/preview.js
-          curl --fail --silent --show-error "$origin$css_path?smoke=$(date +%s)" -o /tmp/preview.css
+          echo "Checking JS asset: $js_path"
+          js_type="$(curl --fail --silent --show-error -D /tmp/js.headers -o /tmp/preview.js -w '%{content_type}' "$origin$js_path")"
+          echo "JS content-type: $js_type"
+          echo "Checking CSS asset: $css_path"
+          css_type="$(curl --fail --silent --show-error -D /tmp/css.headers -o /tmp/preview.css -w '%{content_type}' "$origin$css_path")"
+          echo "CSS content-type: $css_type"
+          head -c 160 /tmp/preview.css | tr '\\n' ' '
+          echo
           test -s /tmp/preview.js
           test -s /tmp/preview.css
-          if grep -qi '<html' /tmp/preview.js; then
-            echo "::error::JavaScript URL returned HTML instead of JavaScript"
+          if [[ "$js_type" != *javascript* ]]; then
+            echo "::error::JavaScript asset returned unexpected content type: $js_type"
             exit 1
           fi
-          if grep -qi '<html' /tmp/preview.css; then
-            echo "::error::CSS URL returned HTML instead of CSS"
+          if [[ "$css_type" != *css* ]]; then
+            echo "::error::CSS asset returned unexpected content type: $css_type"
             exit 1
           fi
           echo "Preview HTML, JavaScript and CSS assets are reachable: $origin"
