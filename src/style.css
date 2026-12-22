@@ -397,3 +397,59 @@ footer{font-size:12px}
   }
   .hero.hero-slogan-clean::after{right:2%;color:#e8f3ff10}
 }
+
+
+/* Keep the app-update button geometry independent from changing status text. */
+.update-control{
+  display:grid;
+  grid-template-rows:46px auto;
+  align-content:start;
+  justify-items:stretch;
+  flex:0 0 190px;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+}
+.update-control .update-hint{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+  padding:0 8px;
+  white-space:nowrap;
+  line-height:1;
+}
+.update-control .update-inline-status{
+  box-sizing:border-box;
+  width:100%;
+  min-height:2.8em;
+  margin:4px 0 0;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .update-control{
+    flex:0 0 150px;
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    grid-template-rows:40px auto;
+  }
+  .update-control .update-hint{
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding:0 6px;
+    font-size:12px;
+  }
+  .update-control .update-inline-status{
+    min-height:2.8em;
+    margin-top:4px;
+    font-size:10px;
+  }
+}
