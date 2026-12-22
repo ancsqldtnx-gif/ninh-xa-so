@@ -462,15 +462,47 @@ export default function App() {
           </div>
         </div>
         <div className="slogan-circuit-art" aria-hidden="true">
-          <svg className="circuit-traces" viewBox="0 0 420 300" fill="none">
-            <path d="M18 72H104V112H164M256 112H310V62H398M18 226H92V188H164M256 188H330V236H402M210 18V72M210 228V282" />
-            <path d="M104 112V150H136M310 62V30H352M92 188H48V154M330 236H370V270" />
-            <circle cx="18" cy="72" r="5"/><circle cx="398" cy="62" r="5"/><circle cx="18" cy="226" r="5"/><circle cx="402" cy="236" r="5"/><circle cx="210" cy="18" r="5"/><circle cx="210" cy="282" r="5"/>
+          <svg className="slogan-pcb-diagram" viewBox="0 0 520 360" fill="none" role="presentation">
+            <g className="pcb-traces">
+              <path d="M260 180H170V92H104M260 180H350V92H416M260 180H170V268H104M260 180H350V268H416"/>
+              <path d="M170 92H142V56H78M350 92H378V56H442M170 268H142V304H78M350 268H378V304H442"/>
+              <path d="M260 92V42M260 268V318"/>
+            </g>
+            <g className="pcb-endpoints">
+              <circle cx="78" cy="56" r="6"/><circle cx="442" cy="56" r="6"/>
+              <circle cx="78" cy="304" r="6"/><circle cx="442" cy="304" r="6"/>
+              <circle cx="260" cy="42" r="5"/><circle cx="260" cy="318" r="5"/>
+            </g>
+            <g className="pcb-node pcb-node-data">
+              <rect x="24" y="20" width="108" height="72" rx="15"/>
+              <path d="M64 42h28v28H64zM70 48h16v16H70zM58 48h6m28 0h6M58 56h6m28 0h6M58 64h6m28 0h6"/>
+              <text x="78" y="108">DỮ LIỆU</text>
+            </g>
+            <g className="pcb-node pcb-node-network">
+              <rect x="388" y="20" width="108" height="72" rx="15"/>
+              <circle cx="442" cy="42" r="5"/><circle cx="426" cy="68" r="5"/><circle cx="458" cy="68" r="5"/>
+              <path d="M439 47l-10 16m16-16 10 16m-29 5h28"/>
+              <text x="442" y="108">KẾT NỐI</text>
+            </g>
+            <g className="pcb-node pcb-node-community">
+              <rect x="24" y="268" width="108" height="72" rx="15"/>
+              <circle cx="78" cy="289" r="7"/><circle cx="59" cy="302" r="5"/><circle cx="97" cy="302" r="5"/>
+              <path d="M65 320c1-9 6-13 13-13s12 4 13 13M48 322c1-7 5-10 11-10m30 0c6 0 10 3 11 10"/>
+              <text x="78" y="356">CỘNG ĐỒNG</text>
+            </g>
+            <g className="pcb-node pcb-node-digital">
+              <rect x="388" y="268" width="108" height="72" rx="15"/>
+              <path d="M418 308h48M424 300l-6 8 6 8m36-16 6 8-6 8M442 290v36"/>
+              <text x="442" y="356">SỐ HÓA</text>
+            </g>
+            <g className="pcb-core">
+              <circle cx="260" cy="180" r="82"/>
+              <circle cx="260" cy="180" r="68"/>
+              <rect x="212" y="132" width="96" height="96" rx="23"/>
+              <path d="M238 158h44v44h-44zM248 168h24v24h-24zM232 168h6m44 0h6M232 180h6m44 0h6M232 192h6m44 0h6M248 152v-6m12 6v-6m12 6v-6m-24 56v-6m12 6v-6m12 6v-6"/>
+              <text x="260" y="250">NINH XÁ SỐ</text>
+            </g>
           </svg>
-          <div className="circuit-icon circuit-chip"><svg viewBox="0 0 48 48" fill="none"><rect x="11" y="11" width="26" height="26" rx="5"/><path d="M18 18h12v12H18zM17 4v7m7-7v7m7-7v7M17 37v7m7-7v7m7-7v7M4 17h7m-7 7h7m-7 7h7m26-14h7m-7 7h7m-7 7h7"/></svg><span>DỮ LIỆU</span></div>
-          <div className="circuit-icon circuit-network"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="10" r="5"/><circle cx="10" cy="36" r="5"/><circle cx="38" cy="36" r="5"/><path d="M21 15 12 31m15-16 9 16M15 36h18"/></svg><span>KẾT NỐI</span></div>
-          <div className="circuit-icon circuit-cloud"><svg viewBox="0 0 48 48" fill="none"><path d="M13 34h23a8 8 0 0 0 1-16 13 13 0 0 0-25-2 9 9 0 0 0 1 18Z"/><path d="M24 22v15m-6-6 6 6 6-6"/></svg><span>CHUYỂN ĐỔI SỐ</span></div>
-          <i className="circuit-node node-a"/><i className="circuit-node node-b"/><i className="circuit-node node-c"/>
         </div>
       </section>
 
