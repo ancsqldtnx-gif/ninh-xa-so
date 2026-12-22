@@ -577,7 +577,7 @@ export default function App() {
             }} />
             <p className="small-muted">Nhận JPG, PNG, WebP và HEIC/HEIF nếu trình duyệt hỗ trợ đọc; tối đa 15 MB/ảnh trước nén. Ảnh được nén trước khi tải lên và chỉ quản trị viên được phân quyền xem.</p>
             {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
-            <label>Thông tin liên hệ để trao đổi (không bắt buộc)</label><input name="contact" maxLength={120} placeholder="Số điện thoại hoặc phương thức liên hệ thuận tiện" />
+            <label>Thông tin liên hệ để trao đổi</label><p className="field-hint">(không bắt buộc)</p><input name="contact" maxLength={120} placeholder="Số điện thoại hoặc phương thức liên hệ thuận tiện" />
             <p className="consent">Khi gửi phản ánh, anh/chị xác nhận nội dung cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận, sử dụng thông tin cho mục đích rà soát, xác minh và phối hợp xử lý theo thẩm quyền.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
