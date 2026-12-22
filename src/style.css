@@ -237,3 +237,17 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
 .brand-copy .brand-tagline{display:flex;flex-direction:column;align-items:center;width:max-content;max-width:100%;gap:2px;text-align:center;white-space:nowrap}
 .brand-copy .brand-tagline>span{display:block;max-width:none;text-align:center;white-space:nowrap}
 @media(max-width:760px){.brand-copy .brand-tagline{gap:1px}.brand-copy .brand-tagline>span{font-size:7.5px;letter-spacing:.08px}}
+
+
+/* Align the brand title, descriptor and version status on a shared center axis. */
+.brand-copy{align-items:center;text-align:center}
+.brand-copy strong{display:block;width:100%;text-align:center}
+.brand-copy .brand-tagline{width:100%;max-width:100%;align-items:center;text-align:center}
+.brand-copy .brand-tagline>span{width:100%;text-align:center}
+.update-control .update-inline-status{text-align:center}
+@media(max-width:760px){
+  .brand-copy{flex:0 1 auto;min-width:0}
+  .brand-copy .brand-tagline{width:100%;max-width:100%;white-space:normal}
+  .brand-copy .brand-tagline>span{white-space:nowrap}
+  .update-control .update-inline-status{text-align:center}
+}
