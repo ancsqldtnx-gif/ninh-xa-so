@@ -941,3 +941,36 @@ footer{font-size:12px}
     font-size:11px;
   }
 }
+
+
+/* User-requested trial: remove all warm light from orbit rings and concentrate golden glow on NX. */
+.hero.hero-slogan-clean::before{
+  background:
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff58 61.4%,#f2f8ffb0 61.8%,transparent 62.6%) center/100% 100% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff55 61.5%,#d9ecff24 63%,transparent 64%) center/86% 86% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#b9d9f250 61.5%,transparent 63%) center/70% 70% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#ffffff42 61.5%,transparent 63%) center/54% 54% no-repeat;
+  filter:drop-shadow(0 0 12px #b9dcff30);
+}
+@keyframes nx-watermark-gold-glow{
+  0%,100%{
+    text-shadow:
+      0 0 5px #ffd36b75,
+      0 0 14px #ffc95a70,
+      0 0 28px #ffc24755,
+      0 0 46px #f5c65c35;
+  }
+  50%{
+    text-shadow:
+      0 0 8px #fff0b0e0,
+      0 0 20px #ffe080d0,
+      0 0 40px #ffc247a8,
+      0 0 66px #f5c65c70;
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-gold-glow 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
