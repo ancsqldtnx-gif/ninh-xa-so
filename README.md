@@ -127,9 +127,9 @@ Mục tiêu 0 đồng dựa trên gói miễn phí của các nhà cung cấp. H
 
 `supabase/migrations/20261222000000_report_lookup_images_announcements.sql`
 
-Trước khi chạy migration phải xác nhận chính xác Project Ref của Supabase mà Cloudflare production đang sử dụng. Migration chưa được áp dụng tự động và hiện vẫn chỉ nằm trên nhánh phát triển. Không chạy lên dự án có tên gần giống hoặc dự án staging khác. Sau khi áp dụng đúng dự án, dùng file `supabase/verify_report_features.sql` để kiểm tra quyền và chính sách RLS.
+Migration đã được áp dụng trên đúng dự án Supabase của ứng dụng (Project Ref `utmjwnkdtptqdnndqkpj`) và được ghi nhận trong lịch sử với version `20261222001329`. Đã kiểm tra quyền đọc bảng `reports`, quyền chèn các cột công khai, RLS restrictive cho reports/storage/announcements và bucket ảnh private. Không chạy lại migration này trên dự án khác hoặc chạy schema khởi tạo trên cơ sở dữ liệu đang có dữ liệu.
 
-Trình tự phát hành an toàn: (1) xác nhận đúng Project Ref; (2) áp dụng migration; (3) chạy `supabase/verify_report_features.sql`; (4) sau khi kiểm tra thành công mới triển khai frontend mới lên Cloudflare. Không triển khai frontend mới trước migration vì phiên bản mới gửi thêm cột `lookup_secret_hash`.
+Trước khi phát hành frontend, tiếp tục chạy các kiểm tra đọc tại `supabase/verify_report_features.sql` trên đúng Project Ref. Chỉ triển khai sau khi toàn bộ kiểm tra quyền và luồng ứng dụng đạt.
 
 Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực tuyến bằng cơ chế mới. Trong thời gian chuyển phiên bản, migration vẫn cho phép bản frontend cũ gửi phản ánh nhưng các bản gửi theo luồng cũ sẽ không có mã bí mật để tra cứu. Sau khi cập nhật xong frontend, phản ánh mới gửi bằng phiên bản mới sẽ có đủ hash mã bí mật.
 
@@ -140,3 +140,9 @@ Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực
 - Bảng tin không phải nơi công bố nguyên văn phản ánh. Người duyệt cần biên tập thành thông báo độc lập, loại bỏ tên, số điện thoại, địa chỉ nhà riêng, khuôn mặt và cáo buộc chưa xác minh.
 - Đây vẫn là công cụ tiếp nhận/phối hợp của TDP, không thay thế hệ thống nghiệp vụ chính thức hoặc quy trình khẩn cấp.
 - Nhánh phát triển chưa được merge/deploy; cần kiểm thử trên thiết bị thật và kiểm tra quyền Storage/RLS trên đúng Supabase project trước khi đưa vào vận hành.
+
+### Cloudflare preview deployment
+
+Workflow `.github/workflows/deploy-preview.yml` triển khai nhánh `dev/ninh-xa-so-next` thành Worker riêng `ninh-xa-so-preview`; không ghi đè Worker production `ninh-xa-so`. Trước khi job có thể deploy, repository cần cấu hình bốn GitHub Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Cloudflare API token chỉ cần quyền triển khai Workers trong đúng account. Không đưa token vào mã nguồn hoặc chat. Nếu thiếu bất kỳ secret nào, job preview sẽ bị bỏ qua.
+
+Sau khi preview deploy thành công, kiểm thử trên thiết bị thật: gửi phản ánh giả, lưu cả hai mã, tra cứu đúng/sai mã, đăng nhập admin, xem/xóa ảnh, tạo/duyệt/sửa thông báo, cài PWA và kiểm tra cập nhật. Không dùng dữ liệu cá nhân hoặc phản ánh thật trong kiểm thử.
