@@ -407,3 +407,95 @@ footer{border-color:#e4e9f1;color:#8793a6}
  .hero.hero-slogan-clean::before{background:linear-gradient(90deg,rgba(248,250,255,.96),rgba(248,250,255,.83) 72%,rgba(238,244,255,.58))}
  .hero-slogan-clean .hero-copy{max-width:100%}
 }
+
+
+/* Professional community platform + senior-friendly typography. Preview branch only. */
+:root{
+  font-size:17px;
+  --nx-ink:#172b4d;
+  --nx-blue:#245bc7;
+  --nx-blue-deep:#173d83;
+  --nx-copper:#d9854b;
+}
+body{font-size:17px;line-height:1.65;color:#172b4d}
+.app-shell{max-width:1400px;padding-left:36px;padding-right:36px}
+.topbar{min-height:94px;height:auto;padding:14px 0}
+.brand-mark{width:50px;height:50px;border-radius:14px;font-size:17px}
+.brand strong{font-size:19px;letter-spacing:.6px}
+.brand span{font-size:11px;letter-spacing:.65px;line-height:1.45}
+.install-hint,.update-hint,.outline,.primary,.tabs button,.section-tabs button{
+  font-size:16px;min-height:48px;padding:12px 18px
+}
+.update-control{min-width:170px;max-width:250px}
+.update-control .update-hint{min-height:48px}
+.update-inline-status{font-size:13px;line-height:1.5}
+.hero.hero-slogan-clean{
+  min-height:330px;padding:48px 56px;border-radius:22px;
+  background-image:linear-gradient(112deg,#f8faff 0%,#edf3ff 67%,#fff7f0 100%);
+  border:1px solid #d7e2f3;box-shadow:0 18px 42px rgba(25,54,100,.10)
+}
+.hero.hero-slogan-clean:before{display:block;z-index:0;background:linear-gradient(90deg,rgba(250,252,255,.98),rgba(242,247,255,.92) 70%,rgba(255,248,241,.78))}
+.hero-slogan-clean .hero-copy{max-width:100%;z-index:2}
+.hero-slogan-clean .eyebrow{font-size:13px;letter-spacing:1.5px;margin-bottom:20px}
+.hero-slogan-clean h1{font-size:clamp(40px,4.3vw,58px);line-height:1.18;letter-spacing:-1.4px}
+.hero-slogan-clean h1 em{color:#245bc7}
+.hero-values{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:25px;max-width:980px}
+.hero-value{display:flex;align-items:center;gap:10px;min-height:34px}
+.hero-value span{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#e5edfb;color:#245bc7;font-size:12px;font-weight:800}
+.hero-value strong{font-size:16px;line-height:1.45;font-weight:700;color:#30496f}
+.hero-value:nth-child(2) strong{color:#245bc7}
+.hero-value:nth-child(3) strong{color:#a45c32}
+.panel{padding:32px;border-radius:16px}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:28px;line-height:1.3}
+.intro-panel>p:not(.eyebrow){font-size:17px;line-height:1.75}
+.notice-card strong{font-size:16px}
+.notice-card p,.privacy-note p{font-size:15px;line-height:1.7}
+label{font-size:16px;line-height:1.5;margin-top:18px;margin-bottom:9px}
+input,select,textarea{font-size:17px!important;line-height:1.5;padding:14px 15px;min-height:50px;border-radius:10px}
+textarea{min-height:140px}
+input::placeholder,textarea::placeholder{font-size:15px}
+.primary{min-height:52px;font-size:17px;padding:14px 22px}
+.alert{font-size:16px;line-height:1.7;padding:14px 17px}
+.tabs button{font-size:16px;padding:14px 22px}
+.section-tabs button{font-size:16px}
+.report-card,.announcement-card{font-size:16px;line-height:1.65}
+.report-code,.small-muted,.form-heading span{font-size:14px}
+footer{font-size:14px;line-height:1.6}
+.install-instructions li,.install-instructions p{font-size:16px;line-height:1.75}
+.dismiss-help{font-size:14px;padding:9px 13px}
+.update-banner-copy strong{font-size:15px}
+.update-banner-copy span{font-size:14px;line-height:1.6}
+.update-banner .update-now-button{font-size:15px;min-height:46px}
+@media(max-width:760px){
+  :root{font-size:16px}
+  body{font-size:16px}
+  .app-shell{padding-left:16px;padding-right:16px}
+  .topbar{align-items:flex-start;gap:12px;min-height:0;padding:13px 0}
+  .brand{gap:9px;min-width:0}
+  .brand-mark{width:44px;height:44px;flex:0 0 44px}
+  .brand strong{font-size:16px}
+  .brand span{font-size:9px;letter-spacing:.25px}
+  .top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .install-hint,.update-hint{font-size:13px;min-height:44px;padding:9px 10px}
+  .update-control{min-width:118px;max-width:142px}
+  .update-control .update-hint{font-size:13px;min-height:44px}
+  .update-inline-status{font-size:12px;line-height:1.4}
+  .hero.hero-slogan-clean{min-height:0;padding:30px 22px 28px;border-radius:18px}
+  .hero-slogan-clean .eyebrow{font-size:11px;letter-spacing:.8px;margin-bottom:15px}
+  .hero-slogan-clean h1{font-size:clamp(34px,8vw,43px);line-height:1.2}
+  .hero-values{display:grid;grid-template-columns:1fr;gap:11px;margin-top:20px}
+  .hero-value{gap:10px;min-height:38px}
+  .hero-value strong{font-size:15px}
+  .hero-value span{width:28px;height:28px;flex-basis:28px}
+  .panel{padding:22px 18px}
+  .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font-size:24px}
+  .intro-panel>p:not(.eyebrow){font-size:16px}
+  label{font-size:16px}
+  input,select,textarea{font-size:16px!important;min-height:50px}
+  .primary{font-size:16px;min-height:52px;width:100%}
+  .tabs button,.section-tabs button{font-size:14px;min-height:48px;padding:11px 12px}
+  .alert{font-size:15px}
+  .notice-card p,.privacy-note p{font-size:15px}
+  .install-instructions li,.install-instructions p{font-size:15px}
+  .hero-slogan-clean .hero-sub{display:none}
+}
