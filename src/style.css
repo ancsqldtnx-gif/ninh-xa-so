@@ -533,17 +533,22 @@ footer{font-size:12px}
 }
 
 
-/* Compact the update control and keep its status on one unclipped line. */
+/* Keep the update status fully visible, right-aligned, and in normal flow
+   so its height is reserved before the divider below the header. */
 .update-control{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
   flex:0 0 172px;
   width:172px;
   min-width:172px;
   max-width:172px;
-  height:42px;
+  height:auto;
   min-height:42px;
-  max-height:42px;
+  max-height:none;
 }
 .update-control .update-hint{
+  flex:0 0 42px;
   width:172px;
   min-width:172px;
   max-width:172px;
@@ -554,16 +559,22 @@ footer{font-size:12px}
   font-size:13px;
 }
 .update-control .update-inline-status{
-  width:172px;
-  min-width:172px;
-  max-width:172px;
+  position:static;
+  display:block;
+  box-sizing:border-box;
+  width:max-content;
+  min-width:0;
+  max-width:min(70vw, 360px);
+  height:auto;
   min-height:0;
-  height:1.5em;
-  line-height:1.5;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  overflow-wrap:normal;
+  margin:4px 0 0 auto;
+  padding:0;
+  line-height:1.4;
+  text-align:right;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
   word-break:normal;
 }
 @media(max-width:760px){
@@ -572,11 +583,10 @@ footer{font-size:12px}
     width:138px;
     min-width:138px;
     max-width:138px;
-    height:36px;
     min-height:36px;
-    max-height:36px;
   }
   .update-control .update-hint{
+    flex-basis:36px;
     width:138px;
     min-width:138px;
     max-width:138px;
@@ -587,13 +597,9 @@ footer{font-size:12px}
     font-size:10px;
   }
   .update-control .update-inline-status{
-    width:138px;
-    min-width:138px;
-    max-width:138px;
-    height:1.4em;
-    font-size:9px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    max-width:min(82vw, 360px);
+    margin-top:4px;
+    font-size:10px;
+    line-height:1.35;
   }
 }
