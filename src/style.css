@@ -280,3 +280,56 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
   .slogan-pillars .hero-value{min-height:21px;margin:0;padding:0}
   .slogan-pillars .hero-value strong{font-size:10px}
 }
+
+
+/* Accessibility refinement: stronger section labels and more readable system typography. */
+:root{font-size:16px}
+body{font-size:16px}
+.hero-slogan-clean .eyebrow,
+.slogan-section-label{
+  color:#ffe0a8;
+  font-size:12px;
+  line-height:1.55;
+  letter-spacing:1.45px;
+  font-weight:900;
+  text-shadow:0 1px 8px #172b4a40;
+}
+.hero-slogan-clean .eyebrow{margin-bottom:19px}
+.slogan-section-label{letter-spacing:1.55px}
+.slogan-intro{font-size:16px;line-height:1.8}
+.slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{font-size:26px}
+.intro-panel>p:not(.eyebrow),.lookup-panel>p:not(.eyebrow){font-size:15px;line-height:1.85}
+label{font-size:14px;line-height:1.55}
+input,select,textarea{font-size:16px;line-height:1.6}
+.primary,.install-hint,.update-hint,.outline{font-size:14px}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button,.section-tabs button{font-size:14px}
+.notice-card strong{font-size:14px}
+.notice-card p,.privacy-note p,.muted,.report-card p,.lookup-result p,.announcement-card p{font-size:14px;line-height:1.8}
+.report-top{font-size:14px}
+.report-top span,.report-code,.contact,.form-heading span,.small-muted{font-size:12px}
+.announcement-card h3{font-size:19px}
+.announcement-meta{font-size:12px}
+footer{font-size:12px}
+.update-inline-status{font-size:11px}
+@media(max-width:760px){
+  .hero-slogan-clean .eyebrow,.slogan-section-label{
+    font-size:11px;letter-spacing:1.15px;line-height:1.6
+  }
+  .hero-slogan-clean .eyebrow{margin-bottom:14px}
+  .slogan-intro{font-size:14px;line-height:1.8}
+  .slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
+  .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2,.form-heading h2{font-size:23px}
+  .intro-panel>p:not(.eyebrow),.lookup-panel>p:not(.eyebrow){font-size:14px;line-height:1.8}
+  label{font-size:14px}
+  .primary,.install-hint,.update-hint,.outline{font-size:13px}
+  .tabs:not(.section-tabs):not(.install-platform-tabs) button,.section-tabs button{font-size:13px}
+  .notice-card strong{font-size:14px}
+  .notice-card p,.privacy-note p,.muted,.report-card p,.lookup-result p,.announcement-card p{font-size:13px;line-height:1.8}
+  .report-top{font-size:13px}
+  .report-top span,.report-code,.contact,.form-heading span,.small-muted{font-size:11px}
+  .announcement-card h3{font-size:18px}
+  .announcement-meta{font-size:11px}
+  footer{font-size:12px}
+  .update-inline-status{font-size:10px}
+}
