@@ -34,7 +34,7 @@ main{padding-bottom:8px}
   position:relative;isolation:isolate;overflow:hidden;
   min-height:345px;margin:34px 0 25px;padding:42px 52px;
   display:flex;align-items:center;border:0;border-radius:26px;
-  color:#fff;background:linear-gradient(112deg,#172b58 0%,#203e83 58%,#315bd6 100%);
+  color:#fff;background:linear-gradient(112deg,#294575 0%,#365b91 58%,#4a72ad 100%);
   box-shadow:0 22px 50px #1d34701c;
 }
 .hero.hero-slogan-clean::before{
