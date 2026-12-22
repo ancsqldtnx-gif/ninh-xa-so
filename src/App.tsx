@@ -440,7 +440,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <div className="brand"><div className="brand-mark">NX</div><div className="brand-copy"><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
+      <div className="brand"><div className="brand-mark">NX</div><div className="brand-copy"><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH ĐÔ THỊ CỘNG ĐỒNG</span></div></div>
       <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang kiểm tra…' : updateAvailable ? 'Cập nhật ngay' : 'Cập nhật ứng dụng'}</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
     </header>
     {installHelp && <div className="alert install-help" role="status">
@@ -456,12 +456,22 @@ export default function App() {
           <h1 id="ninh-xa-slogan"><span className="slogan-line">Một nền tảng</span><span className="slogan-line">Triệu kết nối</span><em className="slogan-line">Vạn niềm tin</em></h1>
           <p className="slogan-intro">Công nghệ kết nối cộng đồng, quản trị minh bạch và cùng kiến tạo giá trị bền vững.</p>
           <div className="hero-values slogan-pillars" aria-label="Phương châm hoạt động">
-            <div className="hero-value"><span>01</span><strong>Kết nối người dân</strong></div>
-            <div className="hero-value"><span>02</span><strong>Đồng hành cùng cộng đồng</strong></div>
-            <div className="hero-value"><span>03</span><strong>Kiến tạo tương lai số</strong></div>
+            <div className="hero-value"><strong>Kết nối người dân</strong></div>
+            <div className="hero-value"><strong>Đồng hành cùng cộng đồng</strong></div>
+            <div className="hero-value"><strong>Kiến tạo tương lai số</strong></div>
           </div>
         </div>
-        <div className="slogan-circuit-stamp" aria-hidden="true"><span>NX</span><i /><i /><i /></div>
+        <div className="slogan-circuit-art" aria-hidden="true">
+          <svg className="circuit-traces" viewBox="0 0 420 300" fill="none">
+            <path d="M18 72H104V112H164M256 112H310V62H398M18 226H92V188H164M256 188H330V236H402M210 18V72M210 228V282" />
+            <path d="M104 112V150H136M310 62V30H352M92 188H48V154M330 236H370V270" />
+            <circle cx="18" cy="72" r="5"/><circle cx="398" cy="62" r="5"/><circle cx="18" cy="226" r="5"/><circle cx="402" cy="236" r="5"/><circle cx="210" cy="18" r="5"/><circle cx="210" cy="282" r="5"/>
+          </svg>
+          <div className="circuit-icon circuit-chip"><svg viewBox="0 0 48 48" fill="none"><rect x="11" y="11" width="26" height="26" rx="5"/><path d="M18 18h12v12H18zM17 4v7m7-7v7m7-7v7M17 37v7m7-7v7m7-7v7M4 17h7m-7 7h7m-7 7h7m26-14h7m-7 7h7m-7 7h7"/></svg><span>DỮ LIỆU</span></div>
+          <div className="circuit-icon circuit-network"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="10" r="5"/><circle cx="10" cy="36" r="5"/><circle cx="38" cy="36" r="5"/><path d="M21 15 12 31m15-16 9 16M15 36h18"/></svg><span>KẾT NỐI</span></div>
+          <div className="circuit-icon circuit-cloud"><svg viewBox="0 0 48 48" fill="none"><path d="M13 34h23a8 8 0 0 0 1-16 13 13 0 0 0-25-2 9 9 0 0 0 1 18Z"/><path d="M24 22v15m-6-6 6 6 6-6"/></svg><span>CHUYỂN ĐỔI SỐ</span></div>
+          <i className="circuit-node node-a"/><i className="circuit-node node-b"/><i className="circuit-node node-c"/>
+        </div>
       </section>
 
       <nav className="tabs">
