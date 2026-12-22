@@ -453,3 +453,81 @@ footer{font-size:12px}
     font-size:10px;
   }
 }
+
+
+/* Final isolation: the status message must never participate in button sizing. */
+.top-actions{align-items:flex-start}
+.update-control{
+  position:relative;
+  display:block;
+  box-sizing:border-box;
+  flex:0 0 190px;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+}
+.update-control .update-hint{
+  box-sizing:border-box;
+  display:flex;
+  flex:0 0 100%;
+  align-items:center;
+  justify-content:center;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+  margin:0;
+  padding:0 8px;
+  font-size:15px;
+  line-height:1;
+  white-space:nowrap;
+  text-transform:uppercase;
+}
+.update-control .update-inline-status{
+  position:absolute;
+  top:calc(100% + 4px);
+  left:0;
+  display:block;
+  box-sizing:border-box;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  min-height:2.8em;
+  margin:0;
+  padding:0;
+  line-height:1.4;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .update-control{
+    flex:0 0 150px;
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+  }
+  .update-control .update-hint{
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding:0 4px;
+    font-size:11px;
+  }
+  .update-control .update-inline-status{
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    font-size:10px;
+  }
+}
