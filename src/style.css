@@ -321,3 +321,55 @@ footer{border-color:#e4e9f1;color:#8793a6}
  .orbit-two{width:290px;height:180px;right:-13%;top:14%}
 }
 @media(prefers-reduced-motion:reduce){.hero-slogan *{transition:none!important;animation:none!important}}
+
+
+/* Clean slogan direction: quiet typography, one watermark, restrained digital marks. */
+.hero.hero-slogan-clean{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+ min-height:292px;padding:42px 52px;
+ background:linear-gradient(110deg,#f5f8ff 0%,#edf3ff 62%,#fff6ef 100%);
+ border:1px solid #dce6f7;box-shadow:0 16px 38px #234c8510;
+}
+.hero-slogan-clean:before,.hero-slogan-clean:after{display:none}
+.hero-slogan-clean .hero-copy{position:relative;z-index:3;max-width:690px}
+.hero-slogan-clean .eyebrow{color:#5274ad;font-size:10px;letter-spacing:1.45px;margin-bottom:15px}
+.hero-slogan-clean h1{color:#172e53;font-size:clamp(34px,4vw,49px);line-height:1.18;letter-spacing:-1.4px}
+.hero-slogan-clean h1 span{color:#9aaccb;font-weight:400}
+.hero-slogan-clean h1 em{font-style:normal;color:#2563eb}
+.hero-slogan-clean .hero-sub{color:#61718d;font-size:12px;margin-top:15px;max-width:600px}
+.hero-slogan-clean .hero-slogan-watermark{
+ position:absolute;z-index:1;right:17%;top:48%;transform:translateY(-53%);
+ font:900 340px/.8 'Be Vietnam Pro',sans-serif;letter-spacing:-22px;
+ color:transparent;-webkit-text-stroke:2px #2563eb;opacity:.12;pointer-events:none;user-select:none;
+}
+.hero-digital-mark{position:absolute;z-index:2;right:6%;top:50%;transform:translateY(-50%);width:225px;height:180px}
+.hero-digital-mark span{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid #b9cbed;border-radius:15px;background:#ffffffc9;color:#3568bd;font-size:23px;box-shadow:0 8px 20px #1c4a8b0c}
+.digital-mark-cloud{top:8px;left:75px}.digital-mark-grid{top:72px;left:15px}.digital-mark-link{top:105px;right:8px}
+.hero-digital-mark i{position:absolute;display:block;width:7px;height:7px;border-radius:50%;background:#f58a45;box-shadow:0 0 0 5px #f58a4520}
+.hero-digital-mark i:nth-of-type(1){top:54px;left:38px}.hero-digital-mark i:nth-of-type(2){top:29px;right:16px}.hero-digital-mark i:nth-of-type(3){bottom:12px;left:100px}
+.update-banner{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 16px;padding:13px 16px;
+ border:1px solid #dce6f3;border-radius:13px;background:#f4f7fc;color:#3e5578;
+}
+.update-banner-copy{display:grid;gap:3px;min-width:0}
+.update-banner-copy strong{font-size:12px;color:#25456f}
+.update-banner-copy span{font-size:11px;line-height:1.5}
+.update-banner.is-available{background:linear-gradient(100deg,#fff6e9,#fffaf4);border-color:#f4d4ad;color:#80552e;box-shadow:0 6px 20px #b76c2010}
+.update-banner.is-available .update-banner-copy strong{color:#9a541f}
+.update-banner .update-now-button{flex:0 0 auto;margin:0;padding:11px 15px;background:#2563eb;border:0;border-radius:10px;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.update-banner .update-now-button:hover{background:#1d4fc4}
+@media(max-width:760px){
+ .hero.hero-slogan-clean{display:block;min-height:248px;padding:27px 22px 24px;background:linear-gradient(145deg,#f3f7ff,#edf3ff 72%,#fff5ed)}
+ .hero-slogan-clean .eyebrow{font-size:8px;letter-spacing:.85px;margin-bottom:13px}
+ .hero-slogan-clean h1{font-size:29px;line-height:1.23;letter-spacing:-.8px}
+ .hero-slogan-clean .hero-sub{max-width:80%;font-size:10px;line-height:1.6;margin-top:11px}
+ .hero-slogan-clean .hero-slogan-watermark{right:3%;top:48%;font-size:245px;opacity:.1;-webkit-text-stroke-width:1.5px}
+ .hero-digital-mark{right:-8px;top:auto;bottom:2px;transform:none;width:130px;height:110px;opacity:.68}
+ .hero-digital-mark span{width:34px;height:34px;border-radius:11px;font-size:17px}
+ .digital-mark-cloud{top:0;left:55px}.digital-mark-grid{top:42px;left:10px}.digital-mark-link{top:65px;right:4px}
+ .hero-digital-mark i{width:5px;height:5px;box-shadow:0 0 0 3px #f58a4520}
+ .hero-digital-mark i:nth-of-type(1){top:32px;left:25px}.hero-digital-mark i:nth-of-type(2){top:12px;right:5px}.hero-digital-mark i:nth-of-type(3){bottom:3px;left:60px}
+ .update-banner{align-items:flex-start;flex-wrap:wrap;padding:12px}
+ .update-banner-copy{flex:1 1 100%}
+ .update-banner .update-now-button{width:100%}
+}
