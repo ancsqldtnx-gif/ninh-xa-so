@@ -146,3 +146,6 @@ Các phản ánh cũ không có mã bí mật nên không thể tra cứu trực
 Workflow `.github/workflows/deploy-preview.yml` triển khai nhánh `dev/ninh-xa-so-next` thành Worker riêng `ninh-xa-so-preview`; không ghi đè Worker production `ninh-xa-so`. Trước khi job có thể deploy, repository cần cấu hình bốn GitHub Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Cloudflare API token chỉ cần quyền triển khai Workers trong đúng account. Không đưa token vào mã nguồn hoặc chat. Nếu thiếu bất kỳ secret nào, job preview sẽ bị bỏ qua.
 
 Sau khi preview deploy thành công, kiểm thử trên thiết bị thật: gửi phản ánh giả, lưu cả hai mã, tra cứu đúng/sai mã, đăng nhập admin, xem/xóa ảnh, tạo/duyệt/sửa thông báo, cài PWA và kiểm tra cập nhật. Không dùng dữ liệu cá nhân hoặc phản ánh thật trong kiểm thử.
+
+
+<!-- Preview deployment note: Cloudflare static-asset checks retry during version propagation. -->
