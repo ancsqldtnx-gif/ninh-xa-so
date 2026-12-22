@@ -39,6 +39,30 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Verify Supabase URL and public anon key
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          expected_url="https://utmjwnkdtptqdnndqkpj.supabase.co"
+          if [ "${VITE_SUPABASE_URL%/}" != "$expected_url" ]; then
+            echo "::error::VITE_SUPABASE_URL does not point to the NINH XA SO Supabase project."
+            exit 1
+          fi
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::VITE_SUPABASE_ANON_KEY is empty."
+            exit 1
+          fi
+          status="$(curl --silent --show-error --output /tmp/supabase-health.json --write-out '%{http_code}' \
+            --header "apikey: $VITE_SUPABASE_ANON_KEY" \
+            "$expected_url/auth/v1/health" || true)"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase health check failed (HTTP ${status:-no-response}); verify the anon/publishable key and project URL."
+            exit 1
+          fi
+          echo "Supabase project URL matches the intended project; the configured public key was accepted by Auth health endpoint."
       - name: Build preview
         run: npm run build
         env:
