@@ -199,3 +199,76 @@ footer{border-color:#e3eee7;color:#82958a}
  .hero h1{font-size:29px}
  .brand strong{font-size:14px}
 }
+
+
+/* NINH XA SO — new visual direction: warm ivory + vivid blue + tangerine.
+   Presentation-only overrides; preserve existing components and behavior. */
+:root{
+ color:#182b49;background:#f7f8fc;
+ --nx-forest:#2563eb;--nx-forest-2:#3980f6;--nx-ink:#182b49;
+ --nx-muted:#64748b;--nx-line:#e5eaf2;--nx-paper:#fff;
+ --nx-gold:#f58a45;--nx-soft:#edf3ff;--nx-blue:#2563eb;
+}
+body{
+ color:#182b49;
+ background:radial-gradient(ellipse at 8% 0%,#eaf1ff 0,transparent 34%),radial-gradient(ellipse at 96% 8%,#fff0e7 0,transparent 25%),#f7f8fc;
+ font-family:'Be Vietnam Pro',system-ui,sans-serif;
+}
+.topbar{border-color:#e5eaf2}
+.brand-mark{background:linear-gradient(145deg,#4388ff,#245bd7);color:#fff;box-shadow:0 8px 20px #2563eb30}
+.brand strong{color:#214fbd}
+.brand span{color:#78869c}
+.install-hint,.outline{background:#fff;border-color:#dce4f0;color:#315b9f}
+.update-hint{background:#fff2e9;border-color:#ffddc7;color:#a95325}
+.hero{
+ background:linear-gradient(115deg,#1f55c8 0%,#2874ed 58%,#3988f5 100%);
+ border:1px solid #2d6de0;box-shadow:0 18px 42px #245bd725;
+}
+.hero:before{border-color:#ffffff30;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff08,0 0 0 90px #ffffff05}
+.hero:after{border-color:#ffffff2b;box-shadow:0 0 0 38px #ffffff0b,0 0 0 82px #ffffff06}
+.hero .eyebrow{color:#ffcf9f}
+.hero h1{color:#fff}
+.hero h1 em{color:#ffd09b}
+.hero-sub{color:#e4edff}
+.hero-stamp{color:#ffddb8}
+.eyebrow{color:#d8753d}
+.tabs:not(.section-tabs):not(.install-platform-tabs){background:#eaf0fb}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{color:#245ed0}
+.section-tabs{background:#fff;border:1px solid #e6ebf3;box-shadow:0 3px 14px #1d35590a}
+.section-tabs button.active{background:#eaf1ff;color:#245fd2}
+.panel{border-color:#e6eaf1;box-shadow:0 8px 26px #20395c0b}
+.intro-panel{background:linear-gradient(160deg,#fff 0%,#fffdfa 100%)}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{color:#1e3558}
+.intro-panel>p:not(.eyebrow){color:#66758d}
+.notice-card{background:#fff4eb;border-left-color:#f58a45}
+.notice-card strong{color:#98502a}
+.notice-card p,.privacy-note p{color:#68758a}
+.privacy-note span{color:#ef8748}
+label{color:#334c70}
+input,select,textarea{border-color:#dce4ef;background:#fcfdff;color:#1d3558}
+input:hover,select:hover,textarea:hover{border-color:#b9cbed;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#6b9df5;box-shadow:0 0 0 3px #e8f0ff;background:#fff}
+.primary{background:linear-gradient(135deg,#347cf0,#245fd4);box-shadow:0 5px 14px #2563eb2b}
+.primary:hover:not(:disabled){box-shadow:0 8px 19px #2563eb38}
+.alert{background:#edf8f2;border-color:#d5eee0;color:#28634a}
+.alert.warning{background:#fff4e9;border-color:#ffdfc3;color:#965326}
+.update-status{background:#edf4ff;border-color:#d9e6ff;color:#355f9f}
+.check{background:#e9f1ff;color:#245fd2}
+.code-box{background:#edf3ff;border-color:#c8d9fb;color:#2456b6}
+.report-card{border-color:#e5eaf2}
+.report-card:hover{border-color:#c4d7fb;box-shadow:0 5px 16px #2563eb12}
+.report-code{color:#d17842}
+.lookup-result{background:#eef5ff;border-color:#dce8fc}
+.announcement-card h3{color:#2459bd}
+.announcement-editor{background:#fafcff;border-color:#e2eaf5}
+.install-platform-tabs button{border-color:#dce4f0;color:#315b9f}
+.install-platform-tabs button.active,.update-now-button{background:#2563eb;border-color:#2563eb;color:#fff}
+.install-instructions{border-color:#e3eaf4;background:#fcfdff}
+.install-instructions li,.install-instructions p{color:#4d6281}
+.dismiss-help{color:#315b9f;border-color:#dce4f0}
+.report-image-item button{border-color:#f1d3c4;color:#a65332}
+footer{border-color:#e4e9f1;color:#8793a6}
+@media(max-width:760px){
+ .hero{background:linear-gradient(145deg,#2056c9,#347ef0 72%,#438af4);border-radius:18px}
+ .hero h1{color:#fff}
+}
