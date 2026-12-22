@@ -35,17 +35,35 @@ export default function App() {
   const [installHelp, setInstallHelp] = useState('')
   const [showInstallGuide, setShowInstallGuide] = useState(false)
   const [installPlatform, setInstallPlatform] = useState<'ios' | 'android'>('ios')
-  const [updateMessage, setUpdateMessage] = useState('')
+  const [updateMessage, setUpdateMessage] = useState('Đang kiểm tra phiên bản ứng dụng…')
   const [checkingUpdate, setCheckingUpdate] = useState(false)
   const { needRefresh, updateServiceWorker } = useRegisterSW({
     immediate: true,
     onRegisteredSW(_swUrl, registration) {
       if (registration) {
         // Check periodically so installed copies discover new releases without users reopening the original link.
-        window.setInterval(() => { void registration.update().catch(() => undefined) }, 60 * 60 * 1000)
+        const refreshStatus = () => {
+          if (registration.waiting) {
+            setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
+          } else if (!registration.installing) {
+            setUpdateMessage('Ứng dụng đang ở phiên bản mới nhất.')
+          }
+        }
+        void registration.update().then(refreshStatus).catch(() => {
+          setUpdateMessage('Chưa kiểm tra được phiên bản mới. Vui lòng kiểm tra kết nối mạng.')
+        })
+        window.setInterval(() => {
+          void registration.update().then(refreshStatus).catch(() => undefined)
+        }, 60 * 60 * 1000)
       }
     }
   })
+
+  useEffect(() => {
+    if (needRefresh[0]) {
+      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng phiên bản mới nhất.')
+    }
+  }, [needRefresh])
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -362,7 +380,7 @@ export default function App() {
         {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
-    {updateMessage && <div className="alert update-status" role="status">{updateMessage}{needRefresh[0] && <button className="update-now-button" onClick={() => {setUpdateMessage('Đang cài đặt phiên bản mới…'); void updateServiceWorker(true)}}>Cập nhật ngay</button>}<button className="dismiss-help" onClick={() => setUpdateMessage('')} aria-label="Đóng thông báo">Đóng</button></div>}
+    <div className="alert update-status" role="status" aria-live="polite">{updateMessage}{needRefresh[0] && <button className="update-now-button" onClick={() => {setUpdateMessage('Đang cài đặt phiên bản mới…'); void updateServiceWorker(true)}}>Cập nhật ngay</button>}</div>
 
     <main>
       <section className="hero">
