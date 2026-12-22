@@ -49,3 +49,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify public preview URL
+        shell: bash
+        run: |
+          url="https://ninh-xa-so-preview.ancsqldtnx.workers.dev/"
+          for attempt in {1..12}; do
+            status="$(curl --silent --show-error --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
+            if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html; then
+              echo "Preview is publicly reachable: $url"
+              exit 0
+            fi
+            echo "Preview not ready yet (attempt $attempt/12, HTTP ${status:-no-response}); retrying..."
+            sleep 5
+          done
+          echo "::error::Preview Worker deployed but public URL did not return an HTML page: $url"
+          exit 1
