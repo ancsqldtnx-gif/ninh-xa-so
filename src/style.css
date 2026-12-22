@@ -55,3 +55,7 @@ textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-h
 
 /* Nested workspace tabs */
 .section-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-top:2px;gap:4px}.section-tabs::-webkit-scrollbar{display:none}.section-tabs button{flex:0 0 auto;white-space:nowrap;padding:13px 16px}
+
+.dismiss-help{float:right;margin-left:12px;border:1px solid #c5d5ca;background:#fff;color:#38584a;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.update-status{background:#eef4ef}
+@media(max-width:760px){.top-actions{max-width:58%;}.install-help,.update-status{font-size:12px;line-height:1.6}.dismiss-help{margin-top:5px}}
