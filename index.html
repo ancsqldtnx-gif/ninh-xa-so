@@ -25,7 +25,7 @@
       (() => {
         const showStartupError = (detail) => {
           const root = document.getElementById('root');
-          if (!root || root.dataset.started === 'true') return;
+          if (!root || root.querySelector('.app-shell')) return;
           root.innerHTML = '';
           const main = document.createElement('main');
           main.className = 'startup-fallback';
@@ -50,9 +50,5 @@
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
-    <script type="module">
-      const root = document.getElementById('root');
-      if (root) root.dataset.started = 'true';
-    </script>
-  </body>
+</body>
 </html>
