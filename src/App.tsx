@@ -35,7 +35,7 @@ export default function App() {
   const [installHelp, setInstallHelp] = useState('')
   const [showInstallGuide, setShowInstallGuide] = useState(false)
   const [installPlatform, setInstallPlatform] = useState<'ios' | 'android'>('ios')
-  const [updateMessage, setUpdateMessage] = useState('')
+  const [updateMessage, setUpdateMessage] = useState('Đang kiểm tra phiên bản mới…')
   const [checkingUpdate, setCheckingUpdate] = useState(false)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
@@ -47,7 +47,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    if (needRefresh[0]) setUpdateAvailable(true)
+    if (needRefresh[0]) { setUpdateAvailable(true); setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.') }
   }, [needRefresh])
 
   // Check for a waiting worker when the app opens, returns to foreground, or regains connectivity.
@@ -55,7 +55,16 @@ export default function App() {
     if (!swRegistration) return
     let active = true
     const refreshStatus = () => {
-      if (active && swRegistration.waiting) setUpdateAvailable(true)
+      if (!active) return
+      if (swRegistration.waiting) {
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.')
+      } else if (!swRegistration.installing) {
+        setUpdateAvailable(false)
+        setUpdateMessage('Ứng dụng đang sử dụng phiên bản mới nhất.')
+      } else {
+        setUpdateMessage('Đang tải phiên bản mới…')
+      }
     }
     const checkForUpdate = () => {
       if (document.visibilityState === 'visible' && navigator.onLine) {
@@ -68,6 +77,7 @@ export default function App() {
       worker.addEventListener('statechange', () => {
         if (active && worker.state === 'installed' && swRegistration.waiting) {
           setUpdateAvailable(true)
+          setUpdateMessage('Đã có phiên bản mới. Nhấn nút bên trên để cập nhật ngay.')
         }
       })
     }
@@ -398,7 +408,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang kiểm tra…' : 'Cập nhật ứng dụng'}</button></div>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang kiểm tra…' : 'Cập nhật ứng dụng'}</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
     </header>
     {installHelp && <div className="alert install-help" role="status">
       {installHelp}
@@ -406,24 +416,15 @@ export default function App() {
         {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
       <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
     </div>}
-    {(updateAvailable || updateMessage) && <div className={updateAvailable ? 'update-banner is-available' : 'update-banner'} role="status" aria-live="polite">
-      <div className="update-banner-copy"><strong>{updateAvailable ? 'Đã có phiên bản mới!' : 'Trạng thái cập nhật'}</strong><span>{updateMessage || 'Có cải tiến mới cho NINH XÁ SỐ. Cập nhật để sử dụng phiên bản mới nhất.'}</span></div>
-      {updateAvailable && <button type="button" className="update-now-button" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>{checkingUpdate ? 'Đang cập nhật…' : 'Cập nhật ngay'}</button>}
-      {!updateAvailable && <button type="button" className="dismiss-help" onClick={() => setUpdateMessage('')}>Đóng</button>}
-    </div>}
-
     <main>
       <section className="hero hero-slogan hero-slogan-clean">
         <div className="hero-slogan-watermark" aria-hidden="true">5</div>
         <div className="hero-copy slogan-copy">
           <p className="eyebrow">NINH XÁ SỐ · HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
-          <h1>Một nền tảng <span>–</span><br/>Triệu kết nối <span>–</span><br/><em>Vạn niềm tin.</em></h1>
+          <h1>Một nền tảng<br/>Triệu kết nối<br/><em>Vạn niềm tin</em></h1>
           <p className="hero-sub">Kết nối người dân · Đồng hành cùng cộng đồng · Kiến tạo tương lai số</p>
         </div>
-        <div className="hero-digital-mark" aria-hidden="true">
-          <span className="digital-mark-cloud">☁</span><span className="digital-mark-grid">▦</span><span className="digital-mark-link">⌘</span>
-          <i></i><i></i><i></i>
-        </div>
+        <img className="hero-illustration" src="/digital-transformation.svg" alt="" aria-hidden="true" />
       </section>
 
       <nav className="tabs">
