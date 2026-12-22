@@ -745,3 +745,23 @@ footer{font-size:12px}
 .hero.hero-slogan-clean .slogan-values-list .hero-value strong{
   text-shadow:0 1px 3px #10274470,0 0 7px #1027442b;
 }
+
+
+/* Stronger dimensional text depth for the three approved hero content groups only. */
+.hero.hero-slogan-clean .hero-copy > .eyebrow,
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label,
+.hero.hero-slogan-clean .slogan-pillars > .slogan-section-label{
+  text-shadow:
+    0 1px 0 #10243e,
+    0 2px 0 #10243eaa,
+    0 4px 7px #07182dbb,
+    0 8px 16px #07182d66;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro,
+.hero.hero-slogan-clean .slogan-values-list .hero-value strong{
+  text-shadow:
+    0 1px 0 #10243e99,
+    0 2px 2px #10243e88,
+    0 4px 9px #07182d99,
+    0 8px 16px #07182d55;
+}
