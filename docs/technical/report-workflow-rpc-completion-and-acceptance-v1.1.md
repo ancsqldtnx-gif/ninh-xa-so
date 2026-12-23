@@ -65,7 +65,7 @@ Candidate đã chuyển từ một predicate dùng chung sang predicate riêng t
 - `report_transfers`: operator hoặc đúng điều phối viên còn vai trò transfer_coordinator đang hoạt động.
 - `report_outcomes`: operator, processor còn vai trò và được giao hồ sơ nộp kết quả, hoặc reviewer còn vai trò và có quyền xem hồ sơ.
 - `report_reviews`: operator, reviewer còn vai trò ghi nhận quyết định, hoặc processor còn vai trò đã nộp outcome tương ứng.
-- `report_closures`: operator hoặc reviewer còn vai trò có quyền xem hồ sơ đã được mình kiểm tra.
+- `report_closures`: operator hoặc reviewer còn vai trò có quyền xem hồ sơ đã được mình kiểm tra. Smoke test dùng reviewer riêng để xác nhận người kiểm tra đọc được bản ghi đóng sau khi operator phê duyệt.
 - `report_deadlines`: operator hoặc processor còn vai trò đang được giao hồ sơ.
 - `report_events`: operator, reviewer còn vai trò trong phạm vi hồ sơ, hoặc actor còn vai trò intake/processor/transfer_coordinator tương ứng.
 - `report_relations`: chỉ đọc quan hệ khi người dùng có quyền xem cả hai hồ sơ.
