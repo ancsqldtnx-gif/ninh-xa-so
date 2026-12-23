@@ -793,10 +793,10 @@ Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đo�
 - [x] Đã phác thảo cấu trúc, quyền đọc theo phạm vi và RPC giao dịch.
 - [x] Đã sửa các lỗi logic hiển nhiên phát hiện trong lần rà soát đầu (reopen self-link, thiếu execute grant cho helper RLS, thiếu kiểm tra trạng thái/outcome mới nhất ở review/approve, quyền operator cập nhật transfer).
 - [x] Đã lập đặc tả nghiệp vụ/RPC cho task, public update, quản lý role/policy, liên kết hồ sơ mới và bộ test chấp nhận trong tài liệu bổ sung.
-- [x] Đã viết SQL bổ sung cho quản trị vai trò (sau bootstrap), task, deadline policy, public updates và lookup whitelist; SQL nằm trong `docs/technical/report-workflow-supplementary-rpcs-v1.1.sql`.
+- [x] Đã viết SQL bổ sung cho quản trị vai trò (sau bootstrap), task, deadline policy, public updates, lookup whitelist và tạo hồ sơ liên quan; SQL nằm trong `docs/technical/report-workflow-supplementary-rpcs-v1.1.sql`.
 - [x] Đã tách SQL lõi ra `supabase/tests/drafts/report_workflow_v1_1_base_draft.sql` để CI chạy trên PostgreSQL biệt lập; đây vẫn là test fixture, chưa phải migration production.
-- [ ] Tạo hồ sơ liên quan chưa implement: mã hồ sơ và secret hiện được sinh ở trình duyệt; cần thiết kế chuyển việc sinh mã/secret sang server-side có kiểm soát trước.
-- [x] CI PostgreSQL 17 biệt lập đã apply base + supplementary SQL draft thành công; smoke tests và concurrency tests đều pass tại commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`.
+- [x] RPC `workflow_create_related_report` đã sinh report_code và secret server-side; secret chỉ trả một lần, chỉ lưu SHA-256, không sao chép contact/secret hồ sơ nguồn.
+- [x] CI PostgreSQL 17 biệt lập đã apply base + supplementary SQL draft thành công; smoke tests (bao gồm rollback audit, tạo hồ sơ liên quan, secret isolation, reopen/reclose) và concurrency tests đều pass tại commit `026f4fa3b5fdaf268e2c27d215ed22aaf29befc0`.
 - [ ] Chưa chạy Supabase Security/Performance Advisors trên môi trường biệt lập; không dùng advisor của project chia sẻ để thay thế.
 - [ ] Chưa gán vai trò cho tài khoản điều hành.
 - [ ] Chưa kết nối RPC với giao diện.
