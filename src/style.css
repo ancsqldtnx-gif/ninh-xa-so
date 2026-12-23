@@ -2017,3 +2017,16 @@ footer{font-size:12px}
   filter:none!important;
   box-shadow:none!important;
 }
+
+
+/* Mobile-only slogan line fix: give the final message line enough room so
+   “tương lai” stays with the preceding words. Preserve the heading and layout. */
+@media(max-width:760px){
+  .hero.hero-slogan-clean .slogan-message > .slogan-intro{
+    width:calc(100% + 80px);
+    max-width:none;
+    font-size:clamp(10px,3.1vw,12px);
+    line-height:1.75;
+    white-space:nowrap;
+  }
+}
