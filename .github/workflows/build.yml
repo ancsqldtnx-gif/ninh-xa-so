@@ -73,6 +73,10 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feature_migration_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Seed legacy workflow compatibility sentinels
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_pre_migration_seed.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Create pre-workflow backup for RESTORE-01
         run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-before.dump
         env:
@@ -85,6 +89,10 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Run workflow V1.1 authorization, state and privacy smoke tests
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Run workflow V1.1 extended 38-case acceptance coverage
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_acceptance.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Run workflow V1.1 concurrent assignment and closure tests
