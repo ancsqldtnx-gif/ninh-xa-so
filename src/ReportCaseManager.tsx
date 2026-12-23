@@ -87,22 +87,28 @@ export default function ReportCaseManager(){
     e.preventDefault();if(!supabase||!selectedCase||!assignee)return
     setBusy(true);setMessage('')
     try{
-      if(selectedAssignment){const {error}=await supabase.from('report_assignments').update({is_current:false,closed_at:new Date().toISOString()}).eq('id',selectedAssignment.id);if(error)throw error}
-      const {error}=await supabase.from('report_assignments').insert({report_id:selectedCase.id,staff_id:assignee,assigned_by:currentUser,due_at:dueAt?new Date(dueAt).toISOString():null,note:assignmentNote,is_current:true});if(error)throw error
-      await supabase.from('report_events').insert({report_id:selectedCase.id,event_type:selectedAssignment?'reassigned':'assigned',title:selectedAssignment?'Điều chỉnh phân công':'Phân công người phụ trách',detail:assignmentNote||'Đã giao người phụ trách.',actor_id:currentUser})
-      if(['received','verifying'].includes(selectedCase.status))await transition(selectedCase,'assigned','Đã phân công',assignmentNote)
-      setMessage('Đã cập nhật phân công.');setAssignmentNote('');await load()
+      const {error}=await supabase.rpc('assign_report_case',{p_report_id:selectedCase.id,p_staff_id:assignee,p_due_at:dueAt?new Date(dueAt).toISOString():null,p_note:assignmentNote})
+      if(error)throw error
+      setMessage('Đã cập nhật phân công và ghi nhật ký.');setAssignmentNote('');await load()
     }catch(err){setMessage('Phân công chưa hoàn tất: '+(err instanceof Error?err.message:''))}finally{setBusy(false)}
   }
   async function addTransfer(e:FormEvent){
     e.preventDefault();if(!supabase||!selectedCase||!agency.trim())return
     setBusy(true);setMessage('')
     try{
-      const {error}=await supabase.from('report_transfers').insert({report_id:selectedCase.id,agency_name:agency.trim(),reference_number:reference.trim()||null,response_due_at:responseDue?new Date(responseDue).toISOString():null,created_by:currentUser||null})
+      const {error}=await supabase.rpc('record_report_transfer',{p_report_id:selectedCase.id,p_agency_name:agency.trim(),p_reference_number:reference.trim()||null,p_response_due_at:responseDue?new Date(responseDue).toISOString():null})
       if(error)throw error
-      await transition(selectedCase,'transferred','Chuyển cơ quan có thẩm quyền','Đơn vị tiếp nhận: '+agency.trim()+(reference.trim()?'. Số/ký hiệu: '+reference.trim():'.'))
       setAgency('');setReference('');setResponseDue('');setMessage('Đã ghi nhận việc chuyển cơ quan. Hồ sơ vẫn tiếp tục được theo dõi tại TDP.');await load()
     }catch(err){setMessage('Chưa ghi nhận được việc chuyển: '+(err instanceof Error?err.message:''))}finally{setBusy(false)}
+  }
+  async function recordResponse(transferId:string){
+    if(!supabase||responseSummary.trim().length<3)return
+    setBusy(true);setMessage('')
+    try{
+      const {error}=await supabase.rpc('record_authority_response',{p_transfer_id:transferId,p_response_summary:responseSummary.trim()})
+      if(error)throw error
+      setResponseSummary('');setMessage('Đã ghi nhận phản hồi của cơ quan.');await load()
+    }catch(err){setMessage('Chưa ghi nhận được phản hồi: '+(err instanceof Error?err.message:''))}finally{setBusy(false)}
   }
   async function changeStatus(status:CaseStatus){
     if(!supabase||!selectedCase)return
