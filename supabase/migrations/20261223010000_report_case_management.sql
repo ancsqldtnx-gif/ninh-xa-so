@@ -151,7 +151,7 @@ begin
   if p_new_status not in (
     'received','verifying','assigned','processing','transferred',
     'awaiting_authority','result_received','review_pending',
-    'completed','paused','out_of_scope','insufficient_info','resolved'
+    'paused','out_of_scope','insufficient_info'
   ) then
     raise exception 'invalid_status';
   end if;
