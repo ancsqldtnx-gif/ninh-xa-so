@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import ReportImages from './ReportImages'
-import { supabase, statusLabels } from './lib'
+import { supabase } from './lib'
 
 type CaseStatus = 'received'|'verifying'|'assigned'|'processing'|'transferred'|'awaiting_authority'|'result_received'|'review_pending'|'completed'|'paused'|'out_of_scope'|'insufficient_info'|'resolved'
 type CaseRow = { id:string; report_code:string; category:string; description:string; location_text:string; contact:string|null; status:CaseStatus; created_at:string; updated_at:string }
@@ -121,10 +121,9 @@ export default function ReportCaseManager(){
     if(!supabase||!selectedCase||reviewNote.trim().length<3)return
     setBusy(true);setMessage('')
     try{
-      const {error}=await supabase.from('report_reviews').insert({report_id:selectedCase.id,reviewer_id:currentUser,outcome,note:reviewNote.trim()});if(error)throw error
-      const next:CaseStatus=outcome==='approve_close'?'completed':outcome==='reopen'?'processing':'processing'
-      await transition(selectedCase,next,outcome==='approve_close'?'Lãnh đạo duyệt hoàn tất theo dõi':outcome==='reopen'?'Mở lại hồ sơ':'Yêu cầu tiếp tục/bổ sung xử lý',reviewNote.trim())
-      setReviewNote('');setMessage(outcome==='approve_close'?'Đã duyệt hoàn tất theo dõi.':'Đã ghi nhận ý kiến duyệt.');await load()
+      const {error}=await supabase.rpc('review_report_case',{p_report_id:selectedCase.id,p_outcome:outcome,p_note:reviewNote.trim()})
+      if(error)throw error
+      setReviewNote('');setMessage(outcome==='approve_close'?'Đã duyệt hoàn tất theo dõi.':'Đã ghi nhận ý kiến duyệt và chuyển hồ sơ về xử lý tiếp.');await load()
     }catch(err){setMessage('Thao tác duyệt chưa hoàn tất: '+(err instanceof Error?err.message:''))}finally{setBusy(false)}
   }
 
