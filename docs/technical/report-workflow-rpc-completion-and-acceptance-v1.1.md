@@ -87,7 +87,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
 8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
 
-## 5. Bộ kiểm thử chấp nhận mở rộng
+## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống)
 Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
 
 | ID | Tình huống | Kết quả mong đợi |
@@ -102,6 +102,8 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | AUTH-08 | bật require_distinct_closure_actors, cùng user review/approve | Bị từ chối |
 | AUTH-09 | user cố ghi trực tiếp user_roles | Bị từ chối |
 | AUTH-10 | user cố gọi private helper qua PostgREST | Bị từ chối |
+| SECURITY-01 | kiểm tra ACL của toàn bộ RPC SECURITY DEFINER trong public | PUBLIC/anon không có EXECUTE; chỉ authenticated hoặc anon theo whitelist RPC |
+| SECURITY-02 | system_admin gọi RPC nghiệp vụ operator; operator gọi RPC quản trị vai trò | Cả hai đều bị từ chối |
 | STATE-01 | phân công report đã closed | Bị từ chối |
 | STATE-02 | review outcome cũ khi đã có outcome mới | Bị từ chối |
 | STATE-03 | approve không có positive review | Bị từ chối |
@@ -163,7 +165,7 @@ Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
 - [x] SQL hardening: report-first lock order cho cập nhật transfer; không cho transfer làm sống lại hồ sơ đã đóng; kiểm tra trạng thái khi tạo transfer; kiểm tra thời hạn tương lai và tương thích category.
 - [x] CI tự động chạy SQL draft trên PostgreSQL 17 và kiểm thử concurrency.
 - [x] `workflow_create_related_report`: server-side code/secret generation, secret một lần, hash SHA-256, không copy contact, audit không chứa secret plaintext.
-- [ ] Chưa có test full matrix 38 ca; đã có smoke + concurrency + rollback audit + related report + reopen/reclose. Còn thiếu restore, ma trận role/scope đầy đủ, transfer race và thay đổi policy trong lúc áp dụng.
+- [ ] Chưa có test full matrix 38 ca; đã có smoke + concurrency + rollback audit + related report + reopen/reclose; vừa bổ sung SECURITY-01/02 để kiểm tra ACL PUBLIC và tách quyền system_admin/operator. Còn thiếu restore, ma trận role/scope đầy đủ, transfer race và thay đổi policy trong lúc áp dụng.
 - [ ] Chưa chạy Supabase advisors trên môi trường biệt lập.
 - [ ] Chưa có backup/restore evidence hoặc snapshot dữ liệu đã ẩn danh.
 
