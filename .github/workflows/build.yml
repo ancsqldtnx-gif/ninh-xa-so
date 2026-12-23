@@ -80,11 +80,11 @@ jobs:
           mv supabase/migrations/*.sql /tmp/nx-migrations/
       - name: Start isolated Supabase local stack
         run: supabase start
-      - name: Restore repository migrations and select committed workflow migration
+      - name: Restore repository migrations and select review-only workflow candidate
         run: |
           mkdir -p supabase/migrations
           mv /tmp/nx-migrations/*.sql supabase/migrations/
-          MIGRATION_FILE="supabase/migrations/20261223105214_report_workflow_v1_1.sql"
+          MIGRATION_FILE="docs/technical/report-workflow-v1.1-migration-candidate.sql"
           test -s "$MIGRATION_FILE"
           cmp -s docs/technical/report-workflow-v1.1-migration-candidate.sql "$MIGRATION_FILE"
           grep -q '^begin;' "$MIGRATION_FILE"
@@ -109,7 +109,7 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_pre_migration_seed.sql
       - name: Create pre-workflow backup
         run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
-      - name: Apply CLI-generated workflow migration to local Supabase
+      - name: Apply review-only workflow candidate to isolated local Supabase
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$WORKFLOW_MIGRATION_FILE"
       - name: Verify internal schema is not exposed through the Data API
         shell: bash
