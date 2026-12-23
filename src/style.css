@@ -1123,3 +1123,23 @@ footer{font-size:12px}
     max-width:calc(100% - 108px);
   }
 }
+
+
+/* Prevent the NX watermark glyphs from being clipped by a fixed pseudo-element width. */
+.hero.hero-slogan-clean::after{
+  width:max-content;
+  min-width:max-content;
+  white-space:nowrap;
+  right:2%;
+  letter-spacing:-.08em;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    width:max-content;
+    min-width:max-content;
+    right:10px;
+    font-size:145px;
+    white-space:nowrap;
+    letter-spacing:-.08em;
+  }
+}
