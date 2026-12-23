@@ -37,7 +37,16 @@ stable
 security definer
 set search_path = ''
 as $fn$
-  select r.report_code, r.status, r.updated_at
+  select r.report_code,
+    case
+      when r.workflow_status = 'closed' then 'resolved'
+      when r.workflow_status in ('new','checking','awaiting_assignment') then 'received'
+      when r.workflow_status in ('in_progress','awaiting_citizen','awaiting_agency',
+                                 'awaiting_review','awaiting_closure','paused') then 'processing'
+      when r.workflow_status = 'rejected' then 'rejected'
+      else r.status
+    end as status,
+    r.updated_at
   from public.reports r
   where r.report_code = upper(btrim(p_report_code))
     and r.lookup_secret_hash = lower(btrim(p_secret_hash))
