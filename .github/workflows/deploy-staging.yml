@@ -90,3 +90,19 @@ jobs:
           curl --fail --silent --show-error "$origin$css_path" -o /tmp/staging.css
           test -s /tmp/staging.js && test -s /tmp/staging.css
           echo "Staging HTML, JavaScript and CSS are reachable at $origin"
+
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test citizen intake and lookup on desktop and mobile
+        run: node supabase/tests/staging-browser-smoke.mjs
+        env:
+          STAGING_ORIGIN: https://ninh-xa-so-staging.ancsqldtnx.workers.dev
+      - name: Save staging browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninh-xa-so-staging-browser-screenshots
+          path: /tmp/ninh-xa-staging-*.png
+          if-no-files-found: ignore
