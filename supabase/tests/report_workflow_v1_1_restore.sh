@@ -73,7 +73,6 @@ psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
          and contact='CONTACT-SENTINEL-7'
          and lookup_secret_hash=repeat('7',64)
      )
-     and true
      and has_table_privilege('authenticated','public.reports','SELECT')
 " | grep -qx t || {
   echo "RESTORE-01 failed: pre-workflow schema or legacy data mismatch"
