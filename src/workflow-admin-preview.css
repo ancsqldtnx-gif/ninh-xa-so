@@ -76,7 +76,7 @@
 .workflow-primary-tabs button:hover{background:var(--surface-muted,#f3f4f6)}
 .workflow-primary-tabs button.active{background:var(--accent-soft,#eaf2ff);color:var(--accent-strong,#174ea6);font-weight:800}
 .workflow-system-tabs{margin-bottom:16px}
-@media(max-width:560px){.workflow-primary-tabs{grid-template-columns:1fr;gap:4px}.workflow-primary-tabs button{text-align:left;min-height:42px}.workflow-admin-header{align-items:flex-start}}
+@media(max-width:560px){.workflow-primary-tabs{grid-template-columns:repeat(3,minmax(150px,1fr));gap:4px;overflow-x:auto}.workflow-primary-tabs button{text-align:center;min-height:42px;white-space:nowrap}.workflow-admin-header{align-items:flex-start}}
 
 /* Keep inactive admin modules mounted so drafts and local component state survive tab changes. */
 .workflow-module-content{min-width:0}
