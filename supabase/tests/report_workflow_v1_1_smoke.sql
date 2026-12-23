@@ -186,4 +186,49 @@ begin
   end if;
 end $$;
 
+-- SECURITY DEFINER RPCs must pin search_path and have no anonymous/PUBLIC execution.
+do $security$
+declare r record;
+begin
+  for r in
+    select p.oid, p.proname, p.prosecdef, p.proconfig
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname like 'workflow_%'
+  loop
+    if not r.prosecdef then
+      raise exception 'SECURITY check failed: public.% is not SECURITY DEFINER', r.proname;
+    end if;
+    if not coalesce(r.proconfig @> array['search_path=""']::text[], false) then
+      raise exception 'SECURITY check failed: public.% does not pin an empty search_path (%).', r.proname, r.proconfig;
+    end if;
+    if has_function_privilege('anon', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: anon can execute public.%', r.proname;
+    end if;
+    if not has_function_privilege('authenticated', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: authenticated cannot execute public.%', r.proname;
+    end if;
+  end loop;
+  if has_function_privilege('anon','ninh_xa_internal.require_workflow_role(text)','EXECUTE')
+     or has_function_privilege('authenticated','ninh_xa_internal.require_workflow_role(text)','EXECUTE') then
+    raise exception 'SECURITY check failed: private role assertion helper is callable by browser roles';
+  end if;
+  if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE') then
+    raise exception 'SECURITY check failed: secret-gated public lookup is not callable by anon';
+  end if;
+end
+$security$;
+
+-- Verify the append-only trigger itself, not only the absence of browser UPDATE grants.
+do $append_only$
+begin
+  begin
+    update public.report_events set details = '{}'::jsonb
+    where report_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT trigger failed: report_events was modified';
+  exception when insufficient_privilege then null;
+  end;
+end
+$append_only$;
+
 select 'workflow V1.1 supplementary smoke tests passed' as result;
