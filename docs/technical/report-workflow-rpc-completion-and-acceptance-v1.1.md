@@ -3,9 +3,9 @@
 ## Kết quả CI và Preview mới nhất — 23/12/2026, 11:15 UTC
 
 Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`: cả ba job đều thành công:
-- Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
-- Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 48-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
+- Build/typecheck/Cloudflare dry-run: success (11/11 bước).
+- PostgreSQL migration test: success (19/19 bước); smoke, 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- Supabase local integration: success (23/23 bước) với CLI v3, migration, smoke, Data API isolation, 49-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
 - Preview deployment: success ở run `51318020109`.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
@@ -24,7 +24,9 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`: cả ba jo
 - RESTORE-02 xác minh quyền theo cột sau khi thu hồi SELECT toàn bảng.
 - Đóng hồ sơ bị chặn nếu còn task open/in_progress/blocked; task phải completed hoặc cancelled trước khi đóng.
 - Áp dụng deadline bị chặn cho hồ sơ closed/rejected.
-- Task assignee phải còn đúng vai trò theo task_type; không thể dùng vai trò task khác để cập nhật.
+- Task assignee phải còn đúng vai trò theo task_type; không thể dùng vai trò task khác để đọc hoặc cập nhật.
+- Thu hồi role lập tức thu hồi quyền đọc hồ sơ và child tables tương ứng; actor history không thay thế vai trò đang hoạt động.
+- Reviewer chỉ xem hồ sơ đang chờ kiểm tra hoặc hồ sơ mình đã kiểm tra; reviewer không liên quan không đọc được hồ sơ đã đóng.
 - Rà soát tĩnh: 14/14 bảng workflow có RLS; 32 hàm SECURITY DEFINER đều đặt `search_path = ''`; 34 hàm nội bộ đều có `REVOKE ALL`; 21 public wrappers đều SECURITY INVOKER; không phát hiện policy `USING (true)` trong candidate. RPC cập nhật task đã đối chiếu vai trò đang hoạt động với `task_type`; deadline không thể áp dụng cho hồ sơ đã đóng.
 - CI xác nhận schema nội bộ không được expose qua Supabase Data API.
 
@@ -34,7 +36,7 @@ Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập c
 
 - File migration định dạng chính thức `supabase/migrations/20261223105214_report_workflow_v1_1.sql` đã được commit và CI áp dụng trực tiếp trên Supabase local cô lập; chưa chạy trên Supabase dùng chung.
 - Chưa bootstrap vai trò cho tài khoản thật; quyết định hiện tại vẫn là một tài khoản operator + reviewer. Chưa tự gán system_admin.
-- UI workflow chưa kết nối RPC; trước khi migration được phép chạy, phải hoàn tất tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC.
+- UI workflow chưa kết nối RPC. Bước kế tiếp là tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC trên Preview để anh duyệt; chỉ bật nghiệp vụ sau khi có phê duyệt riêng cho migration trên môi trường dùng chung.
 - `contact` hiện là cột đọc được bởi người dùng có quyền xem hồ sơ; trước khi mở rộng nhiều tài khoản, cần quyết định có giới hạn riêng thông tin liên hệ theo vai trò hay không.
 - Quyền vai trò hiện được thực thi bằng các kiểm tra role trong RLS/RPC; chưa có bảng `role_permissions` cho phép cấu hình quyền động. Không được làm giao diện giả định có thể chỉnh ma trận quyền cho đến khi thiết kế này được quyết định.
 - `admin_members` hiện vừa là cổng vào trang quản trị ở frontend, vừa được RLS coi là nhóm legacy có quyền đọc toàn bộ hồ sơ. Không thêm nhân sự có vai trò hạn chế vào `admin_members`; trước khi mở rộng nhiều tài khoản phải tách quyền vào trang quản trị khỏi quyền đọc hồ sơ, chuyển frontend sang kiểm tra `user_roles` và loại bỏ bypass legacy sau khi bootstrap/đối soát an toàn.
@@ -295,7 +297,7 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] AUTH-11: task update kiểm tra role đúng với `processing`/`agency_followup`; STATE-12: không áp dụng deadline cho hồ sơ đã đóng.
-- [ ] PRIV-11 vừa bổ sung để xác nhận việc thu hồi role chặn cả quyền đọc hồ sơ và child tables. Chỉ chuyển mục này sang hoàn tất sau khi PostgreSQL và Supabase local CI chạy xanh trên cùng commit.
+- [x] PRIV-11: thu hồi role chặn quyền đọc hồ sơ và child tables ngoài phạm vi role còn hoạt động; kiểm tra processor/coordinator riêng và trường hợp không còn role. Đạt trên PostgreSQL và Supabase local CI run `51318020104`.
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
 - [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
@@ -317,5 +319,5 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
 - Preview: nhánh `dev/ninh-xa-so-next`; gồm candidate SQL, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
-- Preview deployment ở commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: success.
+- Preview deployment ở commit `0655ea67a7dff8da5d9d8335581b2a465f855be7` (run `51318020109`): success.
 - Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
