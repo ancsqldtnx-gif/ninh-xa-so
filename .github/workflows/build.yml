@@ -80,14 +80,14 @@ jobs:
           mv supabase/migrations/*.sql /tmp/nx-migrations/
       - name: Start isolated Supabase local stack
         run: supabase start
-      - name: Restore repository migrations and create official-format test migration
+      - name: Restore repository migrations and select committed workflow migration
         run: |
           mkdir -p supabase/migrations
           mv /tmp/nx-migrations/*.sql supabase/migrations/
-          supabase migration new report_workflow_v1_1_ci
-          MIGRATION_FILE="$(find supabase/migrations -maxdepth 1 -type f -name '*_report_workflow_v1_1_ci.sql' -print -quit)"
-          test -n "$MIGRATION_FILE"
-          cp docs/technical/report-workflow-v1.1-migration-candidate.sql "$MIGRATION_FILE"
+          MIGRATION_FILE="supabase/migrations/20261223105214_report_workflow_v1_1.sql"
+          test -s "$MIGRATION_FILE"
+          grep -q '^begin;' "$MIGRATION_FILE"
+          grep -q '^commit;' "$MIGRATION_FILE"
           echo "WORKFLOW_MIGRATION_FILE=$MIGRATION_FILE" >> "$GITHUB_ENV"
       - name: Export local Supabase database URL
         shell: bash
