@@ -7,6 +7,7 @@ PROCESSOR="22222222-2222-4222-8222-222222222222"
 REPORT_ASSIGN="ffffffff-ffff-4fff-8fff-ffffffffffff"
 REPORT_APPROVE="cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 REPORT_TRANSFER="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+REPORT_OUTCOME="abababab-abab-4aba-8aba-abababababab"
 COORDINATOR="33333333-3333-4333-8333-333333333333"
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL
@@ -22,6 +23,10 @@ insert into public.reports(id,report_code,category,description,location_text,loo
 values ('$REPORT_TRANSFER','NXS-EEEE000005','Khác',
         'Hồ sơ kiểm thử cạnh tranh chuyển cơ quan đủ độ dài nội dung.',
         'Khu vực kiểm thử E',repeat('e',64));
+insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
+values ('$REPORT_OUTCOME','NXS-ABABABABAB','Khác',
+        'Hồ sơ kiểm thử hai kết quả gửi đồng thời đủ độ dài nội dung.',
+        'Khu vực kiểm thử F',repeat('f',64));
 SQL
 
 # Two concurrent assignments must serialize on the report row and leave one active primary assignment.
@@ -115,6 +120,31 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_c
 transfer_state="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "select t.status || ':' || r.workflow_status from public.report_transfers t join public.reports r on r.id=t.report_id where t.id='$transfer_id'")"
 if [[ "$transfer_state" != "cancelled:new" ]]; then
   echo "STATE-TRANSFER-01 failed: cancellation did not restore the pre-transfer state: $transfer_state"
+  exit 1
+fi
+
+# CONC-03: two simultaneous outcomes on the same report serialize; only one is accepted.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$OPERATOR',false); select public.workflow_assign_report('$REPORT_OUTCOME','$PROCESSOR','prepare concurrent outcomes');"
+set +e
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$PROCESSOR',false); select public.workflow_submit_outcome('$REPORT_OUTCOME','Concurrent outcome A is sufficiently detailed.',null);" >/tmp/nx-outcome-a.log 2>&1 &
+pid_g=$!
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$PROCESSOR',false); select public.workflow_submit_outcome('$REPORT_OUTCOME','Concurrent outcome B is sufficiently detailed.',null);" >/tmp/nx-outcome-b.log 2>&1 &
+pid_h=$!
+wait "$pid_g"; result_g=$?
+wait "$pid_h"; result_h=$?
+set -e
+
+outcome_successes=0
+[[ "$result_g" -eq 0 ]] && outcome_successes=$((outcome_successes + 1))
+[[ "$result_h" -eq 0 ]] && outcome_successes=$((outcome_successes + 1))
+if [[ "$outcome_successes" -ne 1 ]]; then
+  echo "CONC-03 failed: expected exactly one accepted outcome, got $outcome_successes"
+  cat /tmp/nx-outcome-a.log /tmp/nx-outcome-b.log
+  exit 1
+fi
+outcome_state="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "select r.workflow_status || ':' || count(o.id)::text from public.reports r left join public.report_outcomes o on o.report_id=r.id where r.id='$REPORT_OUTCOME' group by r.workflow_status")"
+if [[ "$outcome_state" != "awaiting_review:1" ]]; then
+  echo "CONC-03 failed: outcome count/state inconsistent: $outcome_state"
   exit 1
 fi
 
