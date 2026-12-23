@@ -1,12 +1,13 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
-## Kết quả CI và Preview mới nhất — 23/12/2026, 11:21 UTC
+## Kết quả CI mới nhất — 23/12/2026, run `51328155802`
 
-Run `51319277791`, commit `04a713e6225fddb3ffbd77b84ff9f3436fa3c116`: cả ba job đều thành công:
-- Build/typecheck/Cloudflare dry-run: success (11/11 bước).
-- PostgreSQL migration test: success (19/19 bước); smoke, 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
-- Supabase local integration: success (23/23 bước) với CLI v3; migration, Data API isolation, smoke, 49-case acceptance, concurrency, backup/restore và Security/Performance Advisors đều success. Advisors trả về `No issues found`.
-- Preview deployment: success ở run `51319277793`.
+Commit được kiểm thử: `7d4067250d5b264f596c8079241dae2075d731fa`.
+- Build/typecheck/Cloudflare dry-run: success.
+- PostgreSQL migration test: success; log xác nhận `workflow V1.1 extended 50-case acceptance tests passed`; concurrency và backup/restore hai snapshot đều thành công.
+- Supabase Local Integration: success; log xác nhận `workflow V1.1 extended 50-case acceptance tests passed`, backup/restore thành công, bootstrap quản trị viên giả lập thành công, Security/Performance Advisors trả về `No issues found`; stack local đã dừng.
+- Preview deployment: run `51328155769` đã triển khai thành công commit Preview được ghi nhận trước đó. Đây là xác nhận deployment, không thay thế kiểm thử trực quan trình duyệt.
+- Workflow YAML trước lần đồng bộ này vẫn ghi nhãn `49-case` dù SQL đã chạy 50 ca; đã sửa nhãn CI thành `50-case` trong commit đồng bộ tài liệu này. Cần CI chạy lại để xác nhận chính phiên bản nhãn mới.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
 
@@ -83,7 +84,7 @@ Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, 
 
 - Acceptance nền: 38 kiểm tra.
 - Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp), PRIV-11 (thu hồi quyền đọc theo role), STATE-11 (chặn đóng khi còn task), STATE-12 (chặn deadline cho hồ sơ đã đóng), AUTH-11 (đối chiếu vai trò với loại task).
-- Tổng hiện tại: 49 kiểm tra có nhãn; cả 49 đều đạt trên run `51318020104`, bao gồm AUTH-11 và PRIV-11.
+- Tổng hiện tại: 50 kiểm tra có nhãn; PRIV-12 kiểm tra processor đã hết phân công không còn đọc được dòng assignment lịch sử hoặc hồ sơ, trong khi operator vẫn đọc được lịch sử. Cả 50 ca đã đạt trên run `51328155802` ở cả PostgreSQL migration test và Supabase Local Integration.
 
 Các lỗi trước đây đã được xử lý:
 - PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
