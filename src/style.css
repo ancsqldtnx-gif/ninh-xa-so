@@ -1195,3 +1195,83 @@ footer{font-size:12px}
   .hero.hero-slogan-clean::before,
   .hero.hero-slogan-clean::after{animation:none!important}
 }
+
+
+/* Final, isolated hero-only treatment: keep the concentric rings, add a separate orbit streak,
+   and give the NX watermark a soft pulsing gold halo without changing its placement. */
+.hero.hero-slogan-clean::before{
+  right:6%;
+  top:50%;
+  width:390px;
+  height:390px;
+  border:1px solid #ffffff30;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#d9edff12 0%,transparent 68%);
+  box-shadow:
+    0 0 0 18px #ffffff08,
+    0 0 0 46px #b9d9f20c,
+    0 0 0 82px #ffffff07,
+    inset 0 0 42px #c9e5ff12;
+  filter:none;
+  animation:none;
+}
+.nx-orbit{
+  position:absolute;
+  z-index:0;
+  top:50%;
+  right:6%;
+  width:390px;
+  height:390px;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 300deg,
+    #f3c85c35 313deg,
+    #ffe7a0 326deg,
+    #fff8d9 332deg,
+    #eab84c 339deg,
+    transparent 350deg 360deg
+  );
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  filter:drop-shadow(0 0 5px #f5c65c75) drop-shadow(0 0 11px #f5c65c35);
+  transform:translateY(-50%) rotate(0deg);
+  transform-origin:center;
+  animation:nx-gold-orbit-streak 8s linear infinite;
+  will-change:transform;
+}
+@keyframes nx-gold-orbit-streak{
+  from{transform:translateY(-50%) rotate(0deg)}
+  to{transform:translateY(-50%) rotate(360deg)}
+}
+@keyframes nx-gold-halo-pulse{
+  0%,100%{
+    filter:drop-shadow(0 0 5px #ffd36b55) drop-shadow(0 0 12px #ffc95a35);
+  }
+  50%{
+    filter:drop-shadow(0 0 10px #fff0b0b0) drop-shadow(0 0 22px #ffe08080) drop-shadow(0 0 36px #ffc24755);
+  }
+}
+.hero.hero-slogan-clean::after{
+  color:#ffffff20;
+  -webkit-text-fill-color:#ffffff20;
+  text-shadow:none;
+  animation:nx-gold-halo-pulse 3.8s ease-in-out infinite;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+  }
+  .nx-orbit{
+    right:-80px;
+    width:260px;
+    height:260px;
+    animation-duration:8s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
+}
