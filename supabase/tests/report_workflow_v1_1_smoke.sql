@@ -33,6 +33,16 @@ values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','NXS-DDDD000004','Khác',
         'Hồ sơ kiểm thử rollback khi nhật ký không ghi được.','Khu vực kiểm thử D',repeat('d',64))
 on conflict (id) do nothing;
 
+-- A relation is visible only when the viewer is authorized for both reports.
+insert into public.report_relations(report_id,related_report_id,relation_type,created_by)
+values (
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+ 'related_to',
+ '11111111-1111-4111-8111-111111111111'
+)
+on conflict (report_id,related_report_id,relation_type) do nothing;
+
 -- Mandatory audit failure must roll back the entire business mutation.
 create or replace function public.ci_fail_assigned_event()
 returns trigger language plpgsql set search_path = ''
@@ -106,6 +116,32 @@ select public.workflow_create_task(
  '22222222-2222-4222-8222-222222222222',
  'processing','Xử lý nội dung kiểm thử','Task CI',now() + interval '1 day'
 );
+
+-- Assigned processor cannot see a relation to a report outside their access scope.
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $relation_privacy$
+begin
+  if exists (
+    select 1 from public.report_relations
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      and related_report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  ) then
+    raise exception 'PRIV-REL-01 failed: relation metadata leaked across report scopes';
+  end if;
+end
+$relation_privacy$;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $relation_operator$
+begin
+  if not exists (
+    select 1 from public.report_relations
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      and related_report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  ) then
+    raise exception 'PRIV-REL-02 failed: operator cannot see cross-report relation';
+  end if;
+end
+$relation_operator$;
 
 -- Operator cannot self-promote to system_admin through the public RPC.
 do $$
