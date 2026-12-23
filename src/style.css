@@ -2205,3 +2205,76 @@ footer{font-size:12px}
   .workflow-stage-grid,.workflow-tracking-grid{grid-template-columns:1fr}
   .workflow-role-card{grid-template-columns:1fr;gap:7px}
 }
+
+
+/* Fixed admin navigation: preserve existing visual language and tab labels. */
+.admin-navigation-layout{
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+}
+.admin-section-navigation{
+  position:sticky;
+  top:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  max-width:none;
+  margin:0;
+  overflow:visible;
+}
+.admin-section-navigation button{
+  width:100%;
+  min-width:0;
+  text-align:left;
+  white-space:normal;
+}
+.admin-navigation-content{min-width:0}
+.admin-navigation-content>.dashboard,
+.admin-navigation-content>.announcements-section,
+.admin-navigation-content>.contact-editor{min-width:0}
+.workflow-preview-tabs,
+.contact-editor-tabs{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  width:100%;
+  max-width:100%;
+  overflow:visible;
+}
+.workflow-preview-tabs button,
+.contact-editor-tabs button{
+  min-width:0;
+  width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .admin-navigation-layout{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .admin-section-navigation{
+    position:static;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    width:100%;
+    padding:5px;
+    overflow:visible;
+  }
+  .admin-section-navigation button{
+    min-height:44px;
+    padding:9px 10px;
+    text-align:center;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+  }
+  .workflow-preview-tabs,
+  .contact-editor-tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    overflow:visible;
+  }
+}
