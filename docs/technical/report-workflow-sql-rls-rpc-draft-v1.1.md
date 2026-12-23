@@ -747,26 +747,6 @@ end;
 $fn$;
 
 -- RPC: operator applies a per-case deadline; existing deadlines are preserved as history.
-create or replace function ninh_xa_internal.workflow_apply_deadline(
-  p_report_id uuid, p_policy_id uuid, p_due_at timestamptz, p_reason text default null
-) returns uuid
-language plpgsql security definer
-set search_path = ''
-as $fn$
-declare v_actor uuid; v_deadline uuid;
-begin
-  v_actor := ninh_xa_internal.require_workflow_role('operator');
-  if not exists(select 1 from public.reports where id=p_report_id) then raise exception 'Report not found' using errcode='P0002'; end if;
-  if p_policy_id is not null and not exists(select 1 from public.deadline_policies where id=p_policy_id and is_active) then
-    raise exception 'Deadline policy is inactive or missing' using errcode='22023';
-  end if;
-  insert into public.report_deadlines(report_id,policy_id,applied_by,due_at,reason)
-    values(p_report_id,p_policy_id,v_actor,p_due_at,nullif(btrim(p_reason),'')) returning id into v_deadline;
-  insert into public.report_events(report_id,actor_id,event_type,details)
-    values(p_report_id,v_actor,'deadline_applied',jsonb_build_object('deadline_id',v_deadline,'due_at',p_due_at,'policy_id',p_policy_id));
-  return v_deadline;
-end;
-$fn$;
 
 -- Public RPCs are SECURITY INVOKER wrappers around non-exposed privileged functions.
 -- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
@@ -866,17 +846,6 @@ as $wrapper$
   select ninh_xa_internal.workflow_update_transfer($1, $2, $3);
 $wrapper$;
 
--- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
-create or replace function public.workflow_apply_deadline(
-  p_report_id uuid, p_policy_id uuid, p_due_at timestamptz, p_reason text default null
-)
-returns uuid
-language sql
-security invoker
-set search_path = ''
-as $wrapper$
-  select ninh_xa_internal.workflow_apply_deadline($1, $2, $3, $4);
-$wrapper$;
 
 -- The internal schema must remain excluded from Supabase Data API exposed schemas.
 grant usage on schema ninh_xa_internal to authenticated, anon;
@@ -913,10 +882,6 @@ revoke all on function ninh_xa_internal.workflow_update_transfer(uuid,text,text)
 grant execute on function ninh_xa_internal.workflow_update_transfer(uuid,text,text) to authenticated;
 revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.workflow_update_transfer(uuid,text,text) to authenticated;
-revoke all on function ninh_xa_internal.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon, authenticated;
-grant execute on function ninh_xa_internal.workflow_apply_deadline(uuid,uuid,timestamptz,text) to authenticated;
-revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon, authenticated;
-grant execute on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) to authenticated;
 
 commit;
 ```
