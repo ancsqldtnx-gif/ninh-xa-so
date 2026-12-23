@@ -1,0 +1,189 @@
+\set ON_ERROR_STOP on
+-- Isolated CI test for workflow V1.1 draft SQL.
+-- Runs only against the ephemeral PostgreSQL service in GitHub Actions.
+
+insert into auth.users(id) values
+ ('11111111-1111-4111-8111-111111111111'), -- operator + reviewer
+ ('22222222-2222-4222-8222-222222222222'), -- processor
+ ('33333333-3333-4333-8333-333333333333'), -- transfer coordinator
+ ('44444444-4444-4444-8444-444444444444'), -- system admin fixture only
+ ('55555555-5555-4555-8555-555555555555')  -- authenticated user without workflow role
+on conflict do nothing;
+
+insert into public.admin_members(user_id)
+values ('11111111-1111-4111-8111-111111111111')
+on conflict do nothing;
+
+insert into public.user_roles(user_id, role_key, is_active, assigned_by) values
+ ('11111111-1111-4111-8111-111111111111','operator',true,'11111111-1111-4111-8111-111111111111'),
+ ('11111111-1111-4111-8111-111111111111','reviewer',true,'11111111-1111-4111-8111-111111111111'),
+ ('22222222-2222-4222-8222-222222222222','processor',true,'11111111-1111-4111-8111-111111111111'),
+ ('33333333-3333-4333-8333-333333333333','transfer_coordinator',true,'11111111-1111-4111-8111-111111111111'),
+ ('44444444-4444-4444-8444-444444444444','system_admin',true,'44444444-4444-4444-8444-444444444444')
+on conflict (user_id,role_key) do update set is_active = excluded.is_active;
+
+insert into public.reports(id,report_code,category,description,location_text,contact,lookup_secret_hash)
+values
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','NXS-AAAA000001','Khác','Nội dung phản ánh kiểm thử workflow đủ độ dài.','Khu vực kiểm thử A',null,repeat('a',64)),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','NXS-BBBB000002','Khác','Nội dung phản ánh kiểm thử chéo hồ sơ đủ độ dài.','Khu vực kiểm thử B',null,repeat('b',64))
+on conflict (id) do nothing;
+
+-- Authenticated account without any workflow role cannot invoke a business RPC.
+set role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',false);
+do $$
+begin
+  begin
+    perform public.workflow_assign_report(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      '22222222-2222-4222-8222-222222222222','unauthorized'
+    );
+    raise exception 'AUTH-02 failed: user without role assigned a report';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Operator assigns the processor and creates a task; same account retains reviewer role.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_assign_report(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ '22222222-2222-4222-8222-222222222222','CI assignment'
+);
+select public.workflow_create_task(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ '22222222-2222-4222-8222-222222222222',
+ 'processing','Xử lý nội dung kiểm thử','Task CI',now() + interval '1 day'
+);
+
+-- Operator cannot self-promote to system_admin through the public RPC.
+do $$
+begin
+  begin
+    perform public.workflow_admin_set_user_role(
+      '11111111-1111-4111-8111-111111111111','system_admin',true,'self promotion test'
+    );
+    raise exception 'AUTH-09 failed: self-promotion succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Processor can submit outcome only for the assigned case, not a different report.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $$
+begin
+  begin
+    perform public.workflow_submit_outcome(
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Cross-case outcome must be rejected',null
+    );
+    raise exception 'AUTH-05 failed: cross-report outcome submission succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select public.workflow_submit_outcome(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Kết quả xử lý hồ sơ thử nghiệm đã hoàn thành.',null
+);
+
+-- Assigned processor updates own task; completed task cannot be reopened.
+do $$
+declare v_task uuid;
+begin
+  select id into v_task from public.report_tasks
+  where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  order by created_at desc limit 1;
+  perform public.workflow_update_task(v_task,'completed','CI complete');
+  begin
+    perform public.workflow_update_task(v_task,'open','must be rejected');
+    raise exception 'STATE-09 failed: completed task reopened';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+
+-- Same account is explicitly permitted to review and approve closure in phase one.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_review_outcome(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ (select id from public.report_outcomes where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by created_at desc limit 1),
+ 'approved','Same-account review allowed by current business decision'
+);
+select public.workflow_approve_closure(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ (select id from public.report_reviews where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by reviewed_at desc limit 1),
+ 'Đã kiểm tra kết quả và phê duyệt đóng hồ sơ trong test.'
+);
+
+-- Public updates must remain draft until explicitly published.
+select public.workflow_create_public_update(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Thông tin tiến độ công khai trong môi trường kiểm thử.'
+);
+do $$
+declare v_update uuid;
+begin
+  select id into v_update from public.report_public_updates
+  where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  order by created_at desc limit 1;
+  if (select is_published from public.report_public_updates where id=v_update) then
+    raise exception 'PRIV-03 failed: update was published by default';
+  end if;
+  perform public.workflow_publish_public_update(v_update);
+end $$;
+
+-- Citizen lookup returns only whitelisted public fields and only for matching secret.
+set role anon;
+do $$
+begin
+  if not exists (
+    select 1 from public.lookup_report_public_updates('NXS-AAAA000001',repeat('a',64))
+    where report_code='NXS-AAAA000001'
+  ) then raise exception 'PRIV-04 failed: published update unavailable'; end if;
+  if exists (
+    select 1 from public.lookup_report_public_updates('NXS-AAAA000001',repeat('c',64))
+  ) then raise exception 'PRIV-02 failed: wrong secret exposed public update'; end if;
+  if has_table_privilege('anon','public.report_events','SELECT') then
+    raise exception 'PRIV-05 failed: anon has direct event table access';
+  end if;
+end $$;
+reset role;
+
+-- system_admin fixture can manage deadline policy, but cannot be confused with operator.
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+do $$
+declare v_policy uuid;
+begin
+  v_policy := public.workflow_admin_create_deadline_policy('CI policy','Khác',24);
+  if not exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy create failed';
+  end if;
+  perform public.workflow_admin_deactivate_deadline_policy(v_policy,'CI deactivation');
+  if exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy deactivation failed';
+  end if;
+end $$;
+
+-- Direct browser mutation of append-only history must fail.
+do $$
+begin
+  begin
+    update public.report_events set details='{}'::jsonb
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT-02 failed: event mutation succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Legacy reports status is not rewritten by workflow status transitions.
+do $$
+begin
+  if (select status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'received' then
+    raise exception 'DATA compatibility failed: legacy status unexpectedly changed';
+  end if;
+  if (select workflow_status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'closed' then
+    raise exception 'closure workflow status was not persisted';
+  end if;
+end $$;
+
+select 'workflow V1.1 supplementary smoke tests passed' as result;
