@@ -1361,10 +1361,12 @@ as $fn$
   select r.report_code,
     case
       when r.workflow_status = 'closed' then 'resolved'
-      when r.workflow_status in ('new','checking','awaiting_assignment') then 'received'
-      when r.workflow_status in ('in_progress','awaiting_citizen','awaiting_agency',
-                                 'awaiting_review','awaiting_closure','paused') then 'processing'
       when r.workflow_status = 'rejected' then 'rejected'
+      when r.workflow_status = 'awaiting_agency' then 'transferred'
+      when r.workflow_status = 'new' then 'received'
+      when r.workflow_status in ('checking','awaiting_assignment') then 'verifying'
+      when r.workflow_status in ('in_progress','awaiting_citizen',
+                                 'awaiting_review','awaiting_closure','paused') then 'processing'
       else r.status
     end,
     u.content, u.published_at
