@@ -336,13 +336,18 @@ language plpgsql
 security definer
 set search_path = ''
 as $fn$
-declare v_actor uuid; v_update public.report_public_updates%rowtype;
+declare v_actor uuid; v_update public.report_public_updates%rowtype; v_report_id uuid;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
-  select * into v_update from public.report_public_updates where id = p_update_id for update;
+  select report_id into v_report_id from public.report_public_updates where id = p_update_id;
   if not found then raise exception 'Public update not found' using errcode = 'P0002'; end if;
-  perform 1 from public.reports where id = v_update.report_id for update;
+  perform 1 from public.reports where id = v_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+  -- Consistent lock order for all report-scoped writes: report first, child row second.
+  select * into v_update from public.report_public_updates where id = p_update_id for update;
+  if not found or v_update.report_id <> v_report_id then
+    raise exception 'Public update not found or changed' using errcode = 'P0002';
+  end if;
   if v_update.is_published then raise exception 'Public update is already published' using errcode = '22023'; end if;
   update public.report_public_updates
   set is_published = true, published_at = now()
@@ -360,15 +365,21 @@ language plpgsql
 security definer
 set search_path = ''
 as $fn$
-declare v_actor uuid; v_update public.report_public_updates%rowtype;
+declare v_actor uuid; v_update public.report_public_updates%rowtype; v_report_id uuid;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
   if p_reason is null or char_length(btrim(p_reason)) not between 3 and 1000 then
     raise exception 'A reason is required' using errcode = '22023';
   end if;
-  select * into v_update from public.report_public_updates where id = p_update_id for update;
+  select report_id into v_report_id from public.report_public_updates where id = p_update_id;
   if not found then raise exception 'Public update not found' using errcode = 'P0002'; end if;
-  perform 1 from public.reports where id = v_update.report_id for update;
+  perform 1 from public.reports where id = v_report_id for update;
+  if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+  -- Consistent lock order for all report-scoped writes: report first, child row second.
+  select * into v_update from public.report_public_updates where id = p_update_id for update;
+  if not found or v_update.report_id <> v_report_id then
+    raise exception 'Public update not found or changed' using errcode = 'P0002';
+  end if;
   update public.report_public_updates
   set is_published = false, published_at = null
   where id = p_update_id;
