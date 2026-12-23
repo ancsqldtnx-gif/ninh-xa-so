@@ -5,9 +5,10 @@ SOURCE = Path("public/images/ninh-xa-logo.JPG")
 OUTPUT_DIR = Path("public/images")
 SIZES = (180, 192, 512)
 
-# Trial: enlarge the centered artwork by 15% so it occupies more of the
-# square app-icon canvas. The original JPEG is never modified.
-ZOOM_FACTOR = 1.15
+# The source JPEG contains a large white canvas around the rounded-square logo.
+# Crop inward by 35% (centered) so the logo fills the app-icon canvas.
+# The original JPEG is never modified.
+ZOOM_FACTOR = 1.35
 
 if not SOURCE.is_file():
     raise SystemExit(f"Source logo not found: {SOURCE}")
@@ -23,7 +24,7 @@ with Image.open(SOURCE) as source:
     crop_size = max(1, round(min(image.size) / ZOOM_FACTOR))
     left = (image.width - crop_size) // 2
     top = (image.height - crop_size) // 2
-    # Center-crop to simulate a 15% zoom, then scale to icon sizes.
+    # Center-crop the surrounding white canvas, then scale to icon sizes.
     image = image.crop((left, top, left + crop_size, top + crop_size))
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
