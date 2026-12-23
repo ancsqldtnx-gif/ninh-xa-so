@@ -154,5 +154,19 @@ jobs:
             head -c 300 /tmp/preview.css || true
             exit 1
           fi
+          for icon in 180 192 512; do
+            icon_type="$(curl --silent --show-error --location -o "/tmp/ninh-xa-icon-${icon}.png" -w '%{http_code} %{content_type}' "$origin/images/ninh-xa-icon-${icon}.png" || true)"
+            echo "Icon ${icon} content-type: $icon_type"
+            if [[ "$icon_type" != "200 "* ]] || [[ "$icon_type" != *image/png* ]] || ! test -s "/tmp/ninh-xa-icon-${icon}.png"; then
+              echo "::error::App icon ${icon} verification failed: $icon_type"
+              exit 1
+            fi
+          done
+          manifest_type="$(curl --silent --show-error --location -o /tmp/preview-manifest.webmanifest -w '%{http_code} %{content_type}' "$origin/manifest.webmanifest" || true)"
+          echo "Manifest content-type: $manifest_type"
+          if [[ "$manifest_type" != "200 "* ]] || ! grep -q 'ninh-xa-icon-192.png' /tmp/preview-manifest.webmanifest || ! grep -q 'ninh-xa-icon-512.png' /tmp/preview-manifest.webmanifest; then
+            echo "::error::PWA manifest icon references are missing or unreachable"
+            exit 1
+          fi
           echo "Preview HTML, JavaScript and CSS assets are reachable: $origin"
           echo "JS bytes: $(wc -c < /tmp/preview.js); CSS bytes: $(wc -c < /tmp/preview.css)"
