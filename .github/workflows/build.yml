@@ -53,17 +53,8 @@ jobs:
       - name: Initialize isolated local Supabase project
         run: |
           supabase init
-          # Existing repository already has a supabase/ folder; ensure the CLI's local config exists.
-          if [ ! -f supabase/config.toml ]; then
-            cat > supabase/config.toml <<'EOF'
-          project_id = "ninh-xa-so-local"
-          [api]
-          enabled = true
-          schemas = ["public", "graphql_public"]
-          EOF
-          fi
-          CONFIG_FILE="$(find supabase -maxdepth 1 -type f \\( -name config.jsonc -o -name config.toml \\) -print -quit)"
-          test -n "$CONFIG_FILE"
+          CONFIG_FILE=supabase/config.jsonc
+          test -f "$CONFIG_FILE"
           echo "Supabase Data API configuration: $CONFIG_FILE"
           cat "$CONFIG_FILE"
           if grep -q 'ninh_xa_internal' "$CONFIG_FILE"; then
