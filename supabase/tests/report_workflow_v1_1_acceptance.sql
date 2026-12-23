@@ -534,4 +534,56 @@ begin
 end
 $audit04$;
 
+-- PRIV-07: processors and transfer coordinators see only their own workflow records.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $priv07_processor$
+begin
+  if not exists(select 1 from public.report_assignments
+    where assignee_id='22222222-2222-4222-8222-222222222222') then
+    raise exception 'PRIV-07 failed: processor cannot see own assignment';
+  end if;
+  if not exists(select 1 from public.report_outcomes
+    where submitted_by='22222222-2222-4222-8222-222222222222') then
+    raise exception 'PRIV-07 failed: processor cannot see own outcomes';
+  end if;
+  if not exists(select 1 from public.report_reviews v
+    join public.report_outcomes o on o.id=v.outcome_id
+    where o.submitted_by='22222222-2222-4222-8222-222222222222') then
+    raise exception 'PRIV-07 failed: processor cannot see decision on own outcome';
+  end if;
+  if exists(select 1 from public.report_transfers) then
+    raise exception 'PRIV-07 failed: processor can see coordinator-only transfer rows';
+  end if;
+  if exists(select 1 from public.report_closures) then
+    raise exception 'PRIV-07 failed: processor can see manager closure records';
+  end if;
+  if not exists(select 1 from public.report_events
+    where actor_id='22222222-2222-4222-8222-222222222222') then
+    raise exception 'PRIV-07 failed: processor cannot see own in-scope audit events';
+  end if;
+end
+$priv07_processor$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $priv07_coordinator$
+begin
+  if exists(select 1 from public.report_transfers) then
+    raise exception 'PRIV-07 failed: coordinator can see another coordinator transfer';
+  end if;
+  if exists(select 1 from public.report_assignments)
+     or exists(select 1 from public.report_tasks)
+     or exists(select 1 from public.report_outcomes)
+     or exists(select 1 from public.report_reviews)
+     or exists(select 1 from public.report_closures)
+     or exists(select 1 from public.report_deadlines)
+     or exists(select 1 from public.report_events) then
+    raise exception 'PRIV-07 failed: transfer coordinator can see unrelated workflow records';
+  end if;
+end
+$priv07_coordinator$;
+reset role;
+
 select 'workflow V1.1 extended acceptance tests passed' as result;
