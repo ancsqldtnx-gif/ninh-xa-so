@@ -2107,3 +2107,49 @@ footer{font-size:12px}
   .contact-call-action strong{font-size:17px}
   .contact-call-action small{font-size:10px}
 }
+
+/* Contact hub admin editor tabs: scoped only to this management section. */
+.contact-editor-tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px;
+  overflow-x:auto;
+  border:1px solid #e1e7f0;
+  border-radius:13px;
+  background:#f5f7fb;
+  scrollbar-width:thin;
+}
+.contact-editor-tabs button{
+  flex:0 0 auto;
+  min-height:40px;
+  padding:9px 14px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#59677f;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.contact-editor-tabs button.active,
+.contact-editor-tabs button[aria-selected="true"]{
+  border-color:#d8e1f2;
+  background:#fff;
+  color:#244da5;
+  box-shadow:0 2px 7px #15274412;
+}
+.contact-editor-tab-panel{
+  min-height:240px;
+  padding:20px;
+  border:1px solid #e5eaf2;
+  border-radius:14px;
+  background:#fff;
+}
+@media(max-width:760px){
+  .contact-editor-tabs{margin:0 -2px;padding:5px}
+  .contact-editor-tabs button{padding:9px 12px;font-size:11px}
+  .contact-editor-tab-panel{padding:14px;min-height:200px}
+}
