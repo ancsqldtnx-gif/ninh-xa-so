@@ -2030,3 +2030,31 @@ footer{font-size:12px}
     white-space:nowrap;
   }
 }
+
+
+/* Keep the divider between the brand message and activity values ending exactly
+   at the left edge of the smallest concentric circle. No other layout changes. */
+.hero.hero-slogan-clean .hero-values.slogan-pillars{
+  position:relative;
+  border-top:0;
+}
+.hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:min(788px,calc(93vw - 461.5px));
+  height:1px;
+  background:#ffffff40;
+  pointer-events:none;
+}
+@media(min-width:761px) and (max-width:960px){
+  .hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+    width:calc(93vw - 425.2px);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+    width:calc(100% - 158px);
+  }
+}
