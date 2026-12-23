@@ -33,7 +33,7 @@ values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','NXS-DDDD000004','Khác',
         'Hồ sơ kiểm thử rollback khi nhật ký không ghi được.','Khu vực kiểm thử D',repeat('d',64))
 on conflict (id) do nothing;
 
--- If the mandatory audit insert fails, the business mutation must roll back atomically.
+-- Mandatory audit failure must roll back the entire business mutation.
 create or replace function public.ci_fail_assigned_event()
 returns trigger language plpgsql set search_path = ''
 as $trigger$
@@ -198,13 +198,11 @@ begin
 end $$;
 reset role;
 
--- A related new case gets a new server-generated code and one-time secret; no source contact/secret is copied.
+-- A related new case receives a server-generated code and one-time secret; source contact/secret are never copied.
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 do $related$
-declare
-  v_new record;
-  v_hash text;
+declare v_new record; v_hash text;
 begin
   select * into v_new from public.workflow_create_related_report(
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -411,7 +409,7 @@ end
 $related$;
 reset role;
 
--- A reopened case retains its prior closure history and can be closed again on a new outcome.
+-- Reopened cases retain prior closure history and can be closed again on a new outcome.
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select public.workflow_reopen_report(
@@ -441,7 +439,7 @@ do $reclose$
 begin
   if (select count(*) from public.report_closures
       where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 2 then
-    raise exception 'STATE-REOPEN-01 failed: expected two immutable closure records after reclosure';
+    raise exception 'STATE-REOPEN-01 failed: expected two immutable closure records';
   end if;
   if (select workflow_status from public.reports
       where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'closed' then
