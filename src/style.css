@@ -1367,17 +1367,31 @@ footer{font-size:12px}
 }
 
 
-/* Make the gold halo behind the NX watermark clearly perceptible.
-   This affects only the NX pseudo-element; keep its geometry and placement. */
+/* Increase only the NX gold halo visibility; preserve glyph color, size, position and 3.8s pulse. */
 @keyframes nx-watermark-halo-visible{
   0%,100%{
-    text-shadow:0 0 5px #ffd36b55,0 0 13px #ffc95a38,0 0 25px #ffc24728;
-    filter:drop-shadow(0 0 5px #ffd36b55) drop-shadow(0 0 13px #ffc95a35);
-    opacity:.88;
+    text-shadow:
+      0 0 8px #ffd36b85,
+      0 0 18px #ffc95a70,
+      0 0 34px #ffc24750,
+      0 0 54px #f5c65c32;
+    filter:
+      drop-shadow(0 0 9px #ffd36b88)
+      drop-shadow(0 0 22px #ffc95a68)
+      drop-shadow(0 0 42px #f5c65c40);
+    opacity:.96;
   }
   50%{
-    text-shadow:0 0 8px #ffe7a080,0 0 20px #ffd36b70,0 0 36px #ffc24748;
-    filter:drop-shadow(0 0 8px #ffe7a080) drop-shadow(0 0 19px #ffc95a65) drop-shadow(0 0 30px #f5c65c35);
+    text-shadow:
+      0 0 12px #fff0b8f0,
+      0 0 27px #ffe080e8,
+      0 0 50px #ffc247b8,
+      0 0 76px #f5c65c78;
+    filter:
+      drop-shadow(0 0 13px #fff0b8e8)
+      drop-shadow(0 0 30px #ffd36bd8)
+      drop-shadow(0 0 56px #ffc95a98)
+      drop-shadow(0 0 82px #f5c65c60);
     opacity:1;
   }
 }
@@ -1387,8 +1401,8 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .hero.hero-slogan-clean::after{
     animation:none!important;
-    text-shadow:0 0 6px #ffd36b65,0 0 16px #ffc95a48,0 0 28px #ffc24730;
-    filter:drop-shadow(0 0 6px #ffd36b60) drop-shadow(0 0 15px #ffc95a40);
+    text-shadow:0 0 9px #ffd36b90,0 0 22px #ffc95a70,0 0 42px #ffc24748;
+    filter:drop-shadow(0 0 10px #ffd36b88) drop-shadow(0 0 24px #ffc95a68) drop-shadow(0 0 44px #f5c65c40);
     opacity:1;
   }
 }
