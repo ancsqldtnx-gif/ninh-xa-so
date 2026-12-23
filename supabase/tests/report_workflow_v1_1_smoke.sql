@@ -353,7 +353,8 @@ $unrelated_reviewer_cannot_read_closure$;
 reset role;
 update public.user_roles set is_active=false
 where user_id='55555555-5555-4555-8555-555555555555' and role_key='reviewer';
--- Restore the intended operator identity after the negative reviewer-scope test.
+-- Restore the intended operator identity and role for the publication workflow.
+set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 
 -- Public updates must remain draft until explicitly published.
