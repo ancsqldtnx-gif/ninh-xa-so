@@ -459,7 +459,12 @@ export default function App() {
 
   const visibleReports = filter === 'all' ? reports : reports.filter(r => r.status === filter)
 
-  return <div className="app-shell">
+  return <div className="app-shell" onClickCapture={event => {
+    const target = event.target
+    if (!(target instanceof Element) || !target.closest('.tabs button, [role="tab"]')) return
+    const scrollY = window.scrollY
+    window.requestAnimationFrame(() => window.scrollTo(0, scrollY))
+  }}>
     <header className="topbar">
       <div className="brand"><div className="brand-mark">NX</div><div className="brand-copy"><strong>NINH XÁ SỐ</strong><span className="brand-tagline"><span>CỔNG THÔNG TIN AN NINH</span><span>ĐÔ THỊ CỘNG ĐỒNG</span></span></div></div>
       <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>CẬP NHẬT ỨNG DỤNG</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
