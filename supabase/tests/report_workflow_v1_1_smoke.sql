@@ -24,7 +24,7 @@ on conflict (user_id,role_key) do update set is_active = excluded.is_active;
 
 insert into public.reports(id,report_code,category,description,location_text,contact,lookup_secret_hash)
 values
- ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','NXS-AAAA000001','Khác','Nội dung phản ánh kiểm thử workflow đủ độ dài.','Khu vực kiểm thử A',null,repeat('a',64)),
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','NXS-AAAA000001','Khác','Nội dung phản ánh kiểm thử workflow đủ độ dài.','Khu vực kiểm thử A','LIÊN HỆ RIÊNG TƯ KHÔNG ĐƯỢC SAO CHÉP',repeat('a',64)),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','NXS-BBBB000002','Khác','Nội dung phản ánh kiểm thử chéo hồ sơ đủ độ dài.','Khu vực kiểm thử B',null,repeat('b',64))
 on conflict (id) do nothing;
 
@@ -145,6 +145,219 @@ begin
     raise exception 'PRIV-05 failed: anon has direct event table access';
   end if;
 end $$;
+reset role;
+
+-- A related new case gets a new server-generated code and one-time secret; no source contact/secret is copied.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $related$
+declare
+  v_new record;
+  v_hash text;
+begin
+  select * into v_new from public.workflow_create_related_report(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'Khác',
+    'Phản ánh mới có nội dung độc lập, liên quan tới hồ sơ trước đó.',
+    'Khu vực kiểm thử A mở rộng',
+    null
+  );
+  if v_new.report_code !~ '^NXS-[A-F0-9]{10}
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+do $$
+declare v_policy uuid;
+begin
+  v_policy := public.workflow_admin_create_deadline_policy('CI policy','Khác',24);
+  if not exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy create failed';
+  end if;
+  perform public.workflow_admin_deactivate_deadline_policy(v_policy,'CI deactivation');
+  if exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy deactivation failed';
+  end if;
+end $$;
+
+-- Direct browser mutation of append-only history must fail.
+do $$
+begin
+  begin
+    update public.report_events set details='{}'::jsonb
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT-02 failed: event mutation succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Legacy reports status is not rewritten by workflow status transitions.
+do $$
+begin
+  if (select status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'received' then
+    raise exception 'DATA compatibility failed: legacy status unexpectedly changed';
+  end if;
+  if (select workflow_status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'closed' then
+    raise exception 'closure workflow status was not persisted';
+  end if;
+end $$;
+
+-- SECURITY DEFINER RPCs must pin search_path and have no anonymous/PUBLIC execution.
+do $security$
+declare r record;
+begin
+  for r in
+    select p.oid, p.proname, p.prosecdef, p.proconfig
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname like 'workflow_%'
+  loop
+    if not r.prosecdef then
+      raise exception 'SECURITY check failed: public.% is not SECURITY DEFINER', r.proname;
+    end if;
+    if not coalesce(r.proconfig @> array['search_path=""']::text[], false) then
+      raise exception 'SECURITY check failed: public.% does not pin an empty search_path (%).', r.proname, r.proconfig;
+    end if;
+    if has_function_privilege('anon', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: anon can execute public.%', r.proname;
+    end if;
+    if not has_function_privilege('authenticated', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: authenticated cannot execute public.%', r.proname;
+    end if;
+  end loop;
+  if has_function_privilege('anon','ninh_xa_internal.require_workflow_role(text)','EXECUTE')
+     or has_function_privilege('authenticated','ninh_xa_internal.require_workflow_role(text)','EXECUTE') then
+    raise exception 'SECURITY check failed: private role assertion helper is callable by browser roles';
+  end if;
+  if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE') then
+    raise exception 'SECURITY check failed: secret-gated public lookup is not callable by anon';
+  end if;
+end
+$security$;
+
+-- Verify the append-only trigger itself, not only the absence of browser UPDATE grants.
+do $append_only$
+begin
+  begin
+    update public.report_events set details = '{}'::jsonb
+    where report_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT trigger failed: report_events was modified';
+  exception when insufficient_privilege then null;
+  end;
+end
+$append_only$;
+
+select 'workflow V1.1 supplementary smoke tests passed' as result;
+ then
+    raise exception 'REL-01 failed: invalid generated report code';
+  end if;
+  if v_new.lookup_secret !~ '^[a-f0-9]{48}
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+do $$
+declare v_policy uuid;
+begin
+  v_policy := public.workflow_admin_create_deadline_policy('CI policy','Khác',24);
+  if not exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy create failed';
+  end if;
+  perform public.workflow_admin_deactivate_deadline_policy(v_policy,'CI deactivation');
+  if exists(select 1 from public.deadline_policies where id=v_policy and is_active) then
+    raise exception 'deadline policy deactivation failed';
+  end if;
+end $$;
+
+-- Direct browser mutation of append-only history must fail.
+do $$
+begin
+  begin
+    update public.report_events set details='{}'::jsonb
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT-02 failed: event mutation succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Legacy reports status is not rewritten by workflow status transitions.
+do $$
+begin
+  if (select status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'received' then
+    raise exception 'DATA compatibility failed: legacy status unexpectedly changed';
+  end if;
+  if (select workflow_status from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'closed' then
+    raise exception 'closure workflow status was not persisted';
+  end if;
+end $$;
+
+-- SECURITY DEFINER RPCs must pin search_path and have no anonymous/PUBLIC execution.
+do $security$
+declare r record;
+begin
+  for r in
+    select p.oid, p.proname, p.prosecdef, p.proconfig
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname like 'workflow_%'
+  loop
+    if not r.prosecdef then
+      raise exception 'SECURITY check failed: public.% is not SECURITY DEFINER', r.proname;
+    end if;
+    if not coalesce(r.proconfig @> array['search_path=""']::text[], false) then
+      raise exception 'SECURITY check failed: public.% does not pin an empty search_path (%).', r.proname, r.proconfig;
+    end if;
+    if has_function_privilege('anon', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: anon can execute public.%', r.proname;
+    end if;
+    if not has_function_privilege('authenticated', r.oid, 'EXECUTE') then
+      raise exception 'SECURITY check failed: authenticated cannot execute public.%', r.proname;
+    end if;
+  end loop;
+  if has_function_privilege('anon','ninh_xa_internal.require_workflow_role(text)','EXECUTE')
+     or has_function_privilege('authenticated','ninh_xa_internal.require_workflow_role(text)','EXECUTE') then
+    raise exception 'SECURITY check failed: private role assertion helper is callable by browser roles';
+  end if;
+  if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE') then
+    raise exception 'SECURITY check failed: secret-gated public lookup is not callable by anon';
+  end if;
+end
+$security$;
+
+-- Verify the append-only trigger itself, not only the absence of browser UPDATE grants.
+do $append_only$
+begin
+  begin
+    update public.report_events set details = '{}'::jsonb
+    where report_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'AUDIT trigger failed: report_events was modified';
+  exception when insufficient_privilege then null;
+  end;
+end
+$append_only$;
+
+select 'workflow V1.1 supplementary smoke tests passed' as result;
+ then
+    raise exception 'REL-02 failed: invalid one-time secret';
+  end if;
+  select lookup_secret_hash into v_hash from public.reports where id=v_new.report_id;
+  if v_hash <> encode(public.digest(convert_to(v_new.lookup_secret,'UTF8'),'sha256'),'hex') then
+    raise exception 'REL-03 failed: server did not store the matching secret hash';
+  end if;
+  if exists(select 1 from public.reports where id=v_new.report_id
+    and contact='LIÊN HỆ RIÊNG TƯ KHÔNG ĐƯỢC SAO CHÉP') then
+    raise exception 'REL-04 failed: source contact was copied';
+  end if;
+  if not exists(select 1 from public.report_relations
+    where report_id=v_new.report_id and related_report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      and relation_type='related_to') then
+    raise exception 'REL-05 failed: relation missing';
+  end if;
+  if exists(select 1 from public.report_events
+    where report_id in (v_new.report_id,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+      and details::text like '%' || v_new.lookup_secret || '%') then
+    raise exception 'REL-06 failed: plaintext lookup secret leaked into audit';
+  end if;
+end
+$related$;
 reset role;
 
 -- system_admin fixture can manage deadline policy, but cannot be confused with operator.
