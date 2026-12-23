@@ -1,7 +1,7 @@
 # NINH XÁ SỐ — SQL/RLS/RPC workflow V1.1
 > **Trạng thái:** Bản triển khai kỹ thuật để review; CHƯA phải migration được phép chạy trên Supabase dùng thật.
 > **Nhánh:** `dev/ninh-xa-so-next`
-> **Phạm vi:** Bổ sung quy trình hồ sơ; không đổi dữ liệu cũ, không tự gán vai trò, không sửa bảng/logic công dân hiện hữu ngoài cột workflow bổ sung.
+> **Phạm vi:** Bổ sung quy trình hồ sơ; giữ nguyên reports.status, mã hồ sơ, contact và lookup_secret_hash; chỉ thêm workflow_status và ánh xạ các trạng thái legacy có ý nghĩa rõ ràng; không tự gán vai trò.
 > **Quyết định nghiệp vụ:** Giai đoạn hiện tại một tài khoản điều hành chính được mang đồng thời vai trò `operator` và `reviewer`; cùng tài khoản được thực hiện hai bước review và approve. Hai hành động vẫn lưu thành hai bản ghi/sự kiện riêng. Thiết kế có thể bật chính sách tách hai tài khoản ở giai đoạn sau.
 
 ## 1. Ranh giới an toàn
@@ -10,8 +10,8 @@
 - Tài liệu này nằm trong `docs/technical/`, không nằm trong `supabase/migrations/`; commit tài liệu không kích hoạt database migration.
 - Không có UUID tài khoản điều hành được cung cấp trong đặc tả. Bảng `user_roles` để trống sau migration. Việc gán `operator` + `reviewer` chỉ được thực hiện sau khi xác minh đúng UUID và có phê duyệt riêng.
 - Không tự động chuyển `reports.status` cũ; không đổi `lookup_secret_hash`; không tự kết luận `resolved` hoặc `transferred` là `closed`.
-- SQL cần được chạy thử trên Supabase project/database biệt lập có cùng phiên bản PostgreSQL, extensions, roles, schemas và policies. Chưa có database biệt lập được xác nhận trong công việc này, nên chưa thể tuyên bố SQL đã chạy thử.
-- Trước khi triển khai thật phải có backup có thể khôi phục, kiểm tra RLS/advisors và phê duyệt riêng.
+- Candidate tổng hợp đã được áp dụng trong một transaction trên PostgreSQL 17 CI biệt lập; toàn bộ 38 tình huống acceptance, concurrency và backup/restore CI pass tại commit e9ac6bd48923473881c3f107d6f8093f4e1f58e4. Đây chưa phải Supabase project biệt lập hoàn chỉnh.
+- Backup/restore đã được chứng minh trong PostgreSQL CI; vẫn phải chạy lại trên Supabase branch/project biệt lập, kiểm tra Security/Performance Advisors, peer-review và có phê duyệt riêng trước khi áp dụng.
 
 ## 2. Những điểm thiết kế đã sửa so với bản phác thảo đầu
 
@@ -878,12 +878,15 @@ Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đo�
 - [x] Đã phác thảo cấu trúc, quyền đọc theo phạm vi và RPC giao dịch.
 - [x] Đã sửa các lỗi logic hiển nhiên phát hiện trong lần rà soát đầu (reopen self-link, thiếu execute grant cho helper RLS, thiếu kiểm tra trạng thái/outcome mới nhất ở review/approve, quyền operator cập nhật transfer).
 - [x] Đã lập đặc tả nghiệp vụ/RPC cho task, public update, quản lý role/policy, liên kết hồ sơ mới và bộ test chấp nhận trong tài liệu bổ sung.
-- [x] Đã viết SQL bổ sung cho quản trị vai trò (sau bootstrap), task, deadline policy, public updates, lookup whitelist và tạo hồ sơ liên quan; SQL nằm trong `docs/technical/report-workflow-supplementary-rpcs-v1.1.sql`.
-- [x] Đã tách SQL lõi ra `supabase/tests/drafts/report_workflow_v1_1_base_draft.sql` để CI chạy trên PostgreSQL biệt lập; đây vẫn là test fixture, chưa phải migration production.
-- [x] RPC `workflow_create_related_report` đã sinh report_code và secret server-side; secret chỉ trả một lần, chỉ lưu SHA-256, không sao chép contact/secret hồ sơ nguồn.
-- [x] CI PostgreSQL 17 biệt lập đã apply base + supplementary SQL draft thành công; smoke tests (rollback audit, tạo hồ sơ liên quan, secret isolation, reopen/reclose), concurrency tests (phân công, đóng hồ sơ, dispatch chuyển cơ quan) và lifecycle draft/sent/cancelled đều pass tại commit `8a2f15c84fda4497c737b194aba41798a9343f99`.
-- [ ] Chưa chạy Supabase Security/Performance Advisors trên môi trường biệt lập; không dùng advisor của project chia sẻ để thay thế.
-- [ ] Chưa gán vai trò cho tài khoản điều hành.
+- [x] SQL bổ sung đã có role management sau bootstrap, task, deadline policy, public updates, public lookup whitelist, related report và operator-only legacy classification.
+- [x] Candidate tổng hợp `docs/technical/report-workflow-v1.1-migration-candidate.sql` gồm một transaction, CI apply thành công trên PostgreSQL 17.
+- [x] Ánh xạ legacy: received→new, verifying→checking, processing→in_progress; resolved/transferred giữ NULL, có RPC phân loại thủ công với reason và audit; các thao tác workflow fail-closed khi status còn NULL.
+- [x] RPC `workflow_create_related_report` sinh report_code/secret server-side; secret trả một lần, chỉ lưu SHA-256, không sao chép contact/secret hồ sơ nguồn.
+- [x] Toàn bộ ma trận 38 tình huống, concurrency tests và backup/restore CI pass tại commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`.
+- [ ] Chưa chạy Supabase Security/Performance Advisors trên Supabase branch/project biệt lập.
+- [ ] Chưa peer-review độc lập toàn bộ SECURITY DEFINER/RLS/grants.
+- [ ] Chưa tạo migration trong `supabase/migrations` bằng Supabase CLI; candidate hiện vẫn ở docs.
+- [ ] Chưa gán vai trò cho tài khoản điều hành; UUID chưa được xác minh và phê duyệt riêng.
 - [ ] Chưa kết nối RPC với giao diện.
 - [ ] Chưa chạy bất kỳ SQL ghi nào lên Supabase project dùng chung.
 - [ ] Chưa triển khai Production.
