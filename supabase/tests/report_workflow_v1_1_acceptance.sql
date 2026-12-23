@@ -25,14 +25,29 @@ begin
   if not exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'
     and report_code='NXS-7777777777' and status='resolved'
     and contact='CONTACT-SENTINEL-7' and lookup_secret_hash=repeat('7',64)
-    and workflow_status is distinct from 'closed') then
-    raise exception 'DATA-01/02 failed: resolved sentinel changed or was auto-closed';
+    and workflow_status is null) then
+    raise exception 'DATA-01/02 failed: resolved sentinel changed or was automatically classified';
   end if;
   if not exists(select 1 from public.reports where id='88888888-8888-4888-8888-888888888888'
     and report_code='NXS-8888888888' and status='transferred'
     and contact='CONTACT-SENTINEL-8' and lookup_secret_hash=repeat('8',64)
-    and workflow_status is distinct from 'closed') then
-    raise exception 'DATA-01/02 failed: transferred sentinel changed or was auto-closed';
+    and workflow_status is null) then
+    raise exception 'DATA-01/02 failed: transferred sentinel changed or was automatically classified';
+  end if;
+  if not exists(select 1 from public.reports where id='12121212-1212-4121-8121-121212121212'
+    and status='received' and workflow_status='new'
+    and contact='CONTACT-SENTINEL-12' and lookup_secret_hash=repeat('1',64)) then
+    raise exception 'DATA-02 failed: received was not mapped to new';
+  end if;
+  if not exists(select 1 from public.reports where id='13131313-1313-4131-8131-131313131313'
+    and status='verifying' and workflow_status='checking'
+    and contact='CONTACT-SENTINEL-13' and lookup_secret_hash=repeat('3',64)) then
+    raise exception 'DATA-02 failed: verifying was not mapped to checking';
+  end if;
+  if not exists(select 1 from public.reports where id='14141414-1414-4141-8141-141414141414'
+    and status='processing' and workflow_status='in_progress'
+    and contact='CONTACT-SENTINEL-14' and lookup_secret_hash=repeat('4',64)) then
+    raise exception 'DATA-02 failed: processing was not mapped to in_progress';
   end if;
 end
 $data_legacy$;
