@@ -154,7 +154,7 @@ begin
   returning id into v_task;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (p_report_id, v_actor, 'task_created',
-          jsonb_build_object('task_id', v_task, 'assignee_id', p_assignee_id));
+          '{}'::jsonb);
   return v_task;
 end;
 $fn$;
@@ -213,8 +213,7 @@ begin
   where id = p_task_id;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (v_task.report_id, v_actor, 'task_status_changed',
-          jsonb_build_object('task_id', p_task_id, 'from', v_task.status,
-                             'to', p_status, 'note', nullif(btrim(p_note), '')));
+          jsonb_build_object('from',v_task.status,'to',p_status,'note',nullif(btrim(p_note),'')));
 end;
 $fn$;
 
@@ -305,7 +304,7 @@ begin
   returning id into v_deadline;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (p_report_id, v_actor, 'deadline_applied',
-          jsonb_build_object('deadline_id', v_deadline, 'due_at', p_due_at, 'policy_id', p_policy_id));
+          jsonb_build_object('due_at',p_due_at));
   return v_deadline;
 end;
 $fn$;
@@ -331,7 +330,7 @@ begin
   returning id into v_id;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (p_report_id, v_actor, 'public_update_drafted',
-          jsonb_build_object('public_update_id', v_id));
+          '{}'::jsonb);
   return v_id;
 end;
 $fn$;
@@ -360,7 +359,7 @@ begin
   where id = p_update_id;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (v_update.report_id, v_actor, 'public_update_published',
-          jsonb_build_object('public_update_id', p_update_id));
+          '{}'::jsonb);
 end;
 $fn$;
 
@@ -391,7 +390,7 @@ begin
   where id = p_update_id;
   insert into public.report_events(report_id, actor_id, event_type, details)
   values (v_update.report_id, v_actor, 'public_update_unpublished',
-          jsonb_build_object('public_update_id', p_update_id, 'reason', btrim(p_reason)));
+          jsonb_build_object('reason',btrim(p_reason)));
 end;
 $fn$;
 
