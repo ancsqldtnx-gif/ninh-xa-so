@@ -333,6 +333,27 @@ end
 $reviewer_closure_visibility$;
 reset role;
 
+-- A reviewer with no review history must not inherit access to a closed case.
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values ('55555555-5555-4555-8555-555555555555','reviewer',true,
+        '11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+set role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',false);
+do $unrelated_reviewer_cannot_read_closure$
+begin
+  if exists(select 1 from public.reports
+      where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
+    or exists(select 1 from public.report_closures
+      where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then
+    raise exception 'PRIV-CLOSURE failed: unrelated reviewer can read a closed case';
+  end if;
+end
+$unrelated_reviewer_cannot_read_closure$;
+reset role;
+update public.user_roles set is_active=false
+where user_id='55555555-5555-4555-8555-555555555555' and role_key='reviewer';
+
 -- Public updates must remain draft until explicitly published.
 select public.workflow_create_public_update(
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Thông tin tiến độ công khai trong môi trường kiểm thử.'
