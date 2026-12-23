@@ -1807,3 +1807,60 @@ footer{font-size:12px}
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit::after{filter:blur(5.5px) drop-shadow(0 0 7px #ffd36b30) drop-shadow(0 0 16px #ffc95a20) drop-shadow(0 0 28px #f5c65c12)}
 }
+
+
+/* Light Trail: one compact gold point with a tapered, fading tail on the
+   existing smallest-circle path. Leave the circle halo and all layout intact. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 326deg,
+    #f5c65c08 332deg,
+    #f5c65c20 340deg,
+    #ffd36b58 347deg,
+    #ffe7a0b8 352deg,
+    #fff4cf 355deg,
+    #ffe7a0 357deg,
+    #ffd36b 359deg,
+    #fff8df 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 6px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 6px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  filter:
+    blur(.7px)
+    drop-shadow(0 0 3px #fff0b8)
+    drop-shadow(0 0 8px #ffd36bba)
+    drop-shadow(0 0 17px #ffc95a70);
+  opacity:.92;
+  transform-origin:center;
+  animation:nx-gold-highlight-spin 16s linear infinite;
+  pointer-events:none;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(.8px)
+      drop-shadow(0 0 3px #fff0b8)
+      drop-shadow(0 0 7px #ffd36b9a)
+      drop-shadow(0 0 14px #ffc95a60);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
+}
