@@ -2005,3 +2005,15 @@ footer{font-size:12px}
     opacity:.48;
   }
 }
+
+
+/* User decision: remove every decorative light effect from the smallest circle.
+   Keep the actual concentric-circle artwork and all unrelated NX effects intact. */
+.hero.hero-slogan-clean .nx-orbit,
+.hero.hero-slogan-clean .nx-orbit::before,
+.hero.hero-slogan-clean .nx-orbit::after{
+  display:none!important;
+  animation:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
