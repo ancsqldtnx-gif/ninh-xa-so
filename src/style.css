@@ -2414,3 +2414,31 @@ footer{font-size:12px}
   .workflow-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .workflow-subtabs button{min-width:0;padding:8px 9px;overflow-wrap:anywhere}
 }
+
+
+/* Read-only bridge from the existing inbox into the workflow UI preview. */
+.workflow-case-context{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);
+  gap:12px;
+  align-items:center;
+  margin:12px 0 16px;
+  padding:14px 16px;
+  border:1px solid #dfe6f2;
+  border-radius:12px;
+  background:#f8faff;
+}
+.workflow-case-summary{display:flex;flex-direction:column;gap:5px;min-width:0}
+.workflow-case-summary>span{color:#7485a4;font-size:9px;font-weight:900;letter-spacing:.55px}
+.workflow-case-summary strong{color:#2d477e;font-size:15px;overflow-wrap:anywhere}
+.workflow-case-summary small{color:#748096;font-size:10px;line-height:1.6}
+.workflow-case-picker{display:flex;flex-direction:column;gap:6px;color:#66738a;font-size:10px;font-weight:700}
+.workflow-case-picker select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #d9e1ed;border-radius:8px;background:#fff;color:#3d4b63;font:inherit;font-size:11px}
+.workflow-data-limit{grid-column:1/-1;margin:0;color:#8a95a8;font-size:9px;line-height:1.55}
+.workflow-case-empty{display:block;color:#8993a4;font-size:11px}
+.workflow-selected-case-line{margin:0 0 14px;padding:10px 12px;border-left:3px solid #8298cc;border-radius:0 8px 8px 0;background:#f7f9fd;color:#69768b;font-size:11px;line-height:1.6}
+.workflow-selected-case-line strong{color:#344d83}
+@media(max-width:640px){
+  .workflow-case-context{grid-template-columns:1fr}
+  .workflow-data-limit{grid-column:auto}
+}

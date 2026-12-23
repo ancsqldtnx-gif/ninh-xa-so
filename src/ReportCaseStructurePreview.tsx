@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { statusLabels, type Report, type ReportStatus } from './lib'
+
+type PreviewReport = Pick<Report, 'id' | 'report_code' | 'category' | 'status' | 'created_at'>
 
 type PreviewTab = 'overview' | 'assignment' | 'transfer' | 'audit' | 'roles' | 'reports' | 'settings'
 
@@ -52,8 +55,28 @@ const transferStates = [
   { key: 'cancelled', label: 'Đã hủy' }
 ]
 
-export default function ReportCaseStructurePreview() {
+export default function ReportCaseStructurePreview({ reports = [] }: { reports?: PreviewReport[] }) {
   const [tab, setTab] = useState<PreviewTab>('overview')
+  const [selectedReportId, setSelectedReportId] = useState('')
+
+  useEffect(() => {
+    if (!reports.length) {
+      setSelectedReportId('')
+      return
+    }
+    if (!reports.some(report => report.id === selectedReportId)) {
+      setSelectedReportId(reports[0].id)
+    }
+  }, [reports, selectedReportId])
+
+  const selectedReport = reports.find(report => report.id === selectedReportId) ?? reports[0] ?? null
+  const legacyStatusCounts: { status: ReportStatus; count: number }[] = [
+    { status: 'received', count: reports.filter(report => report.status === 'received').length },
+    { status: 'verifying', count: reports.filter(report => report.status === 'verifying').length },
+    { status: 'processing', count: reports.filter(report => report.status === 'processing').length },
+    { status: 'resolved', count: reports.filter(report => report.status === 'resolved').length },
+    { status: 'transferred', count: reports.filter(report => report.status === 'transferred').length }
+  ]
   const [assignmentView, setAssignmentView] = useState<'assignments' | 'tasks' | 'results'>('assignments')
   const [transferView, setTransferView] = useState<'active' | 'history' | 'overdue'>('active')
   const [auditView, setAuditView] = useState<'internal' | 'citizen'>('internal')
@@ -69,8 +92,24 @@ export default function ReportCaseStructurePreview() {
     </div>
 
     <div className="workflow-preview-notice" role="note">
-      Đây là giao diện xem trước trên Preview. Chưa gọi RPC, chưa đọc hoặc ghi dữ liệu workflow, không tạo hồ sơ giả và không thay đổi cơ sở dữ liệu dùng chung. Chỉ kết nối sau khi migration được phê duyệt ở môi trường phù hợp.
+      Đây là giao diện xem trước trên Preview. Danh sách hồ sơ bên dưới lấy từ hộp thư quản trị hiện có; không truy vấn bảng workflow, không gọi RPC và không ghi dữ liệu. Các thao tác nghiệp vụ chỉ mở sau khi migration được phê duyệt riêng.
     </div>
+
+    {selectedReport ? <div className="workflow-case-context">
+      <div className="workflow-case-summary">
+        <span>HỒ SƠ ĐANG CHỌN · DỮ LIỆU HIỆN CÓ</span>
+        <strong>{selectedReport.report_code}</strong>
+        <small>{selectedReport.category} · {statusLabels[selectedReport.status]} · {new Date(selectedReport.created_at).toLocaleString('vi-VN')}</small>
+      </div>
+      <label className="workflow-case-picker">Chọn hồ sơ
+        <select value={selectedReport.id} onChange={event => setSelectedReportId(event.target.value)}>
+          {reports.map(report => <option value={report.id} key={report.id}>{report.report_code} · {report.category}</option>)}
+        </select>
+      </label>
+      <p className="workflow-data-limit">Đang hiển thị {reports.length} hồ sơ đã tải từ hộp thư (truy vấn hiện giới hạn 200 hồ sơ, chưa có phân trang đầy đủ). Số liệu dưới đây chỉ phản ánh danh sách đã tải.</p>
+    </div> : <div className="workflow-case-context workflow-case-empty">
+      Chưa có hồ sơ trong danh sách đã tải. Hãy quay lại hộp thư và làm mới danh sách.
+    </div>}
 
     <nav className="workflow-preview-tabs" role="tablist" aria-label="Các phân hệ điều hành nghiệp vụ">
       {tabs.map(item => <button
@@ -85,12 +124,12 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'overview' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-kpis">
-        <div><span>Tổng hồ sơ</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-        <div><span>Chờ phân công</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-        <div><span>Đang xử lý</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-        <div><span>Chờ phản hồi / quá hạn</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
+        <div><span>Hồ sơ đã tải</span><strong>{reports.length}</strong><small>Dữ liệu hộp thư hiện có</small></div>
+        <div><span>Hồ sơ có workflow</span><strong>—</strong><small>Chưa kết nối backend</small></div>
+        <div><span>Đang xử lý theo workflow</span><strong>—</strong><small>Không suy diễn từ trạng thái cũ</small></div>
+        <div><span>Chờ cơ quan / quá hạn</span><strong>—</strong><small>Chưa có dữ liệu workflow</small></div>
       </div>
-      <div className="workflow-preview-section-title"><div><h3>Hàng đợi điều hành</h3><p>Các trạng thái vận hành tách biệt; chuyển cơ quan không đồng nghĩa hồ sơ đã kết thúc.</p></div></div>
+      <div className="workflow-preview-section-title"><div><h3>Hàng đợi điều hành</h3><p>Các trạng thái vận hành tách biệt; chuyển cơ quan không đồng nghĩa hồ sơ đã kết thúc. Số lượng chỉ hiển thị sau khi kết nối workflow.</p></div></div>
       <div className="workflow-queue-grid">
         {queues.map(item => <article className="workflow-queue-card" key={item.key}>
           <span className="workflow-queue-key">{item.key}</span>
@@ -111,6 +150,7 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'assignment' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Phân công và xử lý</h3><p>Quản lý trách nhiệm, nhiệm vụ, thời hạn và đầu ra trên cùng một hồ sơ.</p></div></div>
+      {selectedReport && <div className="workflow-selected-case-line">Hồ sơ đang xem: <strong>{selectedReport.report_code}</strong> · {selectedReport.category} · {statusLabels[selectedReport.status]}</div>}
       <nav className="workflow-subtabs" role="tablist" aria-label="Phân hệ phân công và xử lý">
         <button type="button" role="tab" aria-selected={assignmentView === 'assignments'} className={assignmentView === 'assignments' ? 'active' : ''} onClick={() => setAssignmentView('assignments')}>Phân công</button>
         <button type="button" role="tab" aria-selected={assignmentView === 'tasks'} className={assignmentView === 'tasks' ? 'active' : ''} onClick={() => setAssignmentView('tasks')}>Nhiệm vụ</button>
@@ -139,6 +179,7 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'transfer' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Chuyển cơ quan và theo dõi phản hồi</h3><p>Hồ sơ vẫn nằm trong hệ thống theo dõi của TDP sau khi chuyển đến cơ quan có thẩm quyền.</p></div></div>
+      {selectedReport && <div className="workflow-selected-case-line">Hồ sơ đang xem: <strong>{selectedReport.report_code}</strong> · {selectedReport.category} · {statusLabels[selectedReport.status]}</div>}
       <div className="workflow-transfer-states">
         {transferStates.map((state, index) => <div className="workflow-transfer-state" key={state.key}>
           <span>{String(index + 1).padStart(2, '0')}</span><strong>{state.label}</strong><small>{state.key}</small>
@@ -160,6 +201,7 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'audit' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Nhật ký và kiểm tra</h3><p>Tách nhật ký nội bộ khỏi các mốc tiến độ được phép công khai cho người phản ánh.</p></div></div>
+      {selectedReport && <div className="workflow-selected-case-line">Hồ sơ đang xem: <strong>{selectedReport.report_code}</strong> · {statusLabels[selectedReport.status]}</div>}
       <nav className="workflow-subtabs" role="tablist" aria-label="Phân loại nhật ký">
         <button type="button" role="tab" aria-selected={auditView === 'internal'} className={auditView === 'internal' ? 'active' : ''} onClick={() => setAuditView('internal')}>Nhật ký nội bộ</button>
         <button type="button" role="tab" aria-selected={auditView === 'citizen'} className={auditView === 'citizen' ? 'active' : ''} onClick={() => setAuditView('citizen')}>Tiến độ công khai</button>
@@ -209,9 +251,10 @@ export default function ReportCaseStructurePreview() {
     {tab === 'reports' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Báo cáo và thống kê</h3><p>Thống kê phục vụ điều hành, không tự suy diễn kết luận về trách nhiệm hay vi phạm.</p></div></div>
       <div className="workflow-report-grid">
-        {['Tiếp nhận theo thời gian','Hồ sơ theo lĩnh vực','Tiến độ xử lý','Hồ sơ chờ cơ quan phản hồi','Hồ sơ đến hạn / quá hạn','Kết quả kiểm tra và kết thúc'].map(label => <article className="workflow-report-card" key={label}><span>{label}</span><strong>—</strong><small>Chưa có dữ liệu</small></article>)}
+        <article className="workflow-report-card"><span>Hồ sơ trong danh sách đã tải</span><strong>{reports.length}</strong><small>Tối đa 200 hồ sơ, chưa phân trang</small></article>
+        {legacyStatusCounts.map(item => <article className="workflow-report-card" key={item.status}><span>{statusLabels[item.status]} · trạng thái cũ</span><strong>{item.count}</strong><small>Dữ liệu hiện có, không phải workflow state</small></article>)}
       </div>
-      <div className="workflow-preview-rule"><strong>Phạm vi báo cáo</strong><p>Báo cáo sẽ có bộ lọc thời gian, lĩnh vực, trạng thái và đơn vị phối hợp. Chỉ hiển thị số liệu được phép; không công khai thông tin định danh người phản ánh.</p></div>
+      <div className="workflow-preview-rule"><strong>Giới hạn số liệu</strong><p>Đây là số lượng theo trạng thái legacy trên danh sách tối đa 200 hồ sơ đã tải. Không suy diễn trạng thái mới, thời hạn hoặc kết quả workflow khi backend chưa được kết nối.</p></div>
     </div>}
 
     {tab === 'settings' && <div className="workflow-preview-body" role="tabpanel">
