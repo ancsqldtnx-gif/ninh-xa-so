@@ -180,10 +180,15 @@ begin
     raise exception 'Insufficient workflow permission' using errcode = '42501';
   end if;
 
-  select * into v_task from public.report_tasks where id = p_task_id for update;
+  -- All case-scoped writes lock report first, then the child record.
+  select report_id into v_task.report_id from public.report_tasks where id = p_task_id;
   if not found then raise exception 'Task not found' using errcode = 'P0002'; end if;
   perform 1 from public.reports where id = v_task.report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+  select * into v_task from public.report_tasks where id = p_task_id for update;
+  if not found or v_task.report_id is null then
+    raise exception 'Task not found or changed' using errcode = 'P0002';
+  end if;
   if not v_operator and v_task.assignee_id <> v_actor then
     raise exception 'Task is not assigned to current user' using errcode = '42501';
   end if;
@@ -427,7 +432,7 @@ begin
   perform 1 from public.reports where id = p_source_report_id for update;
   if not found then raise exception 'Source report not found' using errcode = 'P0002'; end if;
 
-  if p_category not in (
+  if p_category is null or p_category not in (
     'An ninh, trật tự','Phòng cháy, chữa cháy','Vệ sinh môi trường',
     'Trật tự đô thị','Giao thông','Đường, điện, thoát nước','Khác'
   ) then
