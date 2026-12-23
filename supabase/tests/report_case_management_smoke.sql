@@ -11,8 +11,7 @@ values ('NXS-CA5E000001','Vệ sinh môi trường',
         'Dữ liệu giả lập phục vụ kiểm thử quy trình phản ánh dân sinh.',
         'Điểm thử nghiệm xóm 11','test@example.invalid')
 on conflict (report_code) do nothing;
-create temp table case_test_ids as
-select id as report_id from public.reports where report_code='NXS-CA5E000001';
+select set_config('test.report_id',(select id::text from public.reports where report_code='NXS-CA5E000001'),true);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
@@ -22,29 +21,29 @@ values ('33333333-3333-4333-8333-333333333333','Cán bộ thử nghiệm','assig
 on conflict (id) do nothing;
 
 select public.assign_report_case(
-  (select report_id from case_test_ids),
+  current_setting('test.report_id')::uuid,
   '33333333-3333-4333-8333-333333333333',
   now() + interval '1 day',
   'Phân công giả lập'
 );
 select public.record_report_transfer(
-  (select report_id from case_test_ids),
+  current_setting('test.report_id')::uuid,
   'Cơ quan tiếp nhận thử nghiệm',
   'TEST-001',
   now() + interval '3 days'
 );
 select public.transition_report_case(
-  (select report_id from case_test_ids),
+  current_setting('test.report_id')::uuid,
   'awaiting_authority',
   'Chờ cơ quan phản hồi',
   'Dữ liệu giả lập'
 );
 select public.record_authority_response(
-  (select id from public.report_transfers where report_id=(select report_id from case_test_ids) order by sent_at desc limit 1),
+  (select id from public.report_transfers where report_id=current_setting('test.report_id')::uuid order by sent_at desc limit 1),
   'Cơ quan thử nghiệm đã gửi phản hồi giả lập.'
 );
 select public.transition_report_case(
-  (select report_id from case_test_ids),
+  current_setting('test.report_id')::uuid,
   'review_pending',
   'Chuyển lãnh đạo kiểm tra',
   'Đã có phản hồi giả lập'
@@ -53,7 +52,7 @@ do $close_guard$
 begin
   begin
     perform public.transition_report_case(
-      (select report_id from case_test_ids),
+      current_setting('test.report_id')::uuid,
       'completed',
       'Thử đóng trực tiếp',
       'Không được phép bỏ qua bước duyệt.'
@@ -65,7 +64,7 @@ begin
 end
 $close_guard$;
 select public.review_report_case(
-  (select report_id from case_test_ids),
+  current_setting('test.report_id')::uuid,
   'approve_close',
   'Đã kiểm tra tài liệu giả lập; duyệt hoàn tất theo dõi.'
 );
@@ -75,7 +74,7 @@ reset role;
 do $assert$
 declare rid uuid;
 begin
-  select report_id into rid from case_test_ids;
+  rid := current_setting('test.report_id')::uuid;
   if (select status from public.reports where id=rid) <> 'completed' then
     raise exception 'case must finish in completed state';
   end if;
