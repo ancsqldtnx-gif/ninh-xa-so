@@ -408,6 +408,17 @@ begin
     raise exception 'PRIV-01 failed: unexpected public lookup return signature: %',v_result;
   end if;
   -- AUTH-01 executes real SELECTs as anon and verifies RLS exposes no internal rows.
+  if has_table_privilege('anon','public.reports','SELECT') then
+    raise exception 'PRIV-05 diagnostic: reports_acl=%, anon_role=(superuser %, inherit %), anon_memberships=%',
+      (select relacl from pg_class where oid='public.reports'::regclass),
+      (select rolsuper from pg_roles where rolname='anon'),
+      (select rolinherit from pg_roles where rolname='anon'),
+      (select coalesce(string_agg(parent.rolname,','),'none')
+       from pg_auth_members m
+       join pg_roles member on member.oid=m.member
+       join pg_roles parent on parent.oid=m.roleid
+       where member.rolname='anon');
+  end if;
 end
 $priv01_05$;
 
