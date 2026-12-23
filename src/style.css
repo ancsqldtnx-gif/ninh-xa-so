@@ -1217,3 +1217,36 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
 }
+
+
+/* Add a continuous soft gold halo behind the smallest circle while keeping
+   the moving gold highlight on top of the same circular path. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg 310deg,
+      #f2c45d08 316deg,
+      #f2c45d20 323deg,
+      #f3c85c48 330deg,
+      #ffd36b9a 337deg,
+      #fff8d8 340deg,
+      #ffd36b9a 343deg,
+      #f0bd4f62 349deg,
+      #f3c85c20 356deg,
+      transparent 360deg
+    ),
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 7px),
+      #f5c65c24 calc(100% - 5px),
+      #ffd36b48 calc(100% - 3px),
+      #f5c65c30 calc(100% - 1px),
+      transparent 100%
+    );
+  filter:
+    drop-shadow(0 0 5px #ffd36b90)
+    drop-shadow(0 0 11px #f5c65c70)
+    drop-shadow(0 0 22px #f5c65c42)
+    drop-shadow(0 0 34px #f5c65c20);
+}
