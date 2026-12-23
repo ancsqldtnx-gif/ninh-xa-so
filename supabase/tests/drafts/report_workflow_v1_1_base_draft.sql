@@ -555,7 +555,7 @@ begin
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from not in ('new','checking','awaiting_assignment','in_progress') then
+  if v_from is null or v_from not in ('new','checking','awaiting_assignment','in_progress') then
     raise exception 'Report cannot be transferred in its current state' using errcode='22023';
   end if;
   if p_agency_name is null or char_length(btrim(p_agency_name)) not between 2 and 240 then
