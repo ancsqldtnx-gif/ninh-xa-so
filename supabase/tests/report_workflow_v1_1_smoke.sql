@@ -28,6 +28,57 @@ values
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','NXS-BBBB000002','Khác','Nội dung phản ánh kiểm thử chéo hồ sơ đủ độ dài.','Khu vực kiểm thử B',null,repeat('b',64))
 on conflict (id) do nothing;
 
+insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
+values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','NXS-DDDD000004','Khác',
+        'Hồ sơ kiểm thử rollback khi nhật ký không ghi được.','Khu vực kiểm thử D',repeat('d',64))
+on conflict (id) do nothing;
+
+-- If the mandatory audit insert fails, the business mutation must roll back atomically.
+create or replace function public.ci_fail_assigned_event()
+returns trigger language plpgsql set search_path = ''
+as $trigger$
+begin
+  if new.event_type = 'assigned' then
+    raise exception 'forced audit failure for CI' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$trigger$;
+create trigger ci_fail_assigned_event
+before insert on public.report_events
+for each row execute function public.ci_fail_assigned_event();
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $rollback$
+begin
+  begin
+    perform public.workflow_assign_report(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      '22222222-2222-4222-8222-222222222222','must rollback when audit fails'
+    );
+    raise exception 'AUDIT-ROLLBACK-01 failed: assignment succeeded despite audit failure';
+  exception when raise_exception then
+    if sqlerrm not like 'forced audit failure%' then raise; end if;
+  end;
+end
+$rollback$;
+reset role;
+drop trigger ci_fail_assigned_event on public.report_events;
+drop function public.ci_fail_assigned_event();
+do $rollback_check$
+begin
+  if exists(select 1 from public.report_assignments
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') then
+    raise exception 'AUDIT-ROLLBACK-02 failed: assignment row survived audit failure';
+  end if;
+  if (select workflow_status from public.reports
+      where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> 'new' then
+    raise exception 'AUDIT-ROLLBACK-03 failed: report state survived audit failure';
+  end if;
+end
+$rollback_check$;
+
 -- Authenticated account without any workflow role cannot invoke a business RPC.
 set role authenticated;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',false);
