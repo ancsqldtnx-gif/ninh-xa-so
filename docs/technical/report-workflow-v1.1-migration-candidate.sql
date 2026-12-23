@@ -16,6 +16,51 @@ begin
   end if;
 end $$;
 
+-- 0.1. Harden existing public functions without changing their response contract.
+-- The secret-gated citizen lookup implementation stays in the non-exposed internal schema.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $fn$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$fn$;
+
+create or replace function ninh_xa_internal.lookup_report_status(
+  p_report_code text, p_secret_hash text
+) returns table(report_code text, status text, updated_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $fn$
+  select r.report_code, r.status, r.updated_at
+  from public.reports r
+  where r.report_code = upper(btrim(p_report_code))
+    and r.lookup_secret_hash = lower(btrim(p_secret_hash))
+  limit 1;
+$fn$;
+
+revoke all on function ninh_xa_internal.lookup_report_status(text,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.lookup_report_status(text,text) to anon, authenticated;
+
+create or replace function public.lookup_report_status(
+  p_report_code text, p_secret_hash text
+) returns table(report_code text, status text, updated_at timestamptz)
+language sql
+stable
+security invoker
+set search_path = ''
+as $wrapper$
+  select * from ninh_xa_internal.lookup_report_status($1,$2);
+$wrapper$;
+
+revoke all on function public.lookup_report_status(text,text) from public, anon, authenticated;
+grant execute on function public.lookup_report_status(text,text) to anon, authenticated;
+
 -- 1. Workflow state độc lập, nullable cho hồ sơ cũ.
 alter table public.reports
   add column if not exists workflow_status text;
