@@ -255,7 +255,7 @@ do $state01_06$
 begin
   begin
     perform public.workflow_assign_report(
-      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
       '22222222-2222-4222-8222-222222222222','closed report assignment'
     );
     raise exception 'STATE-01 failed: closed report assigned';
@@ -598,11 +598,11 @@ on conflict (user_id,role_key) do update set is_active=true;
 insert into public.reports(
   id,report_code,category,description,location_text,lookup_secret_hash,workflow_status
 ) values
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','NXS-8888888881','Khác',
+  ('f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1','NXS-8888888891','Khác',
    'Hồ sơ mới chưa phân công cho PRIV-08.','Khu vực kiểm thử intake 1',repeat('a',64),'new'),
-  ('abababab-abab-4bab-8bab-abababababab','NXS-8888888882','Khác',
+  ('f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2','NXS-8888888892','Khác',
    'Hồ sơ đã đóng cho PRIV-08.','Khu vực kiểm thử intake 2',repeat('b',64),'closed'),
-  ('acacacac-acac-4cac-8cac-acacacacacac','NXS-8888888883','Khác',
+  ('f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3','NXS-8888888893','Khác',
    'Hồ sơ đang xử lý cho PRIV-08.','Khu vực kiểm thử intake 3',repeat('c',64),'in_progress');
 
 set role authenticated;
@@ -610,16 +610,16 @@ select set_config('request.jwt.claim.sub','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
 do $priv08_intake$
 begin
   if not exists(select 1 from public.reports
-    where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    where id='f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1'
       and workflow_status='new') then
     raise exception 'PRIV-08 failed: intake cannot read a new unassigned case';
   end if;
   if exists(select 1 from public.reports
-    where id='abababab-abab-4bab-8bab-abababababab') then
+    where id='f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2') then
     raise exception 'PRIV-08 failed: intake can read a closed case';
   end if;
   if exists(select 1 from public.reports
-    where id='acacacac-acac-4cac-8cac-acacacacacac') then
+    where id='f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3') then
     raise exception 'PRIV-08 failed: intake can read a case already in processing';
   end if;
 end
