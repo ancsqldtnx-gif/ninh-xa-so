@@ -35,7 +35,7 @@ Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập c
 
 ### Các giới hạn phải giữ trước khi bật workflow thật
 
-- File migration định dạng chính thức `supabase/migrations/20261223105214_report_workflow_v1_1.sql` đã được commit và CI áp dụng trực tiếp trên Supabase local cô lập; chưa chạy trên Supabase dùng chung.
+- Migration workflow V1.1 vẫn là candidate review-only tại `docs/technical/report-workflow-v1.1-migration-candidate.sql`; không có file workflow trong `supabase/migrations`. CI áp dụng candidate trực tiếp trên Supabase local biệt lập.
 - Chưa bootstrap vai trò cho tài khoản thật; quyết định hiện tại vẫn là một tài khoản operator + reviewer. Chưa tự gán system_admin.
 - UI workflow chưa kết nối RPC. Bước kế tiếp là tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC trên Preview để anh duyệt; chỉ bật nghiệp vụ sau khi có phê duyệt riêng cho migration trên môi trường dùng chung.
 - `contact` hiện là cột đọc được bởi người dùng có quyền xem hồ sơ; trước khi mở rộng nhiều tài khoản, cần quyết định có giới hạn riêng thông tin liên hệ theo vai trò hay không.
@@ -276,7 +276,7 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 - Smoke test và 49-case acceptance: success; bổ sung kiểm tra reviewer không có lịch sử không được xem hồ sơ đã đóng.
 - Concurrency tests: success.
 - Backup/restore pre-workflow và post-workflow snapshots: success.
-- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, áp dụng trực tiếp file migration đã commit `20261223105214_report_workflow_v1_1.sql`, Data API isolation, smoke, 49-case acceptance, concurrency, backup/restore và Advisors.
+- Supabase local stack integration: success; candidate review-only được áp dụng trực tiếp trên local stack, gồm Data API isolation, smoke, 49-case acceptance, concurrency, backup/restore và Advisors.
 - Advisors trả về `No issues found`.
 - Preview deployment run `51318020109`: success. Có thay đổi giao diện cấu trúc quản trị ở chế độ xem trước; chưa tích hợp RPC hoặc thao tác ghi nghiệp vụ.
 
@@ -333,5 +333,5 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 - Rà soát tĩnh 32 hàm SECURITY DEFINER trong candidate: tất cả có `SET search_path = ''`; đều có lệnh revoke quyền mặc định khỏi PUBLIC/anon/authenticated trước khi cấp quyền cần thiết. Đây là kiểm tra tĩnh bổ sung, không thay thế peer-review độc lập.
 - Supabase local integration run `51321931403` trên commit `88e9b4975ee4003e46ffb409dda4c673eca76110`: hoàn tất thành công; 49-case acceptance, concurrency, backup/restore, one-time bootstrap và Advisors đều đạt; Advisors trả `No issues found`.
 - Giao diện Preview mới: giữ nguyên 3 tab quản trị cấp cao `Hộp thư phản ánh`, `Quản trị bảng tin`, `Kênh liên hệ`; trong Hộp thư thêm điều hướng nhóm Điều hành nghiệp vụ (5 mục) và Quản trị hệ thống (3 mục). Các mục ngoài Hộp thư hiện chỉ là cấu trúc xem trước, không gọi RPC và không ghi dữ liệu. Đã thêm nút đăng xuất dùng được ở mọi mục.
-- Lần build đầu phát hiện lỗi JSX và lỗi tên trường mô tả trong component mới; đã sửa. Build hiện tại của Preview xác nhận component biên dịch thành công. Một lần deploy chưa hoàn tất do bước dựng bản phát hành trước lấy commit cha còn lỗi; đang chạy lại trên commit có cha đã sửa.
+- Lần build đầu phát hiện lỗi JSX và lỗi tên trường mô tả trong component mới; đã sửa. Build current bundle đã thành công ở run deployment trước, nhưng bước build commit cha cũng phát hiện lỗi JSX ở snapshot trước khi sửa. Đã sửa tiếp; commit kế tiếp sẽ kiểm tra lại cả current bundle và compatibility bundle.
 - Supabase dùng chung và Production vẫn chưa bị thay đổi. Việc xử lý ACL live cần migration đã được chủ dự án phê duyệt; không tự ý chạy GRANT/REVOKE trên project dùng chung.
