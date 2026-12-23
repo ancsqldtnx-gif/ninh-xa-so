@@ -239,9 +239,9 @@ begin
     raise exception 'AUTH-11 failed: processor updated agency follow-up task';
   exception when insufficient_privilege then null;
   end;
-  if (select status from public.report_tasks
-      where id=current_setting('nx.auth11_agency_task')::uuid) <> 'open' then
-    raise exception 'AUTH-11 failed: denied agency task update changed state';
+  if exists(select 1 from public.report_tasks
+      where id=current_setting('nx.auth11_agency_task')::uuid) then
+    raise exception 'AUTH-11 failed: processor can read agency_followup task without coordinator role';
   end if;
 end
 $auth11_agency$;
@@ -262,15 +262,30 @@ begin
     raise exception 'AUTH-11 failed: coordinator updated processing task';
   exception when insufficient_privilege then null;
   end;
-  if (select status from public.report_tasks
-      where id=current_setting('nx.auth11_processing_task')::uuid) <> 'open' then
-    raise exception 'AUTH-11 failed: denied processing task update changed state';
+  if exists(select 1 from public.report_tasks
+      where id=current_setting('nx.auth11_processing_task')::uuid) then
+    raise exception 'AUTH-11 failed: coordinator can read processing task without processor role';
   end if;
 end
 $auth11_processing$;
 reset role;
 update public.user_roles set is_active=true
 where user_id='77777777-7777-4777-8777-777777777777' and role_key='processor';
+
+-- Verify task state as operator, not as the now-unprivileged assignee whose row may be hidden by RLS.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $auth11_state$
+begin
+  if (select status from public.report_tasks
+      where id=current_setting('nx.auth11_agency_task')::uuid) is distinct from 'open'
+     or (select status from public.report_tasks
+      where id=current_setting('nx.auth11_processing_task')::uuid) is distinct from 'open' then
+    raise exception 'AUTH-11 failed: denied task update changed persisted status';
+  end if;
+end
+$auth11_state$;
+reset role;
 
 -- AUTH-04: processor cannot assign a report.
 set role authenticated;
@@ -981,8 +996,7 @@ begin
     or not exists(select 1 from public.report_tasks where task_type='agency_followup' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
     or not exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
     or exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
-    or exists(select 1 from public.report_reviews v join public.report_outcomes o on o.id=v.outcome_id
-      where o.submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_reviews where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
     or exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
     or not exists(select 1 from public.report_events where event_type='priv11_actor_event') then
     raise exception 'PRIV-11 failed: coordinator-only visibility scope is incorrect';
@@ -1002,7 +1016,7 @@ begin
     or exists(select 1 from public.report_tasks where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
     or exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
     or exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
-    or exists(select 1 from public.report_reviews where reviewer_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_reviews where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
     or exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
     or exists(select 1 from public.report_events where event_type='priv11_actor_event')
     or exists(select 1 from public.report_public_updates where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1') then

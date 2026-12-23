@@ -199,7 +199,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | AUTH-08 | bật require_distinct_closure_actors, cùng user review/approve | Bị từ chối |
 | AUTH-09 | user cố ghi trực tiếp user_roles | Bị từ chối |
 | AUTH-10 | user cố gọi private helper qua PostgREST | Bị từ chối |
-| AUTH-11 | processor cập nhật agency_followup sau khi mất vai trò điều phối; coordinator cập nhật processing sau khi mất vai trò xử lý | Cả hai bị từ chối; task không đổi trạng thái |
+| AUTH-11 | processor cập nhật/đọc agency_followup khi mất vai trò điều phối; coordinator cập nhật/đọc processing khi mất vai trò xử lý | Cả hai bị từ chối và không nhìn thấy task sai vai trò; operator xác nhận trạng thái lưu vẫn open |
 | SECURITY-01 | public wrapper không SECURITY DEFINER; implementation đặc quyền ở schema nội bộ; ACL đúng whitelist | public wrapper invoker; nội bộ không expose; chỉ anon/authenticated được gọi đúng hàm theo whitelist |
 | SECURITY-02 | system_admin gọi RPC nghiệp vụ operator; operator gọi RPC quản trị vai trò | Cả hai đều bị từ chối |
 | STATE-01 | phân công report đã closed | Bị từ chối |
