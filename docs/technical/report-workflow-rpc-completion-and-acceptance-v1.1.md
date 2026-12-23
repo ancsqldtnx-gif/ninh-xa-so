@@ -1,12 +1,12 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
-## Kết quả CI và Preview mới nhất — 23/12/2026, 11:02 UTC
+## Kết quả CI và Preview mới nhất — 23/12/2026, 11:15 UTC
 
-Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: cả ba job đều thành công:
+Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 48-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- PostgreSQL migration test: success; 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
 - Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 48-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
-- Preview deployment: success ở run `51315718768`.
+- Preview deployment: success ở run `51318020109`.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
 
@@ -39,6 +39,7 @@ Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập c
 - Quyền vai trò hiện được thực thi bằng các kiểm tra role trong RLS/RPC; chưa có bảng `role_permissions` cho phép cấu hình quyền động. Không được làm giao diện giả định có thể chỉnh ma trận quyền cho đến khi thiết kế này được quyết định.
 - `admin_members` hiện vừa là cổng vào trang quản trị ở frontend, vừa được RLS coi là nhóm legacy có quyền đọc toàn bộ hồ sơ. Không thêm nhân sự có vai trò hạn chế vào `admin_members`; trước khi mở rộng nhiều tài khoản phải tách quyền vào trang quản trị khỏi quyền đọc hồ sơ, chuyển frontend sang kiểm tra `user_roles` và loại bỏ bypass legacy sau khi bootstrap/đối soát an toàn.
 - Cần chốt biện pháp rate-limit riêng cho tiếp nhận/tra cứu công khai trước khi mở rộng tải thật.
+- `deadline_policies.duration_hours` hiện chưa được dùng để tự tính hoặc giới hạn `p_due_at`; RPC vẫn nhận hạn cụ thể do operator truyền vào. Cần chốt đây là hạn mặc định hay mức trần, và khi operator vượt chính sách có bắt buộc lý do hay không, trước khi dùng SLA thật.
 - Chưa có kiểm thử E2E UI với backend workflow thật; CI hiện chứng minh migration và quyền trong môi trường biệt lập, không chứng minh luồng người dùng đã hoạt động với Supabase dùng chung.
 
 ## Cập nhật cổng bảo mật RLS và Advisors — 23/12/2026
@@ -79,7 +80,7 @@ Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, 
 
 - Acceptance nền: 38 kiểm tra.
 - Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp), PRIV-11 (thu hồi quyền đọc theo role), STATE-11 (chặn đóng khi còn task), STATE-12 (chặn deadline cho hồ sơ đã đóng), AUTH-11 (đối chiếu vai trò với loại task).
-- Tổng hiện tại: 49 kiểm tra có nhãn; cả 48 đều đạt trên run `51315718705`, bao gồm AUTH-11.
+- Tổng hiện tại: 49 kiểm tra có nhãn; cả 49 đều đạt trên run `51318020104`, bao gồm AUTH-11 và PRIV-11.
 
 Các lỗi trước đây đã được xử lý:
 - PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
@@ -253,28 +254,28 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 - [x] SQL RPC bổ sung đã được implement trong migration candidate.
 - [x] Candidate tổng hợp chạy trong một transaction trên PostgreSQL 17 CI biệt lập.
-- [x] 48 kiểm tra acceptance có nhãn đều pass.
+- [x] 49 kiểm tra acceptance có nhãn đều pass.
 - [x] Kiểm thử concurrency cho phân công, đóng hồ sơ, chuyển cơ quan và gửi outcome pass.
 - [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng pass.
 - [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
 - [x] Supabase local Security/Performance Advisors: `No issues found`.
-- [ ] Peer-review độc lập bởi một reviewer khác chưa được thực hiện; không tự coi CI là peer-review.
+- [ ] Peer-review độc lập bởi một reviewer khác chưa được thực hiện; không tự coi CI và rà soát nội bộ là peer-review.
 - [x] File migration định dạng Supabase `20261223105214_report_workflow_v1_1.sql` đã được commit; CI kiểm thử chính file này trong Supabase local cô lập.
 - [ ] Xác minh Auth UUID của tài khoản điều hành và bootstrap vai trò theo phê duyệt riêng; chưa tự gán `system_admin`.
-- [ ] Tích hợp RPC vào UI Preview, thay các thao tác ghi trạng thái legacy bằng RPC và kiểm thử end-to-end.
+- [ ] Kết nối 7 phân hệ UI Preview với RPC thật, thay các thao tác ghi trạng thái legacy bằng RPC và kiểm thử end-to-end.
 - [ ] Anh duyệt riêng bản migration cuối và thời điểm triển khai lên Supabase dùng chung.
 
 ### 6.1. Kết quả kiểm thử đã xác minh
 
-Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`:
+Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 - Build/typecheck và Cloudflare Worker dry-run: success.
 - PostgreSQL 17 migration test: success.
-- Smoke test và 48-case acceptance: success.
+- Smoke test và 49-case acceptance: success; bổ sung kiểm tra reviewer không có lịch sử không được xem hồ sơ đã đóng.
 - Concurrency tests: success.
 - Backup/restore pre-workflow và post-workflow snapshots: success.
-- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, áp dụng trực tiếp file migration đã commit `20261223105214_report_workflow_v1_1.sql`, Data API isolation, smoke, 48-case acceptance, concurrency, backup/restore và Advisors.
+- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, áp dụng trực tiếp file migration đã commit `20261223105214_report_workflow_v1_1.sql`, Data API isolation, smoke, 49-case acceptance, concurrency, backup/restore và Advisors.
 - Advisors trả về `No issues found`.
-- Preview deployment run `51315718768`: success. Có thay đổi giao diện cấu trúc quản trị ở chế độ xem trước; chưa tích hợp RPC hoặc thao tác ghi nghiệp vụ.
+- Preview deployment run `51318020109`: success. Có thay đổi giao diện cấu trúc quản trị ở chế độ xem trước; chưa tích hợp RPC hoặc thao tác ghi nghiệp vụ.
 
 Đây là bằng chứng trên CI cô lập với dữ liệu fixture tổng hợp. Không phải kiểm thử ghi trên Supabase dùng chung, không dùng snapshot dữ liệu công dân thật và không chứng minh khả năng phục hồi Auth/Storage production đầy đủ.
 
