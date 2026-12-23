@@ -194,7 +194,17 @@ begin
   select status into old_status from public.reports where id=p_report_id for update;
   if old_status is null then raise exception 'report_not_found'; end if;
   if old_status=p_new_status then raise exception 'status_unchanged'; end if;
-  if p_new_status in ('completed','resolved') then raise exception 'review_required_before_close'; end if;
+  if old_status in ('completed','resolved') then raise exception 'case_closed'; end if;
+  if p_new_status in ('transferred','awaiting_authority','result_received','completed','resolved') then raise exception 'use_dedicated_workflow_action'; end if;
+  if not (
+    (old_status='received' and p_new_status in ('verifying','assigned','paused','out_of_scope','insufficient_info')) or
+    (old_status='verifying' and p_new_status in ('assigned','processing','paused','out_of_scope','insufficient_info')) or
+    (old_status='assigned' and p_new_status in ('verifying','processing','paused','out_of_scope','insufficient_info')) or
+    (old_status='processing' and p_new_status in ('verifying','review_pending','paused','out_of_scope','insufficient_info')) or
+    (old_status='paused' and p_new_status in ('verifying','assigned','processing')) or
+    (old_status in ('out_of_scope','insufficient_info') and p_new_status='verifying') or
+    (old_status in ('transferred','awaiting_authority') and p_new_status='paused')
+  ) then raise exception 'invalid_status_transition'; end if;
   update public.reports set status=p_new_status where id=p_report_id;
   insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,visibility,actor_id)
   values(p_report_id,'status_changed',old_status,p_new_status,btrim(p_title),coalesce(p_detail,''),'internal',(select auth.uid()));
@@ -213,7 +223,8 @@ begin
   if char_length(btrim(coalesce(p_note,'')))<3 then raise exception 'review_note_required'; end if;
   select status into old_status from public.reports where id=p_report_id for update;
   if old_status is null then raise exception 'report_not_found'; end if;
-  if p_outcome='approve_close' and old_status not in ('review_pending','result_received') then raise exception 'review_required_before_close'; end if;
+  if p_outcome in ('approve_close','request_more','reject_close') and old_status not in ('review_pending','result_received') then raise exception 'review_required_before_close'; end if;
+  if p_outcome='reopen' and old_status not in ('completed','resolved') then raise exception 'case_not_closed'; end if;
   next_status := case when p_outcome='approve_close' then 'completed' else 'processing' end;
   insert into public.report_reviews(report_id,reviewer_id,outcome,note)
     values(p_report_id,(select auth.uid()),p_outcome,btrim(p_note));
@@ -240,6 +251,7 @@ begin
   if not exists(select 1 from public.report_staff where id=p_staff_id and is_active) then raise exception 'staff_not_active'; end if;
   select status into old_status from public.reports where id=p_report_id for update;
   if old_status is null then raise exception 'report_not_found'; end if;
+  if old_status in ('completed','resolved','out_of_scope') then raise exception 'case_not_assignable'; end if;
   update public.report_assignments set is_current=false,closed_at=now() where report_id=p_report_id and is_current=true;
   insert into public.report_assignments(report_id,staff_id,assigned_by,due_at,note,is_current)
     values(p_report_id,p_staff_id,(select auth.uid()),p_due_at,coalesce(p_note,''),true);
@@ -261,6 +273,7 @@ begin
   if char_length(btrim(coalesce(p_agency_name,''))) not between 2 and 180 then raise exception 'agency_required'; end if;
   select status into old_status from public.reports where id=p_report_id for update;
   if old_status is null then raise exception 'report_not_found'; end if;
+  if old_status in ('completed','resolved','out_of_scope') then raise exception 'case_not_transferable'; end if;
   insert into public.report_transfers(report_id,agency_name,reference_number,response_due_at,created_by)
     values(p_report_id,btrim(p_agency_name),nullif(btrim(coalesce(p_reference_number,'')),''),p_response_due_at,(select auth.uid()));
   update public.reports set status='transferred' where id=p_report_id;
@@ -280,9 +293,10 @@ as $$
 declare rid uuid; old_status text;
 begin
   if char_length(btrim(coalesce(p_response_summary,'')))<3 then raise exception 'response_summary_required'; end if;
-  select report_id into rid from public.report_transfers where id=p_transfer_id;
-  if rid is null or not ninh_xa_internal.can_manage_report('respond',rid) then raise exception 'not_authorized'; end if;
+  select report_id into rid from public.report_transfers where id=p_transfer_id and transfer_status in ('sent','acknowledged') for update;
+  if rid is null or not ninh_xa_internal.can_manage_report('respond',rid) then raise exception 'not_authorized_or_already_responded'; end if;
   select status into old_status from public.reports where id=rid for update;
+  if old_status not in ('transferred','awaiting_authority') then raise exception 'case_not_waiting_for_authority'; end if;
   update public.report_transfers set responded_at=now(),response_summary=btrim(p_response_summary),transfer_status='responded'
     where id=p_transfer_id;
   update public.reports set status='result_received' where id=rid;
