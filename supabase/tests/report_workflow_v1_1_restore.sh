@@ -27,7 +27,7 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 # the schema without pg_restore --clean trying to drop policies on tables not yet restored.
 for db_url in "$BEFORE_URL" "$AFTER_URL"; do
   psql "$db_url" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
-  psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA public AUTHORIZATION pg_database_owner; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
+  psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA public AUTHORIZATION pg_database_owner; CREATE SCHEMA IF NOT EXISTS ninh_xa_internal; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
 done
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
