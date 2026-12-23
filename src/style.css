@@ -1173,24 +1173,28 @@ footer{font-size:12px}
   height:538px;
   border-radius:50%;
   pointer-events:none;
+  /* A narrow golden light trail: a bright head with a smoothly fading tail. */
   background:conic-gradient(
     from 0deg,
-    transparent 0deg 255deg,
-    #f2c45d08 265deg,
-    #f2c45d18 280deg,
-    #f3c85c30 300deg,
-    #f5ce6b58 315deg,
-    #ffd36b9c 328deg,
-    #fff0b8 334deg,
-    #fffdf0 337deg,
-    #eab84c 341deg,
-    #f0bd4f88 346deg,
-    #f3c85c38 353deg,
+    transparent 0deg 310deg,
+    #f2c45d08 316deg,
+    #f2c45d20 323deg,
+    #f3c85c48 330deg,
+    #ffd36b9a 337deg,
+    #fff8d8 340deg,
+    #ffd36b9a 343deg,
+    #f0bd4f62 349deg,
+    #f3c85c20 356deg,
     transparent 360deg
   );
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
-  filter:drop-shadow(0 0 5px #f5c65c70) drop-shadow(0 0 12px #f5c65c38);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px),#000 calc(100% - 2px),transparent calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px),#000 calc(100% - 2px),transparent calc(100% - 1px));
+  opacity:.96;
+  filter:
+    drop-shadow(0 0 3px #ffd36bba)
+    drop-shadow(0 0 8px #f5c65c85)
+    drop-shadow(0 0 17px #f5c65c50)
+    drop-shadow(0 0 27px #f5c65c25);
   transform:translateY(-50%) rotate(0deg);
   transform-origin:center;
   animation:nx-gold-ring-orbit 8s linear infinite;
