@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import ReportLookup from './ReportLookup'
 import Announcements from './Announcements'
-import ReportImages from './ReportImages'
+import ReportImages from './ReportImages'\nimport ReportCaseManager from './ReportCaseManager'
 import ContactHub from './ContactHub'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
@@ -14,7 +14,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
   const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news'>('submit')
-  const [adminSection, setAdminSection] = useState<'inbox' | 'announcements' | 'contacts'>('inbox')
+  const [adminSection, setAdminSection] = useState<'inbox' | 'workflow' | 'announcements' | 'contacts'>('inbox')
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -586,12 +586,12 @@ export default function App() {
         !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
         <><nav className="tabs section-tabs" aria-label="Mục quản trị" role="tablist">
           <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
-          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
+          <button role="tab" aria-selected={adminSection === 'workflow'} className={adminSection === 'workflow' ? 'active' : ''} onClick={() => setAdminSection('workflow')}>Quản lý xử lý</button>\n          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
           <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
         </nav>{adminSection === 'inbox' ? <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
           {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
-        </div> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</>}
+        </div> : adminSection === 'workflow' ? <ReportCaseManager /> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</>}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>
