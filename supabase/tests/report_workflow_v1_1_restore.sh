@@ -25,10 +25,10 @@ psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 # New databases contain a default public schema. Remove it so the dump can recreate
 # the schema without pg_restore --clean trying to drop policies on tables not yet restored.
-psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
-psql "$AFTER_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
-psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA ninh_xa_internal'
-psql "$AFTER_URL" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA ninh_xa_internal'
+for db_url in "$BEFORE_URL" "$AFTER_URL"; do
+  psql "$db_url" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
+  psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA public AUTHORIZATION pg_database_owner; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
+done
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
@@ -70,6 +70,10 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
      and (select relrowsecurity from pg_class where oid='public.report_events'::regclass)
      and not has_table_privilege('anon','public.reports','SELECT')
      and has_table_privilege('authenticated','public.reports','SELECT')
+     and has_schema_privilege('anon','public','USAGE')
+     and has_schema_privilege('authenticated','public','USAGE')
+     and has_schema_privilege('anon','ninh_xa_internal','USAGE')
+     and has_schema_privilege('authenticated','ninh_xa_internal','USAGE')
      and not has_function_privilege('anon','public.workflow_assign_report(uuid,uuid,text)','EXECUTE')
      and has_function_privilege('authenticated','public.workflow_assign_report(uuid,uuid,text)','EXECUTE')
      and has_function_privilege('anon','public.lookup_report_status(text,text)','EXECUTE')
