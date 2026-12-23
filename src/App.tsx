@@ -474,7 +474,7 @@ export default function App() {
           <h1 id="ninh-xa-slogan"><span className="slogan-line">Một nền tảng</span><span className="slogan-line">Triệu kết nối</span><em className="slogan-line">Vạn niềm tin</em></h1>
           <div className="slogan-message">
             <p className="slogan-section-label">THÔNG ĐIỆP THƯƠNG HIỆU</p>
-            <p className="slogan-intro">Một nền tảng kết nối mọi người,<br />Triệu sẻ chia lan tỏa,<br />Vạn niềm tin cùng kiến tạo tương lai.</p>
+            <p className="slogan-intro">Một nền tảng kết nối mọi người<br />Triệu sẻ chia lan tỏa<br />Vạn niềm tin cùng kiến tạo tương lai</p>
           </div>
           <div className="hero-values slogan-pillars" aria-label="Ba giá trị hoạt động">
             <p className="slogan-section-label">BA GIÁ TRỊ HOẠT ĐỘNG</p>
