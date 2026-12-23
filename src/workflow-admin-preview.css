@@ -1,4 +1,4 @@
-.workflow-admin-preview{display:grid;grid-template-columns:248px minmax(0,1fr);gap:18px;align-items:start}
+.workflow-admin-preview{display:flex;flex-direction:column;gap:14px;align-items:stretch;min-width:0}
 .workflow-admin-sidebar{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px;padding:16px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff);min-width:0}
 .workflow-admin-account{display:flex;flex-direction:column;gap:6px;padding:4px 4px 14px;border-bottom:1px solid var(--line,#e5e7eb);min-width:0}
 .workflow-admin-account-label,.workflow-admin-nav-group>p{font-size:10px;letter-spacing:.09em;font-weight:800;color:var(--muted,#64748b);margin:0}
@@ -77,3 +77,10 @@
 .workflow-primary-tabs button.active{background:var(--accent-soft,#eaf2ff);color:var(--accent-strong,#174ea6);font-weight:800}
 .workflow-system-tabs{margin-bottom:16px}
 @media(max-width:560px){.workflow-primary-tabs{grid-template-columns:1fr;gap:4px}.workflow-primary-tabs button{text-align:left;min-height:42px}.workflow-admin-header{align-items:flex-start}}
+
+/* Keep inactive admin modules mounted so drafts and local component state survive tab changes. */
+.workflow-module-content{min-width:0}
+.workflow-module-panel[hidden]{display:none!important}
+.workflow-system-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:820px){.workflow-system-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.workflow-system-tabs{grid-template-columns:1fr}}
