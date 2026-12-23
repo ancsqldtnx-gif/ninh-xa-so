@@ -1531,3 +1531,103 @@ footer{font-size:12px}
     filter:blur(1.5px) drop-shadow(0 0 10px #ffd36b88) drop-shadow(0 0 24px #ffc95a68);
   }
 }
+
+
+/* Refined final treatment: soften the NX cast shadow and give the smallest
+   circle a matching diffuse gold glow that travels around its circumference. */
+.hero.hero-slogan-clean .nx-watermark-glow{
+  opacity:.58;
+  text-shadow:
+    0 0 7px #ffd36b58,
+    0 0 16px #ffc95a42,
+    0 0 30px #f5c65c28,
+    0 0 46px #f5c65c16;
+  filter:
+    blur(2px)
+    drop-shadow(0 0 7px #ffd36b50)
+    drop-shadow(0 0 18px #ffc95a38)
+    drop-shadow(0 0 34px #f5c65c20);
+  animation:nx-gold-shadow-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-gold-shadow-gentle-pulse{
+  0%,100%{
+    opacity:.48;
+    text-shadow:
+      0 0 6px #ffd36b48,
+      0 0 14px #ffc95a35,
+      0 0 26px #f5c65c20,
+      0 0 40px #f5c65c12;
+    filter:
+      blur(2.2px)
+      drop-shadow(0 0 6px #ffd36b45)
+      drop-shadow(0 0 15px #ffc95a30)
+      drop-shadow(0 0 28px #f5c65c18);
+  }
+  50%{
+    opacity:.68;
+    text-shadow:
+      0 0 8px #ffe7a078,
+      0 0 19px #ffd36b58,
+      0 0 34px #ffc95a38,
+      0 0 50px #f5c65c20;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffe7a068)
+      drop-shadow(0 0 20px #ffd36b48)
+      drop-shadow(0 0 36px #ffc95a28);
+  }
+}
+
+/* One soft moving gold arc; no hard white highlight or sharp ring edge. */
+.hero.hero-slogan-clean .nx-orbit{
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 292deg,
+    #f5c65c08 304deg,
+    #f5c65c18 316deg,
+    #ffd36b38 326deg,
+    #ffe7a05c 333deg,
+    #ffd36b42 340deg,
+    #f5c65c20 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 13px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 13px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  opacity:.68;
+  filter:
+    blur(3.2px)
+    drop-shadow(0 0 7px #ffd36b58)
+    drop-shadow(0 0 16px #ffc95a38)
+    drop-shadow(0 0 28px #f5c65c1c);
+  animation:
+    nx-gold-ring-orbit 12s linear infinite,
+    nx-ring-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-ring-gentle-pulse{
+  0%,100%{opacity:.48}
+  50%{opacity:.76}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-watermark-glow,
+  .hero.hero-slogan-clean .nx-orbit{
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    opacity:.56;
+  }
+  .hero.hero-slogan-clean .nx-orbit{
+    opacity:.58;
+  }
+}
