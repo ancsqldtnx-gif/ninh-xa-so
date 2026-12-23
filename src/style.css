@@ -2504,3 +2504,29 @@ footer{font-size:12px}
     flex-basis: 16px;
   }
 }
+
+
+/* Install guidance overlay: keep the page and slogan layout unchanged behind it. */
+.install-help-message-wrap{display:contents}
+.install-guide-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:grid;
+  place-items:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:rgba(18,31,53,.62);
+}
+.install-guide-backdrop .install-help{
+  width:min(760px,100%);
+  max-height:100%;
+  margin:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 22px 70px rgba(10,22,43,.32);
+}
+@supports(height:100dvh){
+  .install-guide-backdrop{height:100dvh}
+  .install-guide-backdrop .install-help{max-height:calc(100dvh - max(32px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))}
+}
+body:has(.install-guide-backdrop){overflow:hidden}
