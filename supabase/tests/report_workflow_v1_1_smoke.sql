@@ -427,6 +427,34 @@ begin
   end if;
 end $$;
 
+-- Citizen lookup must reflect the public workflow status, not stale legacy status values.
+insert into public.reports(
+  id,report_code,category,description,location_text,status,lookup_secret_hash,workflow_status
+) values
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','NXS-EEEE000005','Khác',
+  'Hồ sơ kiểm thử ánh xạ trạng thái công khai.','Khu vực kiểm thử E',
+  'received',repeat('e',64),'closed'),
+ ('ffffffff-ffff-4fff-8fff-ffffffffffff','NXS-FFFF000006','Khác',
+  'Hồ sơ kiểm thử trạng thái bị từ chối.','Khu vực kiểm thử F',
+  'processing',repeat('f',64),'rejected')
+on conflict (id) do update set workflow_status=excluded.workflow_status;
+
+do $public_status$
+begin
+  if (select status from public.lookup_report_status('NXS-EEEE000005',repeat('e',64))) <> 'resolved' then
+    raise exception 'PUBLIC-STATUS-01 failed: closed workflow was not mapped to resolved';
+  end if;
+  if (select status from public.lookup_report_status('NXS-FFFF000006',repeat('f',64))) <> 'rejected' then
+    raise exception 'PUBLIC-STATUS-02 failed: rejected workflow was not disclosed accurately';
+  end if;
+  if exists (
+    select 1 from public.lookup_report_status('NXS-EEEE000005',repeat('0',64))
+  ) then
+    raise exception 'PUBLIC-STATUS-03 failed: lookup returned data for an incorrect secret';
+  end if;
+end
+$public_status$;
+
 -- Existing citizen status lookup also remains an invoker wrapper around the secret-gated internal function.
 do $legacy_lookup_security$
 begin
