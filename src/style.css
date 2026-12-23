@@ -1365,3 +1365,30 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
 }
+
+
+/* Make the gold halo behind the NX watermark clearly perceptible.
+   This affects only the NX pseudo-element; keep its geometry and placement. */
+@keyframes nx-watermark-halo-visible{
+  0%,100%{
+    text-shadow:0 0 5px #ffd36b55,0 0 13px #ffc95a38,0 0 25px #ffc24728;
+    filter:drop-shadow(0 0 5px #ffd36b55) drop-shadow(0 0 13px #ffc95a35);
+    opacity:.88;
+  }
+  50%{
+    text-shadow:0 0 8px #ffe7a080,0 0 20px #ffd36b70,0 0 36px #ffc24748;
+    filter:drop-shadow(0 0 8px #ffe7a080) drop-shadow(0 0 19px #ffc95a65) drop-shadow(0 0 30px #f5c65c35);
+    opacity:1;
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-halo-visible 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{
+    animation:none!important;
+    text-shadow:0 0 6px #ffd36b65,0 0 16px #ffc95a48,0 0 28px #ffc24730;
+    filter:drop-shadow(0 0 6px #ffd36b60) drop-shadow(0 0 15px #ffc95a40);
+    opacity:1;
+  }
+}
