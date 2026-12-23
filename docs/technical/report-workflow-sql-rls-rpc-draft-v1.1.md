@@ -789,8 +789,8 @@ Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đo�
 - [x] Đã viết SQL bổ sung cho quản trị vai trò (sau bootstrap), task, deadline policy, public updates và lookup whitelist; SQL nằm trong `docs/technical/report-workflow-supplementary-rpcs-v1.1.sql`.
 - [x] Đã tách SQL lõi ra `supabase/tests/drafts/report_workflow_v1_1_base_draft.sql` để CI chạy trên PostgreSQL biệt lập; đây vẫn là test fixture, chưa phải migration production.
 - [ ] Tạo hồ sơ liên quan chưa implement: mã hồ sơ và secret hiện được sinh ở trình duyệt; cần thiết kế chuyển việc sinh mã/secret sang server-side có kiểm soát trước.
-- [ ] Chờ CI chạy trên PostgreSQL biệt lập; chưa có kết quả pass cho draft SQL tại thời điểm cập nhật.
-- [ ] Chưa chạy Supabase advisors cho schema thay đổi (không có thay đổi schema).
+- [x] CI PostgreSQL 17 biệt lập đã apply base + supplementary SQL draft thành công; smoke tests và concurrency tests đều pass tại commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`.
+- [ ] Chưa chạy Supabase Security/Performance Advisors trên môi trường biệt lập; không dùng advisor của project chia sẻ để thay thế.
 - [ ] Chưa gán vai trò cho tài khoản điều hành.
 - [ ] Chưa kết nối RPC với giao diện.
 - [ ] Chưa chạy bất kỳ SQL ghi nào lên Supabase project dùng chung.
