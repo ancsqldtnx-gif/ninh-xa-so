@@ -328,12 +328,102 @@ as $fn$
     );
 $fn$;
 
+create or replace function ninh_xa_internal.can_view_assignment(p_assignee_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$ select ninh_xa_internal.has_workflow_role('operator') or p_assignee_id = (select auth.uid()); $fn$;
+
+create or replace function ninh_xa_internal.can_view_task(p_assignee_id uuid, p_created_by uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$ select ninh_xa_internal.has_workflow_role('operator')
+  or p_assignee_id = (select auth.uid()) or p_created_by = (select auth.uid()); $fn$;
+
+create or replace function ninh_xa_internal.can_view_transfer(p_coordinator_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$ select ninh_xa_internal.has_workflow_role('operator') or p_coordinator_id = (select auth.uid()); $fn$;
+
+create or replace function ninh_xa_internal.can_view_outcome(p_report_id uuid, p_submitted_by uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or p_submitted_by = (select auth.uid())
+    or (ninh_xa_internal.has_workflow_role('reviewer') and exists (
+      select 1 from public.reports r where r.id=p_report_id
+        and r.workflow_status in ('awaiting_review','awaiting_closure','closed')
+    ));
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_review(p_reviewer_id uuid, p_outcome_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or p_reviewer_id = (select auth.uid())
+    or exists (select 1 from public.report_outcomes o
+      where o.id=p_outcome_id and o.submitted_by=(select auth.uid()));
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_closure(
+  p_report_id uuid, p_requested_by uuid, p_approved_by uuid
+) returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or p_requested_by=(select auth.uid()) or p_approved_by=(select auth.uid())
+    or (ninh_xa_internal.has_workflow_role('reviewer')
+      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_deadline(p_report_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or exists (select 1 from public.report_assignments a
+      where a.report_id=p_report_id and a.assignee_id=(select auth.uid()) and a.is_active);
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_event(p_report_id uuid, p_actor_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or p_actor_id=(select auth.uid())
+    or (ninh_xa_internal.has_workflow_role('reviewer')
+      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_public_update(p_report_id uuid, p_author_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or p_author_id=(select auth.uid())
+    or exists (select 1 from public.report_assignments a
+      where a.report_id=p_report_id and a.assignee_id=(select auth.uid()) and a.is_active)
+    or (ninh_xa_internal.has_workflow_role('reviewer')
+      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+$fn$;
+
 revoke all on function ninh_xa_internal.has_workflow_role(text) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_workflow_report(uuid) from public, anon, authenticated;
 -- RLS policy expressions execute as the requesting role; grant only these read-only predicates.
 grant usage on schema ninh_xa_internal to authenticated;
 grant execute on function ninh_xa_internal.has_workflow_role(text) to authenticated;
 grant execute on function ninh_xa_internal.can_view_workflow_report(uuid) to authenticated;
+revoke all on function ninh_xa_internal.can_view_assignment(uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_task(uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_transfer(uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_outcome(uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_review(uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_closure(uuid,uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_deadline(uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_event(uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_public_update(uuid,uuid) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.can_view_assignment(uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_task(uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_transfer(uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_outcome(uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_review(uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_closure(uuid,uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_deadline(uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_event(uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_public_update(uuid,uuid) to authenticated;
+
 
 -- 5. RLS and least-privilege grants.
 alter table public.user_roles enable row level security;
@@ -393,27 +483,27 @@ using (
 
 create policy workflow_assignments_read_scope on public.report_assignments
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_assignment(assignee_id));
 
 create policy workflow_tasks_read_scope on public.report_tasks
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_task(assignee_id, created_by));
 
 create policy workflow_transfers_read_scope on public.report_transfers
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_transfer(coordinator_id));
 
 create policy workflow_outcomes_read_scope on public.report_outcomes
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_outcome(report_id, submitted_by));
 
 create policy workflow_reviews_read_scope on public.report_reviews
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_review(reviewer_id, outcome_id));
 
 create policy workflow_closures_read_scope on public.report_closures
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_closure(report_id, requested_by, approved_by));
 
 create policy workflow_deadline_policies_read_operator on public.deadline_policies
 for select to authenticated
@@ -422,11 +512,11 @@ using (ninh_xa_internal.has_workflow_role('operator')
 
 create policy workflow_deadlines_read_scope on public.report_deadlines
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_deadline(report_id));
 
 create policy workflow_events_read_scope on public.report_events
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_event(report_id, actor_id));
 
 create policy workflow_relations_read_scope on public.report_relations
 for select to authenticated
@@ -435,7 +525,7 @@ using (ninh_xa_internal.can_view_workflow_report(report_id)
 
 create policy workflow_public_updates_read_scope on public.report_public_updates
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(report_id));
+using (ninh_xa_internal.can_view_public_update(report_id, author_id));
 
 -- No INSERT/UPDATE/DELETE policies are created for workflow tables.
 -- Browser clients may SELECT only rows allowed above; all mutations go through RPC.
