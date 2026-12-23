@@ -133,6 +133,8 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 
 
+
+- Added `workflow_classify_legacy_report`: operator-only, reason required, only unresolved legacy `resolved`/`transferred` records, only non-terminal workflow targets (`checking`, `awaiting_assignment`, `in_progress`, `paused`), refuses rows with pre-existing workflow child records, preserves the legacy status and appends an audit event.
 ### Legacy report compatibility rule
 - Existing received maps to workflow new; verifying maps to checking; processing maps to in_progress.
 - Existing resolved and transferred remain workflow_status IS NULL; they are not silently treated as closed or actively transferred because the old record does not prove a two-step closure or a current agency-transfer record.
