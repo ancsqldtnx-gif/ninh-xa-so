@@ -24,6 +24,17 @@ alter table public.reports
     'awaiting_closure','closed','paused','rejected'
   ));
 
+-- Map only legacy states with an unambiguous workflow equivalent.
+-- resolved/transferred remain NULL for explicit human review; never auto-close them.
+update public.reports
+set workflow_status = case status
+  when 'received' then 'new'
+  when 'verifying' then 'checking'
+  when 'processing' then 'in_progress'
+  else null
+end
+where workflow_status is null;
+
 create or replace function ninh_xa_internal.set_initial_report_workflow_status()
 returns trigger
 language plpgsql
@@ -368,7 +379,7 @@ begin
   perform 1 from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from not in ('new','checking','awaiting_assignment','in_progress') then
+  if v_from is null or v_from not in ('new','checking','awaiting_assignment','in_progress') then
     raise exception 'Report cannot be assigned in its current state' using errcode='22023';
   end if;
   if not exists (select 1 from public.user_roles where user_id=p_assignee_id and role_key='processor' and is_active) then
@@ -404,7 +415,7 @@ begin
     raise exception 'Report is not assigned to current processor' using errcode='42501';
   end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from not in ('in_progress','awaiting_citizen') then
+  if v_from is null or v_from not in ('in_progress','awaiting_citizen') then
     raise exception 'Report is not ready for an outcome' using errcode='22023';
   end if;
   insert into public.report_outcomes(report_id,submitted_by,outcome_text,evidence_note)
@@ -435,7 +446,7 @@ begin
     raise exception 'Outcome is not the latest outcome for this report' using errcode='22023';
   end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from <> 'awaiting_review' then raise exception 'Report is not awaiting review' using errcode='22023'; end if;
+  if v_from is distinct from 'awaiting_review' then raise exception 'Report is not awaiting review' using errcode='22023'; end if;
   insert into public.report_reviews(report_id,outcome_id,reviewer_id,decision,review_note)
     values(p_report_id,p_outcome_id,v_actor,p_decision,nullif(btrim(p_note),'')) returning id into v_review;
   update public.reports set workflow_status=case when p_decision='approved'
@@ -469,7 +480,7 @@ begin
     where id=p_review_id and report_id=p_report_id and decision='approved'
     order by reviewed_at desc, id desc limit 1;
   if not found then raise exception 'A positive review is required before closure' using errcode='42501'; end if;
-  if (select workflow_status from public.reports where id=p_report_id) <> 'awaiting_closure' then
+  if (select workflow_status from public.reports where id=p_report_id) is distinct from 'awaiting_closure' then
     raise exception 'Report is not awaiting closure or is already closed' using errcode='22023';
   end if;
   if exists(select 1 from public.report_closures
@@ -520,7 +531,7 @@ begin
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from <> 'closed' then raise exception 'Only closed reports can be reopened' using errcode='22023'; end if;
+  if v_from is distinct from 'closed' then raise exception 'Only closed reports can be reopened' using errcode='22023'; end if;
   -- Reopening the same case is an event, not a self-relation. Historical closure rows remain intact.
   update public.reports set workflow_status='in_progress',updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
