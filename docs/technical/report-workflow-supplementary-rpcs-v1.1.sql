@@ -170,6 +170,7 @@ as $fn$
 declare
   v_actor uuid;
   v_task public.report_tasks%rowtype;
+  v_report_id uuid;
   v_operator boolean;
 begin
   v_actor := (select auth.uid());
@@ -181,12 +182,12 @@ begin
   end if;
 
   -- All case-scoped writes lock report first, then the child record.
-  select report_id into v_task.report_id from public.report_tasks where id = p_task_id;
+  select report_id into v_report_id from public.report_tasks where id = p_task_id;
   if not found then raise exception 'Task not found' using errcode = 'P0002'; end if;
-  perform 1 from public.reports where id = v_task.report_id for update;
+  perform 1 from public.reports where id = v_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
   select * into v_task from public.report_tasks where id = p_task_id for update;
-  if not found or v_task.report_id is null then
+  if not found or v_task.report_id <> v_report_id then
     raise exception 'Task not found or changed' using errcode = 'P0002';
   end if;
   if not v_operator and v_task.assignee_id <> v_actor then
