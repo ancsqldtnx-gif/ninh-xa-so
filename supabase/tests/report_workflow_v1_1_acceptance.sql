@@ -195,7 +195,7 @@ begin
        order by created_at desc limit 1),'sent',null
     );
     raise exception 'AUTH-06 failed: coordinator updated another coordinator transfer';
-  exception when insufficient_privilege then null;
+  exception when no_data_found then null;
   end;
 end
 $auth06$;
