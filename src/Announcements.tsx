@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from './lib'
+import DescriptionTextarea from './DescriptionTextarea'
 
 type Announcement = {
   id: string
@@ -189,7 +190,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
         </select>
         <label>Tiêu đề</label><input value={title} onChange={e => setTitle(e.target.value)} required minLength={3} maxLength={180}/>
         <label>Nội dung đã rà soát, không chứa dữ liệu cá nhân hoặc cáo buộc chưa kiểm chứng</label>
-        <textarea value={content} onChange={e => setContent(e.target.value)} required minLength={3} maxLength={5000} rows={5}/>
+        <DescriptionTextarea value={content} onChange={e => setContent(e.target.value)} required minLength={3} maxLength={5000} rows={5}/>
         <p className="small-muted">Lưu lần này chỉ tạo bản nháp. Muốn công khai, quản trị viên phải đọc lại nội dung rồi nhấn “Duyệt và đăng” ở danh sách.</p>
         <div className="editor-actions">
           <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : editingId ? 'Lưu bản nháp' : 'Tạo bản nháp'}</button>
