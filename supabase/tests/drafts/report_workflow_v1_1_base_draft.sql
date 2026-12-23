@@ -545,6 +545,9 @@ begin
   if v_from not in ('new','checking','awaiting_assignment','in_progress') then
     raise exception 'Report cannot be transferred in its current state' using errcode='22023';
   end if;
+  if p_agency_name is null or char_length(btrim(p_agency_name)) not between 2 and 240 then
+    raise exception 'Agency name must be 2..240 characters' using errcode='22023';
+  end if;
   if p_expected_response_at is not null and p_expected_response_at <= now() then
     raise exception 'Expected response time must be in the future' using errcode='22023';
   end if;
@@ -559,9 +562,9 @@ begin
   insert into public.report_transfers(report_id,coordinator_id,agency_name,transfer_reference,expected_response_at)
     values(p_report_id,p_coordinator_id,btrim(p_agency_name),nullif(btrim(p_reference),''),p_expected_response_at)
     returning id into v_transfer;
-  update public.reports set workflow_status='awaiting_agency',updated_at=now() where id=p_report_id;
+  -- A draft is not yet sent; the case remains in its current processing state.
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
-    values(p_report_id,v_actor,'transfer_created',v_from,'awaiting_agency',jsonb_build_object('transfer_id',v_transfer,'coordinator_id',p_coordinator_id));
+    values(p_report_id,v_actor,'transfer_created',v_from,v_from,jsonb_build_object('transfer_id',v_transfer,'coordinator_id',p_coordinator_id));
   return v_transfer;
 end;
 $fn$;
@@ -625,7 +628,9 @@ begin
     response_received_at=case when p_status='responded' then coalesce(response_received_at,now()) else response_received_at end,
     response_summary=coalesce(nullif(btrim(p_response_summary),''),response_summary)
     where id=p_transfer_id;
-  if p_status='responded' then
+  if p_status='sent' then
+    update public.reports set workflow_status='awaiting_agency',updated_at=now() where id=v_report_id;
+  elsif p_status in ('responded','cancelled') then
     update public.reports set workflow_status='in_progress',updated_at=now() where id=v_report_id;
   end if;
   insert into public.report_events(report_id,actor_id,event_type,details)
