@@ -1,0 +1,700 @@
+# NINH XÁ SỐ — SQL/RLS/RPC workflow V1.1
+> **Trạng thái:** Bản triển khai kỹ thuật để review; CHƯA phải migration được phép chạy trên Supabase dùng thật.
+> **Nhánh:** `dev/ninh-xa-so-next`
+> **Phạm vi:** Bổ sung quy trình hồ sơ; không đổi dữ liệu cũ, không tự gán vai trò, không sửa bảng/logic công dân hiện hữu ngoài cột workflow bổ sung.
+> **Quyết định nghiệp vụ:** Giai đoạn hiện tại một tài khoản điều hành chính được mang đồng thời vai trò `operator` và `reviewer`; cùng tài khoản được thực hiện hai bước review và approve. Hai hành động vẫn lưu thành hai bản ghi/sự kiện riêng. Thiết kế có thể bật chính sách tách hai tài khoản ở giai đoạn sau.
+
+## 1. Ranh giới an toàn
+
+- Preview và Production đang dùng chung Supabase project `utmjwnkdtptqdnndqkpj`. Vì vậy không chạy DDL, migration, seed, grant hoặc test ghi dữ liệu trên project đó.
+- Tài liệu này nằm trong `docs/technical/`, không nằm trong `supabase/migrations/`; commit tài liệu không kích hoạt database migration.
+- Không có UUID tài khoản điều hành được cung cấp trong đặc tả. Bảng `user_roles` để trống sau migration. Việc gán `operator` + `reviewer` chỉ được thực hiện sau khi xác minh đúng UUID và có phê duyệt riêng.
+- Không tự động chuyển `reports.status` cũ; không đổi `lookup_secret_hash`; không tự kết luận `resolved` hoặc `transferred` là `closed`.
+- SQL cần được chạy thử trên Supabase project/database biệt lập có cùng phiên bản PostgreSQL, extensions, roles, schemas và policies. Chưa có database biệt lập được xác nhận trong công việc này, nên chưa thể tuyên bố SQL đã chạy thử.
+- Trước khi triển khai thật phải có backup có thể khôi phục, kiểm tra RLS/advisors và phê duyệt riêng.
+
+## 2. Những điểm thiết kế đã sửa so với bản phác thảo đầu
+
+1. Không dùng `SECURITY DEFINER` ở schema `public` một cách mặc định. Các helper nội bộ nằm trong `ninh_xa_internal`; các RPC public bắt buộc phải gọi từ Supabase Data API dùng `SECURITY DEFINER` có kiểm soát: cố định `search_path = ''`, kiểm tra `auth.uid()`, kiểm tra vai trò trong thân hàm, thu hồi EXECUTE khỏi `PUBLIC/anon`, chỉ cấp cho `authenticated`.
+2. Bật RLS không đồng nghĩa đã an toàn. Tất cả bảng workflow đều bật RLS; không cấp quyền ghi trực tiếp. Ghi dữ liệu chỉ qua RPC để kiểm tra vai trò + cập nhật trạng thái + ghi nhật ký trong cùng transaction.
+3. Quyền xem được giới hạn theo vai trò và quan hệ hồ sơ. Operator xem toàn bộ; intake xem để tiếp nhận; processor chỉ xem hồ sơ được giao; transfer coordinator chỉ xem hồ sơ có nhiệm vụ theo dõi; reviewer xem hồ sơ có bước thẩm định.
+4. Nhật ký không có RPC sửa/xóa. Event được tạo cùng transaction với hành động nghiệp vụ; nếu insert event lỗi thì toàn bộ transaction lỗi.
+5. Chốt một tài khoản hiện tại: không có constraint cấm cùng user review và approve. Có cờ chính sách `require_distinct_closure_actors` để có thể bật sau này.
+6. Workflow status tách khỏi `reports.status` cũ để tránh phá ứng dụng đang chạy. Việc đồng bộ giao diện và quy đổi trạng thái là một công việc tích hợp riêng, sau khi migration được duyệt.
+
+## 3. SQL migration dự thảo — một migration additive
+
+> Đoạn SQL dưới đây là bản dự thảo review. Không chạy trên project đang dùng chung. Trước khi biến thành migration chính thức phải kiểm tra lại từng policy với schema thực tế, chạy trên DB biệt lập và rà soát bằng Supabase advisors.
+
+```sql
+begin;
+
+-- 0. Preconditions: schema helper hiện hữu đã được tạo trong migration gốc.
+do $$
+begin
+  if to_regnamespace('ninh_xa_internal') is null then
+    raise exception 'Missing required schema ninh_xa_internal';
+  end if;
+  if to_regclass('public.reports') is null
+     or to_regclass('public.admin_members') is null then
+    raise exception 'Missing required base tables';
+  end if;
+end $$;
+
+-- 1. Workflow state độc lập, nullable cho hồ sơ cũ.
+alter table public.reports
+  add column if not exists workflow_status text;
+
+alter table public.reports
+  add constraint reports_workflow_status_check
+  check (workflow_status is null or workflow_status in (
+    'new','checking','awaiting_assignment','in_progress',
+    'awaiting_citizen','awaiting_agency','awaiting_review',
+    'awaiting_closure','closed','paused','rejected'
+  ));
+
+create or replace function ninh_xa_internal.set_initial_report_workflow_status()
+returns trigger
+language plpgsql
+set search_path = ''
+as $fn$
+begin
+  if new.workflow_status is null then
+    new.workflow_status := 'new';
+  end if;
+  return new;
+end;
+$fn$;
+
+revoke all on function ninh_xa_internal.set_initial_report_workflow_status() from public, anon, authenticated;
+drop trigger if exists reports_set_initial_workflow_status on public.reports;
+create trigger reports_set_initial_workflow_status
+before insert on public.reports
+for each row execute function ninh_xa_internal.set_initial_report_workflow_status();
+
+-- 2. Vai trò và chính sách.
+create table public.user_roles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete restrict,
+  role_key text not null check (role_key in
+    ('system_admin','operator','intake','processor','transfer_coordinator','reviewer')),
+  is_active boolean not null default true,
+  assigned_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (user_id, role_key)
+);
+
+create table public.workflow_settings (
+  setting_key text primary key,
+  setting_value jsonb not null,
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.workflow_settings(setting_key, setting_value)
+values ('require_distinct_closure_actors', 'false'::jsonb)
+on conflict (setting_key) do nothing;
+
+-- 3. Bảng quy trình.
+create table public.report_assignments (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  assigned_by uuid not null references auth.users(id) on delete restrict,
+  assignee_id uuid not null references auth.users(id) on delete restrict,
+  is_primary boolean not null default true,
+  is_active boolean not null default true,
+  assignment_note text,
+  assigned_at timestamptz not null default now(),
+  ended_at timestamptz,
+  check ((is_active and ended_at is null) or (not is_active and ended_at is not null))
+);
+create unique index report_assignments_one_active_primary
+  on public.report_assignments(report_id) where is_active and is_primary;
+create index report_assignments_assignee_active
+  on public.report_assignments(assignee_id, report_id) where is_active;
+
+create table public.report_tasks (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  assignment_id uuid references public.report_assignments(id) on delete restrict,
+  title text not null check (char_length(btrim(title)) between 3 and 180),
+  description text,
+  assignee_id uuid not null references auth.users(id) on delete restrict,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  status text not null default 'open'
+    check (status in ('open','in_progress','blocked','completed','cancelled')),
+  due_at timestamptz,
+  completed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index report_tasks_report_status on public.report_tasks(report_id, status);
+create index report_tasks_assignee_due on public.report_tasks(assignee_id, due_at);
+
+create table public.report_transfers (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  coordinator_id uuid not null references auth.users(id) on delete restrict,
+  agency_name text not null check (char_length(btrim(agency_name)) between 2 and 240),
+  transfer_reference text,
+  sent_at timestamptz,
+  acknowledged_at timestamptz,
+  expected_response_at timestamptz,
+  response_received_at timestamptz,
+  status text not null default 'draft'
+    check (status in ('draft','sent','acknowledged','responded','overdue','cancelled')),
+  response_summary text,
+  created_at timestamptz not null default now()
+);
+create index report_transfers_report_status on public.report_transfers(report_id, status);
+create index report_transfers_coordinator on public.report_transfers(coordinator_id, report_id);
+
+create table public.report_outcomes (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  submitted_by uuid not null references auth.users(id) on delete restrict,
+  outcome_text text not null check (char_length(btrim(outcome_text)) between 3 and 10000),
+  evidence_note text,
+  created_at timestamptz not null default now()
+);
+create index report_outcomes_report_created on public.report_outcomes(report_id, created_at desc);
+
+create table public.report_reviews (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  outcome_id uuid not null references public.report_outcomes(id) on delete restrict,
+  reviewer_id uuid not null references auth.users(id) on delete restrict,
+  decision text not null check (decision in ('approved','returned')),
+  review_note text,
+  reviewed_at timestamptz not null default now()
+);
+create index report_reviews_report_created on public.report_reviews(report_id, reviewed_at desc);
+
+create table public.report_closures (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  outcome_id uuid not null references public.report_outcomes(id) on delete restrict,
+  review_id uuid not null references public.report_reviews(id) on delete restrict,
+  requested_by uuid not null references auth.users(id) on delete restrict,
+  approved_by uuid not null references auth.users(id) on delete restrict,
+  closure_reason text not null check (char_length(btrim(closure_reason)) between 3 and 5000),
+  approved_at timestamptz not null default now()
+);
+create index report_closures_report_approved on public.report_closures(report_id, approved_at desc);
+
+create table public.deadline_policies (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 3 and 180),
+  category text,
+  duration_hours integer not null check (duration_hours between 1 and 8760),
+  is_active boolean not null default true,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now()
+);
+
+create table public.report_deadlines (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  policy_id uuid references public.deadline_policies(id) on delete set null,
+  applied_by uuid not null references auth.users(id) on delete restrict,
+  due_at timestamptz not null,
+  reason text,
+  created_at timestamptz not null default now()
+);
+create index report_deadlines_report_due on public.report_deadlines(report_id, due_at desc);
+
+create table public.report_events (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  actor_id uuid references auth.users(id) on delete set null,
+  event_type text not null,
+  from_status text,
+  to_status text,
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index report_events_report_created on public.report_events(report_id, created_at desc);
+
+create table public.report_relations (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  related_report_id uuid not null references public.reports(id) on delete restrict,
+  relation_type text not null check (relation_type in ('reopened_from','related_to','duplicate_of')),
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  check (report_id <> related_report_id),
+  unique (report_id, related_report_id, relation_type)
+);
+
+create table public.report_public_updates (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.reports(id) on delete restrict,
+  author_id uuid not null references auth.users(id) on delete restrict,
+  content text not null check (char_length(btrim(content)) between 3 and 5000),
+  is_published boolean not null default false,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  check ((is_published and published_at is not null) or (not is_published and published_at is null))
+);
+create index report_public_updates_published
+  on public.report_public_updates(report_id, published_at desc) where is_published;
+
+-- 4. RLS helpers. These are private-schema functions; they must not be callable by browser roles.
+create or replace function ninh_xa_internal.has_workflow_role(p_role text)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $fn$
+  select exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = (select auth.uid())
+      and ur.role_key = p_role and ur.is_active
+  );
+$fn$;
+
+create or replace function ninh_xa_internal.can_view_workflow_report(p_report_id uuid)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $fn$
+  select
+    ninh_xa_internal.has_workflow_role('operator')
+    or ninh_xa_internal.has_workflow_role('intake')
+    or exists (
+      select 1 from public.report_assignments a
+      where a.report_id = p_report_id and a.assignee_id = (select auth.uid()) and a.is_active
+    )
+    or exists (
+      select 1 from public.report_transfers t
+      where t.report_id = p_report_id and t.coordinator_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.report_reviews v
+      where v.report_id = p_report_id and v.reviewer_id = (select auth.uid())
+    );
+$fn$;
+
+revoke all on function ninh_xa_internal.has_workflow_role(text) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_workflow_report(uuid) from public, anon, authenticated;
+
+-- 5. RLS and least-privilege grants.
+alter table public.user_roles enable row level security;
+alter table public.workflow_settings enable row level security;
+alter table public.report_assignments enable row level security;
+alter table public.report_tasks enable row level security;
+alter table public.report_transfers enable row level security;
+alter table public.report_outcomes enable row level security;
+alter table public.report_reviews enable row level security;
+alter table public.report_closures enable row level security;
+alter table public.deadline_policies enable row level security;
+alter table public.report_deadlines enable row level security;
+alter table public.report_events enable row level security;
+alter table public.report_relations enable row level security;
+alter table public.report_public_updates enable row level security;
+
+revoke all on public.user_roles, public.workflow_settings, public.report_assignments,
+  public.report_tasks, public.report_transfers, public.report_outcomes, public.report_reviews,
+  public.report_closures, public.deadline_policies, public.report_deadlines,
+  public.report_events, public.report_relations, public.report_public_updates
+from public, anon, authenticated;
+
+grant select on public.user_roles, public.workflow_settings, public.report_assignments,
+  public.report_tasks, public.report_transfers, public.report_outcomes, public.report_reviews,
+  public.report_closures, public.deadline_policies, public.report_deadlines,
+  public.report_events, public.report_relations, public.report_public_updates
+to authenticated;
+
+create policy workflow_roles_read_self_or_admin on public.user_roles
+for select to authenticated
+using (user_id = (select auth.uid()) or ninh_xa_internal.has_workflow_role('system_admin'));
+
+create policy workflow_settings_read_admin on public.workflow_settings
+for select to authenticated
+using (ninh_xa_internal.has_workflow_role('system_admin'));
+
+create policy workflow_assignments_read_scope on public.report_assignments
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_tasks_read_scope on public.report_tasks
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_transfers_read_scope on public.report_transfers
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_outcomes_read_scope on public.report_outcomes
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_reviews_read_scope on public.report_reviews
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_closures_read_scope on public.report_closures
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_deadline_policies_read_operator on public.deadline_policies
+for select to authenticated
+using (ninh_xa_internal.has_workflow_role('operator')
+  or ninh_xa_internal.has_workflow_role('system_admin'));
+
+create policy workflow_deadlines_read_scope on public.report_deadlines
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_events_read_scope on public.report_events
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+create policy workflow_relations_read_scope on public.report_relations
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id)
+  or ninh_xa_internal.can_view_workflow_report(related_report_id));
+
+create policy workflow_public_updates_read_scope on public.report_public_updates
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(report_id));
+
+-- No INSERT/UPDATE/DELETE policies are created for workflow tables.
+-- Browser clients may SELECT only rows allowed above; all mutations go through RPC.
+
+-- 6. Private assertion helper for RPC functions.
+create or replace function ninh_xa_internal.require_workflow_role(p_role text)
+returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_uid uuid;
+begin
+  v_uid := (select auth.uid());
+  if v_uid is null then raise exception 'Authentication required' using errcode = '28000'; end if;
+  if not ninh_xa_internal.has_workflow_role(p_role) then
+    raise exception 'Insufficient workflow permission' using errcode = '42501';
+  end if;
+  return v_uid;
+end;
+$fn$;
+revoke all on function ninh_xa_internal.require_workflow_role(text) from public, anon, authenticated;
+
+-- 7. RPC: operator assigns a primary processor. Previous primary assignment is ended, never deleted.
+create or replace function public.workflow_assign_report(
+  p_report_id uuid, p_assignee_id uuid, p_note text default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_assignment uuid; v_from text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  perform 1 from public.reports where id = p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+  if not exists (select 1 from public.user_roles where user_id=p_assignee_id and role_key='processor' and is_active) then
+    raise exception 'Assignee must have active processor role' using errcode = '22023';
+  end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  update public.report_assignments set is_active=false, ended_at=now()
+    where report_id=p_report_id and is_active and is_primary;
+  insert into public.report_assignments(report_id,assigned_by,assignee_id,assignment_note)
+    values(p_report_id,v_actor,p_assignee_id,nullif(btrim(p_note),'')) returning id into v_assignment;
+  update public.reports set workflow_status='in_progress', updated_at=now() where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,'assigned',v_from,'in_progress',
+      jsonb_build_object('assignment_id',v_assignment,'assignee_id',p_assignee_id));
+  return v_assignment;
+end;
+$fn$;
+
+-- RPC: processor submits an outcome. A new outcome invalidates no history; it returns workflow to review.
+create or replace function public.workflow_submit_outcome(
+  p_report_id uuid, p_outcome_text text, p_evidence_note text default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_outcome uuid; v_from text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('processor');
+  if not exists (select 1 from public.report_assignments
+    where report_id=p_report_id and assignee_id=v_actor and is_active) then
+    raise exception 'Report is not assigned to current processor' using errcode='42501';
+  end if;
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  insert into public.report_outcomes(report_id,submitted_by,outcome_text,evidence_note)
+    values(p_report_id,v_actor,btrim(p_outcome_text),nullif(btrim(p_evidence_note),'')) returning id into v_outcome;
+  update public.reports set workflow_status='awaiting_review',updated_at=now() where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,'outcome_submitted',v_from,'awaiting_review',jsonb_build_object('outcome_id',v_outcome));
+  return v_outcome;
+end;
+$fn$;
+
+-- RPC: reviewer checks a specific outcome; current operator account may also hold reviewer role.
+create or replace function public.workflow_review_outcome(
+  p_report_id uuid, p_outcome_id uuid, p_decision text, p_note text default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_review uuid; v_from text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('reviewer');
+  if p_decision not in ('approved','returned') then raise exception 'Invalid review decision' using errcode='22023'; end if;
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  if not exists (select 1 from public.report_outcomes where id=p_outcome_id and report_id=p_report_id) then
+    raise exception 'Outcome does not belong to report' using errcode='22023';
+  end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  insert into public.report_reviews(report_id,outcome_id,reviewer_id,decision,review_note)
+    values(p_report_id,p_outcome_id,v_actor,p_decision,nullif(btrim(p_note),'')) returning id into v_review;
+  update public.reports set workflow_status=case when p_decision='approved'
+    then 'awaiting_closure' else 'in_progress' end, updated_at=now()
+    where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,case when p_decision='approved' then 'review_approved' else 'review_returned' end,
+      v_from,case when p_decision='approved' then 'awaiting_closure' else 'in_progress' end,
+      jsonb_build_object('review_id',v_review,'outcome_id',p_outcome_id,'decision',p_decision));
+  return v_review;
+end;
+$fn$;
+
+-- RPC: operator approves closure only against a positive review of the latest submitted outcome.
+-- The same account may review and approve in the current phase. The setting can enforce separation later.
+create or replace function public.workflow_approve_closure(
+  p_report_id uuid, p_review_id uuid, p_reason text
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_review public.report_reviews%rowtype; v_closure uuid; v_from text; v_require_distinct boolean;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  select * into v_review from public.report_reviews
+    where id=p_review_id and report_id=p_report_id and decision='approved'
+    order by reviewed_at desc limit 1;
+  if not found then raise exception 'A positive review is required before closure' using errcode='42501'; end if;
+  if not exists (select 1 from public.report_outcomes o
+    where o.id=v_review.outcome_id and o.report_id=p_report_id
+      and o.created_at=(select max(o2.created_at) from public.report_outcomes o2 where o2.report_id=p_report_id)) then
+    raise exception 'Review is not for the latest outcome' using errcode='42501';
+  end if;
+  select coalesce((setting_value #>> '{}')::boolean,false) into v_require_distinct
+    from public.workflow_settings where setting_key='require_distinct_closure_actors';
+  if coalesce(v_require_distinct,false) and v_review.reviewer_id=v_actor then
+    raise exception 'Reviewer and approver must be different users' using errcode='42501';
+  end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  insert into public.report_closures(report_id,outcome_id,review_id,requested_by,approved_by,closure_reason)
+    values(p_report_id,v_review.outcome_id,p_review_id,v_review.reviewer_id,v_actor,btrim(p_reason))
+    returning id into v_closure;
+  update public.reports set workflow_status='closed',updated_at=now() where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,'closure_approved',v_from,'closed',
+      jsonb_build_object('closure_id',v_closure,'review_id',p_review_id,'outcome_id',v_review.outcome_id));
+  return v_closure;
+end;
+$fn$;
+
+-- RPC: only operator reopens; old closure and events remain untouched.
+create or replace function public.workflow_reopen_report(
+  p_report_id uuid, p_reason text
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_relation uuid; v_from text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  if v_from <> 'closed' then raise exception 'Only closed reports can be reopened' using errcode='22023'; end if;
+  insert into public.report_relations(report_id,related_report_id,relation_type,created_by)
+    values(p_report_id,p_report_id,'reopened_from',v_actor)
+    on conflict do nothing returning id into v_relation;
+  -- A self-link is intentionally prohibited by table constraint. Reopen is represented by an event,
+  -- not a self-relation. Keep this RPC's return ID as event ID instead.
+  update public.reports set workflow_status='in_progress',updated_at=now() where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,'report_reopened',v_from,'in_progress',jsonb_build_object('reason',btrim(p_reason)))
+    returning id into v_relation;
+  return v_relation;
+end;
+$fn$;
+
+-- RPC: transfer record creation, tracked by an assigned coordinator.
+create or replace function public.workflow_create_transfer(
+  p_report_id uuid, p_coordinator_id uuid, p_agency_name text,
+  p_reference text default null, p_expected_response_at timestamptz default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_transfer uuid; v_from text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  if not exists(select 1 from public.user_roles where user_id=p_coordinator_id
+    and role_key='transfer_coordinator' and is_active) then
+    raise exception 'Coordinator must have active transfer_coordinator role' using errcode='22023';
+  end if;
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  insert into public.report_transfers(report_id,coordinator_id,agency_name,transfer_reference,expected_response_at)
+    values(p_report_id,p_coordinator_id,btrim(p_agency_name),nullif(btrim(p_reference),''),p_expected_response_at)
+    returning id into v_transfer;
+  update public.reports set workflow_status='awaiting_agency',updated_at=now() where id=p_report_id;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(p_report_id,v_actor,'transfer_created',v_from,'awaiting_agency',jsonb_build_object('transfer_id',v_transfer,'coordinator_id',p_coordinator_id));
+  return v_transfer;
+end;
+$fn$;
+
+-- RPC: coordinator records dispatch/acknowledgement/response; no automatic closure.
+create or replace function public.workflow_update_transfer(
+  p_transfer_id uuid, p_status text, p_response_summary text default null
+) returns void
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_transfer public.report_transfers%rowtype;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('transfer_coordinator');
+  select * into v_transfer from public.report_transfers where id=p_transfer_id for update;
+  if not found then raise exception 'Transfer not found' using errcode='P0002'; end if;
+  if v_transfer.coordinator_id <> v_actor
+    and not ninh_xa_internal.has_workflow_role('operator') then
+    raise exception 'Transfer is not assigned to current coordinator' using errcode='42501';
+  end if;
+  if p_status not in ('sent','acknowledged','responded','overdue','cancelled') then
+    raise exception 'Invalid transfer status' using errcode='22023';
+  end if;
+  update public.report_transfers set status=p_status,
+    sent_at=case when p_status='sent' then coalesce(sent_at,now()) else sent_at end,
+    acknowledged_at=case when p_status='acknowledged' then coalesce(acknowledged_at,now()) else acknowledged_at end,
+    response_received_at=case when p_status='responded' then coalesce(response_received_at,now()) else response_received_at end,
+    response_summary=coalesce(nullif(btrim(p_response_summary),''),response_summary)
+    where id=p_transfer_id;
+  insert into public.report_events(report_id,actor_id,event_type,details)
+    values(v_transfer.report_id,v_actor,'transfer_status_changed',
+      jsonb_build_object('transfer_id',p_transfer_id,'from',v_transfer.status,'to',p_status));
+end;
+$fn$;
+
+-- RPC: operator applies a per-case deadline; existing deadlines are preserved as history.
+create or replace function public.workflow_apply_deadline(
+  p_report_id uuid, p_policy_id uuid, p_due_at timestamptz, p_reason text default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_actor uuid; v_deadline uuid;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  if not exists(select 1 from public.reports where id=p_report_id) then raise exception 'Report not found' using errcode='P0002'; end if;
+  if p_policy_id is not null and not exists(select 1 from public.deadline_policies where id=p_policy_id and is_active) then
+    raise exception 'Deadline policy is inactive or missing' using errcode='22023';
+  end if;
+  insert into public.report_deadlines(report_id,policy_id,applied_by,due_at,reason)
+    values(p_report_id,p_policy_id,v_actor,p_due_at,nullif(btrim(p_reason),'')) returning id into v_deadline;
+  insert into public.report_events(report_id,actor_id,event_type,details)
+    values(p_report_id,v_actor,'deadline_applied',jsonb_build_object('deadline_id',v_deadline,'due_at',p_due_at,'policy_id',p_policy_id));
+  return v_deadline;
+end;
+$fn$;
+
+-- 8. RPC grants: functions are intentionally callable only by signed-in users; body checks auth.uid + role.
+revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
+revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon;
+revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon;
+revoke all on function public.workflow_approve_closure(uuid,uuid,text) from public, anon;
+revoke all on function public.workflow_reopen_report(uuid,text) from public, anon;
+revoke all on function public.workflow_create_transfer(uuid,uuid,text,text,timestamptz) from public, anon;
+revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon;
+revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon;
+
+grant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
+grant execute on function public.workflow_submit_outcome(uuid,text,text) to authenticated;
+grant execute on function public.workflow_review_outcome(uuid,uuid,text,text) to authenticated;
+grant execute on function public.workflow_approve_closure(uuid,uuid,text) to authenticated;
+grant execute on function public.workflow_reopen_report(uuid,text) to authenticated;
+grant execute on function public.workflow_create_transfer(uuid,uuid,text,text,timestamptz) to authenticated;
+grant execute on function public.workflow_update_transfer(uuid,text,text) to authenticated;
+grant execute on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) to authenticated;
+
+commit;
+```
+
+## 4. Những lỗi cần sửa trước khi gọi đây là migration có thể chạy
+
+Bản SQL ở mục 3 là implementation draft và có các điểm phải xử lý/kiểm thử tiếp, không được bỏ qua:
+
+- Hàm `workflow_reopen_report` hiện đang thử insert self-relation trái với constraint `report_id <> related_report_id`. Phải bỏ insert đó; chỉ ghi `report_events` cho hành động reopen. Quan hệ `reopened_from` chỉ dùng khi tạo hồ sơ mới liên kết hồ sơ đã đóng.
+- `workflow_update_transfer` cho phép coordinator/operator ghi trạng thái nhưng cần bổ sung state transition graph chặt (ví dụ không chuyển ngược responded → sent) và phải cập nhật workflow status khi có phản hồi; không tự đóng.
+- `workflow_review_outcome` phải từ chối review nếu outcome không phải kết quả mới nhất hoặc hồ sơ không ở trạng thái phù hợp.
+- `workflow_approve_closure` phải kiểm tra hồ sơ đang `awaiting_closure`, chưa đóng, review thuộc đúng report và đúng outcome mới nhất; không chỉ dựa vào existence.
+- `workflow_submit_outcome` cần khóa hồ sơ trước khi kiểm tra assignment và chỉ cho phép trạng thái hợp lệ.
+- Thêm RPC tạo task, hoàn thành task, thay deadline policy, tạo/công bố public update, liên kết hồ sơ mới; hiện chưa được bao phủ hết.
+- Thêm RPC system_admin quản lý role/policy và kiểm tra không thể tự nâng quyền qua bảng trực tiếp.
+- Thêm trigger hoặc RPC kiểm soát append-only đối với `report_events`, `report_reviews`, `report_closures`; quyền SELECT không đủ để chống người có DB owner sửa trực tiếp.
+- Cần rà soát kỹ sự tương thích của quyền SELECT trên `reports` cũ: migration gốc đang cấp SELECT cho authenticated và restrictive policy admin-members. Không tự ý thay chính sách đó khi chưa có kế hoạch đồng bộ giao diện.
+- Cần kiểm tra role/owner thực tế của các function, schema exposure, grants, extension `pgcrypto/gen_random_uuid`, PostgREST schema cache, và quyền EXECUTE mặc định của function mới.
+- Thiết kế `report_relations` cần phân biệt “mở lại cùng hồ sơ” (event) với “tạo hồ sơ mới liên quan hồ sơ cũ” (relation giữa hai report khác nhau).
+
+## 5. Kiểm thử bắt buộc trên DB biệt lập
+
+### A. Migration / tương thích
+- Chạy migration hai lần trong môi trường test (hoặc xác minh migration runner chỉ chạy một lần và rollback test riêng).
+- Hồ sơ cũ giữ nguyên ID, mã, mô tả, địa điểm, contact, secret hash và `status`.
+- `workflow_status` hồ sơ cũ vẫn NULL; không map `resolved`/ `transferred` thành `closed`.
+- Insert hồ sơ mới được trigger gán `new`, nhưng insert cũ qua anon vẫn chỉ ghi các cột đã được grant.
+
+### B. Xác thực và phân quyền
+- anon không thể SELECT/INSERT/UPDATE workflow tables hoặc gọi RPC nội bộ.
+- authenticated không có role bị từ chối mọi RPC nghiệp vụ.
+- operator phân công được; intake/processor/reviewer không thể phân công.
+- processor chỉ nộp kết quả cho hồ sơ đang được giao.
+- coordinator chỉ cập nhật transfer được giao; operator được giám sát.
+- reviewer review được; operator account được cấp đồng thời reviewer + operator có thể review và approve theo quyết định hiện tại.
+- khi `require_distinct_closure_actors=true`, cùng một user bị từ chối approve sau review của chính mình.
+- không thể cấp role bằng cách INSERT/UPDATE trực tiếp qua Data API.
+
+### C. Transaction / audit / concurrency
+- Mỗi RPC thành công tạo event cùng transaction.
+- Ép lỗi event insert trong test làm rollback thay đổi hồ sơ và bảng nghiệp vụ.
+- Hai operator đồng thời phân công một report không tạo hai primary assignment active.
+- Hai request approve đồng thời chỉ một request thành công.
+- Không thể approve nếu thiếu review approved, review thuộc outcome cũ, hoặc trạng thái không phải awaiting_closure.
+- Không thể đóng hồ sơ hai lần; reopen giữ nguyên closure và event trước.
+- Transfer overdue/response không tự động đóng hồ sơ.
+
+### D. Riêng tư
+- Công dân chỉ dùng RPC tra cứu hiện tại; không được đọc report_events, outcomes, reviews, closures, assignments hoặc transfer records.
+- Không có nội dung ghi chú nội bộ nào được trả qua lookup công khai.
+- Chỉ report_public_updates đã publish mới được trả ra API công dân (cần RPC/view public riêng, chưa được tạo trong draft này).
+- Không log lookup secret, token, password, ảnh riêng tư hoặc dữ liệu không cần thiết.
+
+### E. Khôi phục và vận hành
+- Thử restore backup vào DB test trước migration và sau migration.
+- Chạy Supabase security/performance advisors; khắc phục tất cả lỗi nghiêm trọng/cao.
+- Đo truy vấn dashboard với dữ liệu mô phỏng tăng dần.
+- Lập quy trình rollback: DDL additive không đồng nghĩa rollback tự động an toàn; rollback chỉ sau khi ngừng ghi workflow và có bản backup xác nhận.
+
+## 6. Trạng thái thực hiện
+
+- [x] Đã xác minh migration nguồn hiện tại trong repo Preview.
+- [x] Đã đối chiếu tài liệu Supabase về RLS, quyền và function security.
+- [x] Đã phác thảo cấu trúc, quyền đọc theo phạm vi và RPC giao dịch.
+- [ ] Chưa hoàn tất sửa các điểm liệt kê tại mục 4.
+- [ ] Chưa chạy parser/linter hoặc migration trên database biệt lập.
+- [ ] Chưa chạy Supabase advisors cho schema thay đổi (không có thay đổi schema).
+- [ ] Chưa gán vai trò cho tài khoản điều hành.
+- [ ] Chưa kết nối RPC với giao diện.
+- [ ] Chưa chạy bất kỳ SQL ghi nào lên Supabase project dùng chung.
+- [ ] Chưa triển khai Production.
