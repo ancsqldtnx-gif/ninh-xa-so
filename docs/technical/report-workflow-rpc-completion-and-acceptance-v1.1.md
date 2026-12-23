@@ -263,7 +263,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 - [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
 - [x] Supabase local Security/Performance Advisors: `No issues found`.
 - [ ] Peer-review độc lập bởi một reviewer khác chưa được thực hiện; không tự coi CI và rà soát nội bộ là peer-review.
-- [x] File migration định dạng Supabase `20261223105214_report_workflow_v1_1.sql` đã được commit; CI kiểm thử chính file này trong Supabase local cô lập.
+- [x] Migration candidate được giữ tại `docs/technical/report-workflow-v1.1-migration-candidate.sql`, KHÔNG nằm trong `supabase/migrations`; CI áp dụng trực tiếp candidate review-only lên Supabase local biệt lập, tránh tự động chạy trên project dùng chung.
 - [ ] Xác minh Auth UUID của tài khoản điều hành và bootstrap vai trò theo phê duyệt riêng; chưa tự gán `system_admin`.
 - [ ] Kết nối 7 phân hệ UI Preview với RPC thật, thay các thao tác ghi trạng thái legacy bằng RPC và kiểm thử end-to-end.
 - [ ] Anh duyệt riêng bản migration cuối và thời điểm triển khai lên Supabase dùng chung.
@@ -321,7 +321,17 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
-- Preview: nhánh `dev/ninh-xa-so-next`; gồm migration candidate, bootstrap script thủ công, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
+- Preview: nhánh `dev/ninh-xa-so-next`; gồm migration candidate review-only, bootstrap script thủ công, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
 - Preview deployment ở commit `88e9b4975ee4003e46ffb409dda4c673eca76110` (run `51321931448`): success.
 - CI tại commit `88e9b4975ee4003e46ffb409dda4c673eca76110`, run `51321931403` attempt 4: Build/typecheck 11/11, PostgreSQL migration test 19/19, Supabase local integration 24/24 bước thành công. 49-case acceptance, concurrency, backup/restore và bootstrap đều đạt; Supabase Advisors báo `No issues found`.
 - Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai. Candidate vẫn nằm ngoài `supabase/migrations` để tránh tự động áp dụng.
+
+### 6.6. Rà soát bảo mật độc lập bổ sung và giao diện Preview
+
+- Đã đối chiếu trực tiếp schema/grants/RLS trên Supabase dùng chung bằng truy vấn chỉ đọc. `public.reports` bật RLS; SELECT policy chỉ cho thành viên `admin_members` xem hàng. Tuy nhiên role `authenticated` vẫn có table-level SELECT và column SELECT trên `lookup_secret_hash`; vì vậy quản trị viên hợp lệ có thể đọc hash. Đây là rủi ro thật ở schema hiện tại, dù frontend không select cột này.
+- Candidate V1.1 đã có ACL hardening: revoke table-wide SELECT; chỉ grant các cột UI cần thiết cho authenticated; không grant SELECT trên `lookup_secret_hash`; giữ INSERT cột whitelist cho luồng gửi phản ánh và RPC tra cứu secret. Acceptance PRIV-09 xác nhận không có table-wide SELECT và không role trình duyệt nào đọc được hash; kiểm tra an toàn cột UI vẫn có quyền.
+- Rà soát tĩnh 32 hàm SECURITY DEFINER trong candidate: tất cả có `SET search_path = ''`; đều có lệnh revoke quyền mặc định khỏi PUBLIC/anon/authenticated trước khi cấp quyền cần thiết. Đây là kiểm tra tĩnh bổ sung, không thay thế peer-review độc lập.
+- Supabase local integration run `51321931403` trên commit `88e9b4975ee4003e46ffb409dda4c673eca76110`: hoàn tất thành công; 49-case acceptance, concurrency, backup/restore, one-time bootstrap và Advisors đều đạt; Advisors trả `No issues found`.
+- Giao diện Preview mới: giữ nguyên 3 tab quản trị cấp cao `Hộp thư phản ánh`, `Quản trị bảng tin`, `Kênh liên hệ`; trong Hộp thư thêm điều hướng nhóm Điều hành nghiệp vụ (5 mục) và Quản trị hệ thống (3 mục). Các mục ngoài Hộp thư hiện chỉ là cấu trúc xem trước, không gọi RPC và không ghi dữ liệu. Đã thêm nút đăng xuất dùng được ở mọi mục.
+- Lần build đầu phát hiện lỗi JSX và lỗi tên trường mô tả trong component mới; đã sửa. Build hiện tại của Preview xác nhận component biên dịch thành công. Một lần deploy chưa hoàn tất do bước dựng bản phát hành trước lấy commit cha còn lỗi; đang chạy lại trên commit có cha đã sửa.
+- Supabase dùng chung và Production vẫn chưa bị thay đổi. Việc xử lý ACL live cần migration đã được chủ dự án phê duyệt; không tự ý chạy GRANT/REVOKE trên project dùng chung.
