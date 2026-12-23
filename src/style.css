@@ -1406,3 +1406,46 @@ footer{font-size:12px}
     opacity:1;
   }
 }
+
+/* Final scoped NX treatment: soft golden cast shadow, pulsing every 3.8 seconds. */
+@keyframes nx-gold-shadow-pulse-38{
+  0%,100%{
+    text-shadow:
+      0 0 7px #ffd36b72,
+      0 0 17px #ffc95a58,
+      0 0 32px #f5c65c38,
+      0 0 48px #f5c65c20;
+    filter:
+      drop-shadow(0 0 7px #ffd36b70)
+      drop-shadow(0 0 17px #ffc95a50)
+      drop-shadow(0 0 32px #f5c65c30);
+  }
+  50%{
+    text-shadow:
+      0 0 10px #ffe7a0b8,
+      0 0 24px #ffd36b98,
+      0 0 43px #ffc95a68,
+      0 0 62px #f5c65c38;
+    filter:
+      drop-shadow(0 0 10px #ffe7a0a8)
+      drop-shadow(0 0 24px #ffd36b88)
+      drop-shadow(0 0 43px #ffc95a58)
+      drop-shadow(0 0 60px #f5c65c30);
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-gold-shadow-pulse-38 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{
+    animation:none!important;
+    text-shadow:
+      0 0 8px #ffd36b80,
+      0 0 19px #ffc95a60,
+      0 0 36px #f5c65c38;
+    filter:
+      drop-shadow(0 0 8px #ffd36b78)
+      drop-shadow(0 0 19px #ffc95a58)
+      drop-shadow(0 0 35px #f5c65c30);
+  }
+}
