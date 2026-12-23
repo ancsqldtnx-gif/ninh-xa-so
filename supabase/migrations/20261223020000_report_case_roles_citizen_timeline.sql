@@ -328,3 +328,26 @@ create index if not exists report_transfers_pending_response_due
   on public.report_transfers(response_due_at)
   where transfer_status in ('sent','acknowledged') and response_due_at is not null;
 
+
+
+-- Automatically publish only a neutral intake acknowledgement for newly submitted reports.
+create or replace function ninh_xa_internal.create_report_intake_event()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,visibility,actor_id,created_at)
+  values(new.id,'received',null,'received','Đã tiếp nhận phản ánh',
+    'Hệ thống đã ghi nhận phản ánh. TDP sẽ kiểm tra và cập nhật tiến trình khi có thông tin phù hợp.',
+    'citizen',null,new.created_at);
+  return new;
+end;
+$$;
+revoke all on function ninh_xa_internal.create_report_intake_event() from public,anon,authenticated;
+drop trigger if exists reports_create_intake_event on public.reports;
+create trigger reports_create_intake_event
+after insert on public.reports
+for each row execute function ninh_xa_internal.create_report_intake_event();
+
