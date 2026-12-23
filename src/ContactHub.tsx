@@ -68,6 +68,7 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [preview, setPreview] = useState(false)
+  const [editorTab, setEditorTab] = useState<'overview' | 'guidance' | 'emergency' | 'reports' | 'emergencyContacts'>('overview')
   const [loadError, setLoadError] = useState(false)
   const isAdmin = mode === 'admin'
 
@@ -140,28 +141,44 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
   if (loadError && !isAdmin) return <div className="notice-card"><strong>Chưa tải được thông tin liên hệ</strong><p>Vui lòng thử lại khi kết nối ổn định. Nếu là tình huống nguy hiểm, hãy gọi số khẩn cấp đã biết tại địa phương.</p><button className="outline" onClick={() => void loadContent()}>Thử tải lại</button></div>
 
   if (isAdmin && !preview) return <section className="panel contact-editor">
-    <div className="dash-head"><div><p className="eyebrow">QUẢN TRỊ NỘI DUNG</p><h2>Kênh tiếp nhận và liên hệ</h2><p className="muted">Chỉnh sửa nội dung hiển thị công khai. Thay đổi chỉ có hiệu lực sau khi anh nhấn xuất bản.</p></div><button className="outline" onClick={() => void loadContent()}>Tải lại</button></div>
+    <div className="dash-head"><div><p className="eyebrow">QUẢN TRỊ NỘI DUNG</p><h2>Kênh tiếp nhận và liên hệ</h2><p className="muted">Chỉnh sửa từng nhóm nội dung theo tab. Thay đổi chỉ có hiệu lực sau khi anh nhấn xuất bản.</p></div><button className="outline" onClick={() => void loadContent()}>Tải lại</button></div>
     {message && <p className="alert" role="status">{message}</p>}
-    <div className="contact-editor-grid">
-      <label>Nhãn khu vực<input value={draft.eyebrow} onChange={e => update('eyebrow', e.target.value)} /></label>
-      <label>Tiêu đề chính<input value={draft.title} onChange={e => update('title', e.target.value)} /></label>
-      <label className="wide">Mô tả kênh tiếp nhận<textarea rows={3} value={draft.description} onChange={e => update('description', e.target.value)} /></label>
-      <label>Tiêu đề hướng dẫn<input value={draft.guidanceTitle} onChange={e => update('guidanceTitle', e.target.value)} /></label>
-      <div className="wide"><strong>Các bước hướng dẫn</strong>{draft.guidanceItems.map((item, index) => <div className="contact-editor-row" key={index}><textarea rows={2} value={item} onChange={e => update('guidanceItems', draft.guidanceItems.map((v, i) => i === index ? e.target.value : v))} /><button className="outline danger-outline" onClick={() => update('guidanceItems', draft.guidanceItems.filter((_, i) => i !== index))}>Xóa bước</button></div>)}<button className="outline" onClick={() => update('guidanceItems', [...draft.guidanceItems, ''])}>+ Thêm bước hướng dẫn</button></div>
-      <label>Tiêu đề trường hợp khẩn cấp<input value={draft.emergencyTitle} onChange={e => update('emergencyTitle', e.target.value)} /></label>
-      <label className="wide">Nội dung hướng dẫn khẩn cấp<textarea rows={3} value={draft.emergencyText} onChange={e => update('emergencyText', e.target.value)} /></label>
-      <label className="wide">Lưu ý về quyền riêng tư<textarea rows={3} value={draft.privacyText} onChange={e => update('privacyText', e.target.value)} /></label>
-      <label>Tiêu đề khu vực liên hệ<input value={draft.channelsTitle} onChange={e => update('channelsTitle', e.target.value)} /></label>
-      <label>Mô tả khu vực liên hệ<input value={draft.channelsDescription} onChange={e => update('channelsDescription', e.target.value)} /></label>
+    <div className="contact-editor-tabs" role="tablist" aria-label="Nhóm nội dung kênh liên hệ">
+      <button type="button" role="tab" aria-selected={editorTab === 'overview'} className={editorTab === 'overview' ? 'active' : ''} onClick={() => setEditorTab('overview')}>Thông tin chung</button>
+      <button type="button" role="tab" aria-selected={editorTab === 'guidance'} className={editorTab === 'guidance' ? 'active' : ''} onClick={() => setEditorTab('guidance')}>Hướng dẫn phản ánh</button>
+      <button type="button" role="tab" aria-selected={editorTab === 'emergency'} className={editorTab === 'emergency' ? 'active' : ''} onClick={() => setEditorTab('emergency')}>Trường hợp khẩn cấp</button>
+      <button type="button" role="tab" aria-selected={editorTab === 'reports'} className={editorTab === 'reports' ? 'active' : ''} onClick={() => setEditorTab('reports')}>Đầu mối phản ánh</button>
+      <button type="button" role="tab" aria-selected={editorTab === 'emergencyContacts'} className={editorTab === 'emergencyContacts' ? 'active' : ''} onClick={() => setEditorTab('emergencyContacts')}>Số khẩn cấp</button>
     </div>
-    <div className="contact-editor-list">
-      <div className="dash-head"><div><h3>Đầu mối tiếp nhận phản ánh</h3><p className="muted">Anh tự thêm số điện thoại của cán bộ hoặc bộ phận phụ trách sau khi xác minh.</p></div><button className="primary" onClick={() => addContact('report')}>+ Thêm đầu mối</button></div>
-      {draft.channels.filter(item => item.group === 'report').map(item => <ContactEditorCard key={item.id} item={item} updateContact={updateContact} removeContact={removeContact} />)}
-      {draft.channels.every(item => item.group !== 'report') && <p className="empty">Chưa có đầu mối tiếp nhận phản ánh trực tiếp.</p>}
-      <div className="dash-head"><div><h3>Liên hệ khẩn cấp</h3><p className="muted">Kiểm tra tính chính xác và phạm vi phục vụ trước khi công khai số địa phương.</p></div><button className="primary" onClick={() => addContact('emergency')}>+ Thêm số khẩn cấp</button></div>
-      {draft.channels.filter(item => item.group === 'emergency').map(item => <ContactEditorCard key={item.id} item={item} updateContact={updateContact} removeContact={removeContact} />)}
+    <div className="contact-editor-tab-panel" role="tabpanel">
+      {editorTab === 'overview' && <div className="contact-editor-grid">
+        <label>Nhãn khu vực<input value={draft.eyebrow} onChange={e => update('eyebrow', e.target.value)} /></label>
+        <label>Tiêu đề chính<input value={draft.title} onChange={e => update('title', e.target.value)} /></label>
+        <label className="wide">Mô tả kênh tiếp nhận<textarea rows={4} value={draft.description} onChange={e => update('description', e.target.value)} /></label>
+        <label>Tiêu đề khu vực liên hệ<input value={draft.channelsTitle} onChange={e => update('channelsTitle', e.target.value)} /></label>
+        <label>Mô tả khu vực liên hệ<input value={draft.channelsDescription} onChange={e => update('channelsDescription', e.target.value)} /></label>
+      </div>}
+      {editorTab === 'guidance' && <div className="contact-editor-grid">
+        <label className="wide">Tiêu đề hướng dẫn<input value={draft.guidanceTitle} onChange={e => update('guidanceTitle', e.target.value)} /></label>
+        <div className="wide"><strong>Các bước hướng dẫn</strong>{draft.guidanceItems.map((item, index) => <div className="contact-editor-row" key={index}><textarea rows={2} value={item} onChange={e => update('guidanceItems', draft.guidanceItems.map((v, i) => i === index ? e.target.value : v))} /><button className="outline danger-outline" onClick={() => update('guidanceItems', draft.guidanceItems.filter((_, i) => i !== index))}>Xóa bước</button></div>)}<button className="outline" onClick={() => update('guidanceItems', [...draft.guidanceItems, ''])}>+ Thêm bước hướng dẫn</button></div>
+        <label className="wide">Lưu ý về quyền riêng tư<textarea rows={4} value={draft.privacyText} onChange={e => update('privacyText', e.target.value)} /></label>
+      </div>}
+      {editorTab === 'emergency' && <div className="contact-editor-grid">
+        <label className="wide">Tiêu đề trường hợp khẩn cấp<input value={draft.emergencyTitle} onChange={e => update('emergencyTitle', e.target.value)} /></label>
+        <label className="wide">Nội dung hướng dẫn khẩn cấp<textarea rows={5} value={draft.emergencyText} onChange={e => update('emergencyText', e.target.value)} /></label>
+        <label className="wide">Cảnh báo cuối khu vực liên hệ<input value={draft.warningText} onChange={e => update('warningText', e.target.value)} /></label>
+      </div>}
+      {editorTab === 'reports' && <div className="contact-editor-list">
+        <div className="dash-head"><div><h3>Đầu mối tiếp nhận phản ánh</h3><p className="muted">Quản lý các cán bộ hoặc bộ phận phụ trách tiếp nhận phản ánh dân sinh.</p></div><button className="primary" onClick={() => addContact('report')}>+ Thêm đầu mối</button></div>
+        {draft.channels.filter(item => item.group === 'report').map(item => <ContactEditorCard key={item.id} item={item} updateContact={updateContact} removeContact={removeContact} />)}
+        {draft.channels.every(item => item.group !== 'report') && <p className="empty">Chưa có đầu mối tiếp nhận phản ánh trực tiếp.</p>}
+      </div>}
+      {editorTab === 'emergencyContacts' && <div className="contact-editor-list">
+        <div className="dash-head"><div><h3>Danh bạ liên hệ khẩn cấp</h3><p className="muted">Kiểm tra tính chính xác và phạm vi phục vụ trước khi công khai các số điện thoại.</p></div><button className="primary" onClick={() => addContact('emergency')}>+ Thêm số khẩn cấp</button></div>
+        {draft.channels.filter(item => item.group === 'emergency').map(item => <ContactEditorCard key={item.id} item={item} updateContact={updateContact} removeContact={removeContact} />)}
+        {draft.channels.every(item => item.group !== 'emergency') && <p className="empty">Chưa có số liên hệ khẩn cấp.</p>}
+      </div>}
     </div>
-    <label className="wide">Cảnh báo cuối khu vực liên hệ<input value={draft.warningText} onChange={e => update('warningText', e.target.value)} /></label>
     <div className="contact-editor-actions"><button className="outline" onClick={() => { setDraft(content); setMessage('Đã hủy các thay đổi chưa lưu.') }}>Hủy thay đổi</button><button className="outline" onClick={() => setPreview(true)}>Xem trước giao diện</button><button className="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Đang lưu…' : 'Lưu và xuất bản'}</button></div>
   </section>
 
