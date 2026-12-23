@@ -1072,4 +1072,57 @@ end
 $priv11_no_mutation$;
 reset role;
 
-select 'workflow V1.1 extended 49-case acceptance tests passed' as result;
+-- PRIV-12: a processor whose assignment has ended cannot read the historical assignment row
+-- or the case through the browser API; the operator retains the audit history.
+insert into auth.users(id)
+values ('c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1')
+on conflict do nothing;
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values ('c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1','processor',true,
+        '11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+insert into public.reports(
+  id,report_code,category,description,location_text,lookup_secret_hash,workflow_status
+) values (
+  'c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2','NXS-8888888897','Khác',
+  'Hồ sơ giả lập kiểm tra phân công đã kết thúc.','Khu vực kiểm thử PRIV-12',repeat('c',64),'in_progress'
+);
+insert into public.report_assignments(
+  report_id,assigned_by,assignee_id,is_primary,is_active,assignment_note,assigned_at,ended_at
+) values (
+  'c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2',
+  '11111111-1111-4111-8111-111111111111',
+  'c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',
+  true,false,'Phân công đã kết thúc',now()-interval '1 day',now()
+);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',false);
+do $priv12_ended_assignment$
+begin
+  if exists(select 1 from public.report_assignments
+    where report_id='c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2') then
+    raise exception 'PRIV-12 failed: former processor can read ended assignment history';
+  end if;
+  if exists(select 1 from public.reports
+    where id='c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2') then
+    raise exception 'PRIV-12 failed: former processor can still read the case';
+  end if;
+end
+$priv12_ended_assignment$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $priv12_operator_history$
+begin
+  if not exists(select 1 from public.report_assignments
+    where report_id='c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2'
+      and is_active=false and assignee_id='c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1') then
+    raise exception 'PRIV-12 failed: operator lost the historical assignment record';
+  end if;
+end
+$priv12_operator_history$;
+reset role;
+
+select 'workflow V1.1 extended 50-case acceptance tests passed' as result;
