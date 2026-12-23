@@ -131,6 +131,14 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | RESTORE-01 | restore backup trước migration | Khôi phục được |
 | RESTORE-02 | restore backup sau migration test | Khôi phục được cả workflow |
 
+
+
+### Legacy report compatibility rule
+- Existing received maps to workflow new; verifying maps to checking; processing maps to in_progress.
+- Existing resolved and transferred remain workflow_status IS NULL; they are not silently treated as closed or actively transferred because the old record does not prove a two-step closure or a current agency-transfer record.
+- Workflow assignment, task creation, transfer creation and deadline application reject unclassified legacy rows. They must be reviewed and classified through a separately approved operator workflow before processing continues.
+- The original reports.status, report code, contact and lookup secret hash remain unchanged.
+
 ## 6. Cổng nghiệm thu trước khi xin duyệt migration
 - [ ] RPC bổ sung được implement và peer-review.
 - [ ] Migration chạy được trên DB biệt lập sạch.
