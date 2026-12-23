@@ -34,6 +34,8 @@ jobs:
           done
           exit "$missing"
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -68,8 +70,40 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - name: Deploy isolated preview Worker
-        run: npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+      - name: Build previous release for version-skew compatibility
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          previous_dir="/tmp/ninh-xa-so-previous"
+          git worktree add "$previous_dir" "${GITHUB_SHA}^"
+          (
+            cd "$previous_dir"
+            npm install
+            npm run build
+          )
+          test -s "$previous_dir/dist/index.html"
+          test -d "$previous_dir/dist/assets"
+          # Keep the previous release's hashed files alongside the new files.
+          # This lets old HTML and new HTML both load during Cloudflare propagation.
+          cp -an "$previous_dir/dist/." dist/
+          cp "$previous_dir/dist/index.html" /tmp/ninh-xa-so-previous-index.html
+          cp dist/index.html /tmp/ninh-xa-so-current-index.html
+          git worktree remove "$previous_dir" --force
+      - name: Deploy compatibility version, then current version
+        shell: bash
+        run: |
+          set -euo pipefail
+          # First publish the previous HTML with the union of previous and current assets.
+          cp /tmp/ninh-xa-so-previous-index.html dist/index.html
+          npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+          # Allow the compatibility version to begin propagating before publishing new HTML.
+          sleep 10
+          # Then publish current HTML. Both versions now contain both releases' hashed assets.
+          cp /tmp/ninh-xa-so-current-index.html dist/index.html
+          npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -102,29 +136,17 @@ jobs:
             exit 1
           fi
 
-          # Cloudflare deploy propagation can briefly serve HTML from one version
-          # while a hashed asset request reaches another version. Retry assets before failing.
-          js_type=""
-          css_type=""
-          for attempt in {1..36}; do
-            echo "Checking deployed assets (attempt $attempt/36)"
-            js_type="$(curl --silent --show-error --location -D /tmp/js.headers -o /tmp/preview.js -w '%{http_code} %{content_type}' "$origin$js_path" || true)"
-            css_type="$(curl --silent --show-error --location -D /tmp/css.headers -o /tmp/preview.css -w '%{http_code} %{content_type}' "$origin$css_path" || true)"
-            if [[ "$js_type" == *javascript* ]] && [[ "$css_type" == *css* ]] && test -s /tmp/preview.js && test -s /tmp/preview.css; then
-              break
-            fi
-            echo "Preview assets are not yet available (JS: ${js_type:-no-response}, CSS: ${css_type:-no-response}); waiting 5 seconds."
-            sleep 5
-          done
+          js_type="$(curl --silent --show-error --location -o /tmp/preview.js -w '%{http_code} %{content_type}' "$origin$js_path" || true)"
+          css_type="$(curl --silent --show-error --location -o /tmp/preview.css -w '%{http_code} %{content_type}' "$origin$css_path" || true)"
           echo "JS content-type: $js_type"
           echo "CSS content-type: $css_type"
-          if [[ "$js_type" != *javascript* ]]; then
-            echo "::error::JavaScript asset is still unavailable after deployment propagation retries: $js_type"
+          if [[ "$js_type" != "200 "* ]] || [[ "$js_type" != *javascript* ]] || ! test -s /tmp/preview.js; then
+            echo "::error::JavaScript asset verification failed: $js_type"
             head -c 300 /tmp/preview.js || true
             exit 1
           fi
-          if [[ "$css_type" != *css* ]]; then
-            echo "::error::CSS asset is still unavailable after deployment propagation retries: $css_type"
+          if [[ "$css_type" != "200 "* ]] || [[ "$css_type" != *css* ]] || ! test -s /tmp/preview.css; then
+            echo "::error::CSS asset verification failed: $css_type"
             head -c 300 /tmp/preview.css || true
             exit 1
           fi
