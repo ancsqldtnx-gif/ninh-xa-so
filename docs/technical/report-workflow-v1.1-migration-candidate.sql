@@ -478,7 +478,7 @@ revoke update (
 ) on table public.reports from public, anon, authenticated;
 
 -- Citizens may insert only the fields required by the existing submit flow.
--- id/status/timestamps/workflow_status are generated or set by defaults/triggers.
+-- Server-managed id/status/timestamps/workflow_status cannot be supplied by the browser.
 revoke insert on table public.reports from public, anon, authenticated;
 revoke insert (
   id, report_code, category, description, location_text, contact,
@@ -517,7 +517,7 @@ using (
   or ninh_xa_internal.can_view_workflow_report(id)
 );
 
--- Citizen inserts must land in the intake queue; internal workflow states are never client supplied.
+-- Citizen inserts land only in the initial intake queue; no client-supplied workflow state.
 drop policy if exists "restrict report inserts to valid citizen fields" on public.reports;
 create policy "restrict report inserts to valid citizen fields"
 on public.reports as restrictive for insert
@@ -528,8 +528,6 @@ with check (
   and char_length(description) between 15 and 3000
   and char_length(location_text) between 3 and 500
   and (lookup_secret_hash is null or lookup_secret_hash ~ '^[a-f0-9]{64}
-
-create policy workflow_assignments_read_scope on public.report_assignments
 for select to authenticated
 using (ninh_xa_internal.can_view_assignment(assignee_id));
 
