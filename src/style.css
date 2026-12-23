@@ -2201,3 +2201,9 @@ footer{font-size:12px}
 
 .case-response-form{display:grid;gap:7px;margin-top:8px}
 .case-response-form textarea{width:100%;padding:9px 10px;border:1px solid #dce3ef;border-radius:9px;font:inherit;font-size:12px;resize:vertical}
+
+.citizen-timeline{display:grid;gap:0;margin-top:16px;padding-top:14px;border-top:1px solid #e4eaf2}
+.citizen-timeline h3{margin:0 0 12px;font-size:14px;color:#293a59}
+.citizen-timeline>div{position:relative;display:grid;gap:4px;padding:0 0 14px 18px;border-left:1px solid #d8e1ef}
+.citizen-timeline-dot{position:absolute;left:-5px;top:3px;width:9px;height:9px;border-radius:50%;background:#5478bd}
+.citizen-timeline strong{font-size:12px}.citizen-timeline small{font-size:10px;color:#75839a}.citizen-timeline p{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap}
