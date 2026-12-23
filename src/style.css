@@ -1,4 +1,2312 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{font-family:'DM Sans',sans-serif;color:#172c28;background:#f3f6f3;font-synthesis:none;text-rendering:optimizeLegibility}
-*{box-sizing:border-box}body{margin:0;min-width:320px}.app-shell{max-width:1240px;margin:auto;padding:0 34px}.topbar{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce5df}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:43px;height:43px;border-radius:13px;background:#123b35;color:#e4c88b;display:grid;place-items:center;font-family:Manrope;font-weight:800;letter-spacing:-1px}.brand strong{display:block;font:800 17px Manrope;letter-spacing:1.4px}.brand span{display:block;font-size:9px;letter-spacing:1.3px;color:#6c817a;margin-top:3px}.install-hint,.outline{border:1px solid #c9d6ce;background:transparent;color:#25463e;padding:10px 15px;border-radius:8px;font-weight:700;cursor:pointer}.hero{margin:38px 0 24px;background:#123b35;color:#f4f4e9;border-radius:17px;padding:46px 52px;min-height:255px;display:flex;justify-content:space-between;align-items:flex-end;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #45685e;border-radius:50%;right:80px;top:-180px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#9b7950;margin:0 0 13px}.hero h1{font:800 clamp(30px,4vw,47px)/1.13 Manrope;margin:0;letter-spacing:-1.8px}.hero h1 em{font-style:normal;color:#d9c18f}.hero-sub{max-width:550px;color:#c5d4cc;line-height:1.65;font-size:14px;margin:16px 0 0}.hero-stamp{position:relative;z-index:1;display:flex;gap:10px;align-items:center;font-size:9px;letter-spacing:1.4px;color:#d6c69d;white-space:nowrap}.tabs{display:flex;gap:7px;border-bottom:1px solid #d9e2dc;margin-bottom:22px}.tabs button{border:0;background:transparent;padding:14px 20px;color:#71827b;font-weight:700;cursor:pointer;border-bottom:2px solid transparent}.tabs button.active{color:#123b35;border-color:#b48b53}.content-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:20px}.panel{background:white;border:1px solid #e0e8e2;border-radius:13px;padding:28px;box-shadow:0 5px 22px #203d2b08}.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2{font:800 25px/1.25 Manrope;letter-spacing:-.7px;margin:0 0 13px}.intro-panel>p:not(.eyebrow){color:#687a72;font-size:14px;line-height:1.75}.notice-card{background:#f7f3e9;border-left:3px solid #b48b53;padding:15px 17px;margin:25px 0;border-radius:0 8px 8px 0}.notice-card strong{font-size:13px}.notice-card p,.privacy-note p{font-size:12px;line-height:1.6;color:#65766e;margin:6px 0 0}.privacy-note{display:flex;gap:10px;align-items:flex-start}.privacy-note span{color:#9b7950;font-size:22px}.privacy-note p{margin:0}.form-heading{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}.form-heading span,.small-muted{font-size:11px;color:#87968f}label{display:block;font-size:12px;font-weight:700;color:#354e45;margin:15px 0 7px}input,select,textarea{width:100%;border:1px solid #d5dfd8;border-radius:7px;padding:12px 13px;font:13px 'DM Sans';color:#203b32;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#8aab99;box-shadow:0 0 0 3px #dcebe2}textarea{resize:vertical;line-height:1.6}.consent{font-size:10px;line-height:1.55;color:#7a8a82;margin:14px 0}.primary{background:#17483d;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.primary:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}.success-state{text-align:center;padding:28px 5px}.check{width:48px;height:48px;border-radius:50%;background:#e1eee5;color:#236044;display:grid;place-items:center;margin:0 auto 17px;font-size:24px}.code-box{display:inline-block;background:#f1f5f1;border:1px dashed #9db5a5;padding:13px 20px;border-radius:8px;font:700 20px Manrope;letter-spacing:1px;margin:8px 0}.success-state .primary{margin-top:15px}.alert{margin:12px 0;padding:12px 15px;background:#eef4ef;border:1px solid #d6e4d9;border-radius:8px;color:#38584a;font-size:13px}.alert.warning{background:#fff7e7;border-color:#eddfbf;color:#735b2c}.admin-area{min-height:300px}.login-panel{max-width:460px;margin:28px auto}.muted{color:#77877f;font-size:12px}.dashboard{padding:25px}.dash-head,.dash-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}.dash-head h2{margin-bottom:4px}.dash-tools{justify-content:flex-start;margin:18px 0}.dash-tools select{max-width:260px}.empty{text-align:center;padding:55px 15px;color:#84928b;font-size:13px;background:#f7f9f7;border-radius:8px}.report-list{display:grid;gap:12px}.report-card{border:1px solid #e0e8e2;border-radius:9px;padding:17px}.report-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}.report-top span,.report-code,.contact{font-size:11px;color:#7d8d84}.report-code{font-weight:700;color:#987444;margin-top:8px;letter-spacing:.6px}.report-card p{font-size:13px;line-height:1.6;color:#52655c}.report-location{margin-bottom:3px}.status-row{display:flex;align-items:center;gap:12px;border-top:1px solid #edf1ed;padding-top:10px}.status-row label{margin:0;white-space:nowrap}.status-row select{max-width:280px;padding:9px}footer{display:flex;justify-content:space-between;gap:12px;padding:25px 2px 30px;margin-top:28px;border-top:1px solid #dce5df;color:#8a9890;font-size:9px;letter-spacing:.7px}
-@media(max-width:760px){.app-shell{padding:0 15px}.topbar{height:72px}.brand span{font-size:7px;letter-spacing:.6px}.install-hint{font-size:10px;padding:9px}.hero{padding:29px 24px;min-height:250px;display:block}.hero h1{font-size:33px}.hero-stamp{margin-top:28px}.content-grid{grid-template-columns:1fr}.panel{padding:21px}.form-heading{display:block}.form-heading span{display:block;margin-top:-7px}.dash-head{align-items:flex-start}.report-top{display:block}.report-top span{display:block;margin-top:5px}.status-row{align-items:flex-start;flex-direction:column}.status-row select{max-width:none}footer{display:block;line-height:2.2}}
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  color:#18243a;background:#f4f6fa;font-synthesis:none;text-rendering:optimizeLegibility;
+  --ink:#18243a;--muted:#69758a;--line:#e3e8f0;--paper:#fff;
+  --blue:#315bd6;--blue-dark:#203e9c;--blue-soft:#edf2ff;
+  --coral:#f08a62;--green:#267b66;--radius:18px;
+}
+*{box-sizing:border-box}
+html,body,#root{width:100%;max-width:100%;min-height:100%;overflow-x:clip}
+body{margin:0;min-width:320px;background:radial-gradient(ellipse at 10% 0%,#eaf0ff 0,transparent 34%),#f4f6fa;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bb4ff;outline-offset:2px}
+.app-shell{width:min(100% - 64px,1280px);margin:0 auto}
+.topbar{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #e1e6ef}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#4269e2,#2447b4);color:#fff;font-size:17px;font-weight:900;letter-spacing:-1px;box-shadow:0 8px 20px #315bd632}
+.brand-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.brand-copy strong{font-size:20px;line-height:1.15;letter-spacing:.3px;font-weight:900;color:#1d2c4a}
+.brand-copy span{font-size:10px;line-height:1.4;letter-spacing:.8px;font-weight:700;color:#72809a}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.install-hint,.update-hint,.outline{min-height:42px;padding:10px 15px;border:1px solid #d8dfeb;border-radius:11px;background:#fff;color:#344665;font-size:12px;font-weight:700;transition:transform .18s,border-color .18s,box-shadow .18s}
+.update-hint{border-color:#d6def9;background:#eef2ff;color:#3154bc}
+.install-hint:hover,.update-hint:hover,.outline:hover{transform:translateY(-1px);border-color:#9aaddd;box-shadow:0 5px 14px #263c7110}
+.update-control{min-width:145px;max-width:190px}
+.update-control .update-hint{width:100%}
+.update-inline-status{margin:5px 0 0;color:#8993a5;font-size:10px;line-height:1.4;text-align:right}
+.update-inline-status.is-available{color:#9a541f;font-weight:700}
+.update-control:has(.update-inline-status.is-available) .update-hint{background:#244bbd;border-color:#244bbd;color:#fff}
+main{padding-bottom:8px}
+.hero.hero-slogan-clean{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:345px;margin:34px 0 25px;padding:42px 52px;
+  display:flex;align-items:center;border:0;border-radius:26px;
+  color:#fff;background:linear-gradient(112deg,#294575 0%,#365b91 58%,#4a72ad 100%);
+  box-shadow:0 22px 50px #1d34701c;
+}
+.hero.hero-slogan-clean::before{
+  content:"";position:absolute;z-index:-1;right:7%;top:50%;width:350px;height:350px;
+  transform:translateY(-50%);border:1px solid #ffffff30;border-radius:50%;
+  box-shadow:0 0 0 24px #ffffff08,0 0 0 58px #ffffff07,0 0 0 94px #ffffff05;
+}
+.hero.hero-slogan-clean::after{
+  content:"NX";position:absolute;z-index:-1;right:9%;top:50%;transform:translateY(-53%);
+  color:#ffffff0c;font-size:clamp(122px,16vw,212px);line-height:1;font-weight:900;letter-spacing:-.12em;
+}
+.hero-slogan-clean .hero-copy{position:relative;z-index:2;width:70%;max-width:760px}
+.hero-slogan-clean .eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#c6d3ff;font-size:11px;letter-spacing:1.9px;font-weight:800}
+.slogan-eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 5px #f08a6226}
+.hero-slogan-clean h1{display:grid;gap:0;margin:0;color:#fff;font-size:clamp(39px,4.5vw,56px);font-weight:900;line-height:1.17;letter-spacing:-1.8px}
+.hero-slogan-clean h1 .slogan-line{display:block}
+.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#a9c0ff}
+.hero-slogan-clean h1 em{font-style:normal;color:#ffb08d}
+.slogan-intro{max-width:590px;margin:13px 0 0;color:#d5def8;font-size:13px;line-height:1.7}
+.hero-slogan-clean .hero-values.slogan-pillars{display:flex;flex-wrap:wrap;gap:9px 0;max-width:760px;margin-top:23px;padding-top:15px;border-top:1px solid #ffffff30}
+.slogan-pillars .hero-value{position:relative;min-height:25px;margin:0 19px 0 0;padding:0 19px 0 0;display:flex;align-items:center}
+.slogan-pillars .hero-value:not(:last-child)::after{content:"";position:absolute;right:0;top:3px;width:1px;height:19px;background:#ffffff42}
+.slogan-pillars .hero-value strong{font-size:12px;font-weight:700;color:#f0f3ff}
+.slogan-circuit-art{display:none!important}
+.tabs:not(.section-tabs):not(.install-platform-tabs){display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#e9edf5}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button{min-height:42px;padding:10px 23px;border:0;border-radius:9px;background:transparent;color:#65728a;font-size:13px;font-weight:700;white-space:nowrap}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{background:#fff;color:#2448b7;box-shadow:0 2px 8px #20345b12}
+.section-tabs{display:flex;align-items:center;gap:4px;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#fff;box-shadow:0 4px 14px #24385e08;overflow-x:auto;scrollbar-width:none}
+.section-tabs::-webkit-scrollbar{display:none}
+.section-tabs button{flex:0 0 auto;min-height:42px;padding:10px 17px;border:0;border-radius:9px;background:transparent;color:#68758c;font-size:12px;font-weight:700;white-space:nowrap}
+.section-tabs button.active{background:#edf2ff;color:#2b50c1}
+.content-grid{display:grid;grid-template-columns:minmax(280px,.84fr) minmax(0,1.16fr);gap:18px;align-items:stretch}
+.panel{min-width:0;padding:29px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 8px 26px #26395f08}
+.eyebrow{margin:0 0 12px;color:#4262c1;font-size:10px;line-height:1.5;letter-spacing:1.4px;font-weight:800}
+.intro-panel{position:relative;overflow:hidden;background:linear-gradient(150deg,#fff 0%,#f4f7ff 100%)}
+.intro-panel::after{content:"";position:absolute;right:-62px;bottom:-78px;width:190px;height:190px;border:1px solid #d8e1fb;border-radius:50%;box-shadow:0 0 0 20px #e8edfb70,0 0 0 42px #edf1fb80;pointer-events:none}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{margin:0 0 13px;color:#1c2c4b;font-size:24px;line-height:1.32;font-weight:800;letter-spacing:-.65px}
+.intro-panel>p:not(.eyebrow){max-width:440px;margin:0;color:#64718a;font-size:13px;line-height:1.85}
+.notice-card{position:relative;z-index:1;margin:24px 0 19px;padding:16px 17px;border:1px solid #f2dfcf;border-left:3px solid #ef986c;border-radius:0 12px 12px 0;background:#fff8f2}
+.notice-card strong{font-size:12px;color:#8c4f32}
+.notice-card p,.privacy-note p{margin:6px 0 0;color:#6c7482;font-size:11px;line-height:1.75}
+.privacy-note{position:relative;z-index:1;display:flex;align-items:flex-start;gap:10px}
+.privacy-note span{color:#4866c6;font-size:19px;line-height:1}
+.privacy-note p{margin:0}
+.form-panel{padding:29px 31px}
+.form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:17px}
+.form-heading h2{margin:0}
+.form-heading span,.small-muted{color:#8791a3;font-size:11px;line-height:1.6}
+.field-help{margin:5px 0 8px;color:#8791a3;font-size:11px;font-weight:400;line-height:1.55;text-align:left}
+label{display:block;margin:16px 0 7px;color:#35445f;font-size:12px;font-weight:700;line-height:1.5}
+input,select,textarea{display:block;width:100%;min-width:0;max-width:100%;padding:13px 14px;border:1px solid #dbe2ed;border-radius:10px;background:#fbfcfe;color:#24324d;font-size:13px;line-height:1.55;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+input::placeholder,textarea::placeholder{color:#a0a9b8}
+input:hover,select:hover,textarea:hover{border-color:#b9c6e0;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#6885e5;box-shadow:0 0 0 3px #eaf0ff;background:#fff}
+input[type=file]{padding:10px;background:#f8faff;font-size:12px}
+textarea{min-height:145px;resize:vertical;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:60vh;overflow-y:auto}
+.consent{margin:13px 0;color:#7c8798;font-size:10px;line-height:1.7}
+.primary{min-height:46px;padding:12px 19px;border:0;border-radius:10px;background:linear-gradient(110deg,#315bd6,#2449b8);color:#fff;font-size:13px;font-weight:800;box-shadow:0 6px 15px #315bd626;transition:transform .16s,box-shadow .16s,filter .16s}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 20px #315bd638;filter:saturate(1.08)}
+.primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.full{width:100%}
+.outline{background:#fff;border-color:#d9e1ee;color:#3a4e78}
+.success-state{text-align:center;padding:23px 5px}
+.check{width:48px;height:48px;margin:0 auto 16px;display:grid;place-items:center;border-radius:16px;background:#e8f5ee;color:#267b58;font-size:24px;font-weight:800}
+.code-box{display:inline-block;margin:8px 0;padding:13px 20px;border:1px dashed #aab9e4;border-radius:10px;background:#f3f6ff;color:#2948a6;font-size:19px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere}
+.secret-code{font-size:14px;letter-spacing:.4px;word-break:break-all}
+.copy-button{margin:4px}.copy-combined{display:block;margin:12px auto}
+.success-state .primary{margin-top:14px}
+.alert{margin:12px 0;padding:13px 15px;border:1px solid #dce5fa;border-radius:11px;background:#f0f4ff;color:#344f9b;font-size:12px;line-height:1.7}
+.alert.warning{border-color:#f2dfbd;background:#fff8e9;color:#805e2c}
+.admin-area{min-height:300px}
+.login-panel{max-width:500px;margin:28px auto;padding:32px}
+.muted{color:#7b879a;font-size:12px;line-height:1.7}
+.dashboard{padding:27px 29px}
+.dash-head,.dash-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dash-head{padding-bottom:18px;border-bottom:1px solid #edf0f6}
+.dash-head h2{margin-bottom:4px}
+.dash-tools{justify-content:flex-start;margin:18px 0 20px}
+.dash-tools select{max-width:280px}
+.empty{padding:48px 16px;border:1px dashed #d9e1ee;border-radius:13px;background:#f8faff;color:#8792a5;font-size:12px;text-align:center}
+.report-list{display:grid;gap:12px}
+.report-card{padding:18px;border:1px solid #e2e7f0;border-radius:13px;background:#fff;transition:border-color .16s,box-shadow .16s}
+.report-card:hover{border-color:#c5d1ed;box-shadow:0 5px 16px #243b700c}
+.report-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#2b3c5b;font-size:13px}
+.report-top span,.report-code,.contact{color:#8792a4;font-size:11px}
+.report-code{margin-top:8px;color:#4562bd;font-weight:800;letter-spacing:.6px}
+.report-card p{color:#59677e;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.report-location{margin-bottom:3px}
+.status-row{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid #edf0f6}
+.status-row label{margin:0;white-space:nowrap}
+.status-row select{max-width:280px;padding:10px}
+.lookup-panel,.announcements-section{margin-top:0}
+.lookup-panel>p:not(.eyebrow){color:#68758b;font-size:12px;line-height:1.7}
+.lookup-panel form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
+.lookup-panel form button{margin:14px 0}
+.lookup-result{margin-top:14px;padding:16px;border:1px solid #dce5fb;border-radius:12px;background:#f4f7ff;color:#344b83}
+.lookup-result p{font-size:12px;line-height:1.65}
+.announcements-section{display:grid;gap:16px}
+.announcements-panel{padding:28px}
+.announcement-list{display:grid;gap:0}
+.announcement-card{padding:19px 2px;border-bottom:1px solid #edf0f5}
+.announcement-card:last-child{border-bottom:0}
+.announcement-card h3{margin:9px 0;color:#20365f;font-size:17px;line-height:1.45;font-weight:800}
+.announcement-card p{margin:8px 0;color:#59677d;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-meta{display:flex;justify-content:space-between;gap:12px;color:#71809b;font-size:10px;font-weight:700}
+.announcement-actions,.editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.danger-outline{border-color:#efd5d2;color:#a34e46}
+.announcement-editor{margin-top:0;padding:27px;background:#fbfcff}
+.announcement-editor .publish-check{display:flex;align-items:center;gap:8px}
+.announcement-editor .publish-check input{width:auto;margin:0}
+.editor-actions{margin-top:12px}
+.report-images{display:grid;gap:8px;margin:12px 0}
+.report-image-grid{display:flex;gap:8px;flex-wrap:wrap}
+.report-image-grid img{width:100px;height:100px;object-fit:cover;border:1px solid #e0e6f0;border-radius:10px}
+.report-image-item{display:grid;gap:6px;justify-items:center}
+.report-image-item button{padding:7px 10px;border:1px solid #efd5d2;border-radius:8px;background:#fff;color:#a34e46;font-size:10px;cursor:pointer}
+footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding:22px 2px 28px;border-top:1px solid #e1e6ef;color:#8b95a6;font-size:10px;line-height:1.7;letter-spacing:.3px}
+.install-help{line-height:1.7}
+.dismiss-help{float:right;margin-left:12px;padding:7px 11px;border:1px solid #d9e1ee;border-radius:8px;background:#fff;color:#3a4e78;font-size:11px;font-weight:700;cursor:pointer}
+.install-platform-tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.install-platform-tabs button{padding:9px 14px;border:1px solid #d9e1ee;border-radius:9px;background:#fff;color:#3a4e78;font-size:12px;font-weight:700}
+.install-platform-tabs button.active{border-color:#315bd6;background:#315bd6;color:#fff}
+.install-instructions{margin:8px 0 12px;padding:15px;border:1px solid #e1e6f0;border-radius:11px;background:#fff}
+.install-instructions ol{margin:10px 0;padding-left:22px}
+.install-instructions li,.install-instructions p{margin:6px 0;color:#59677d;font-size:12px;line-height:1.75}
+.update-now-button{display:block;margin:12px 0 4px;padding:11px 16px;border:0;border-radius:9px;background:#315bd6;color:#fff;font-weight:700;cursor:pointer}
+.install-instructions .update-now-button{color:#fff}
+.install-help{font-size:12px}
+@media(max-width:960px){
+ .app-shell{width:min(100% - 40px,1280px)}
+ .hero.hero-slogan-clean{padding:38px 38px;min-height:320px}
+ .hero-slogan-clean .hero-copy{width:78%}
+ .content-grid{grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr)}
+ .panel{padding:24px} .form-panel{padding:25px}
+}
+@media(max-width:760px){
+ .app-shell{width:calc(100% - 28px)}
+ .topbar{min-height:0;padding:12px 0;align-items:center;gap:9px}
+ .brand{gap:9px}
+ .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:14px}
+ .brand-copy{gap:3px}
+ .brand-copy strong{font-size:15px;letter-spacing:.1px}
+ .brand-copy span{max-width:190px;font-size:8px;letter-spacing:.15px;line-height:1.35}
+ .top-actions{gap:5px;max-width:54%}
+ .install-hint,.update-hint{min-height:36px;padding:8px 9px;border-radius:9px;font-size:10px}
+ .update-control{min-width:0;max-width:132px}
+ .update-inline-status{font-size:9px}
+ .hero.hero-slogan-clean{min-height:0;margin:19px 0 17px;padding:28px 22px 25px;border-radius:19px}
+ .hero.hero-slogan-clean::before{right:-75px;width:230px;height:230px}
+ .hero.hero-slogan-clean::after{right:2%;font-size:112px}
+ .hero-slogan-clean .hero-copy{width:100%;max-width:100%}
+ .hero-slogan-clean .eyebrow{font-size:9px;letter-spacing:1.15px;margin-bottom:13px}
+ .hero-slogan-clean h1{font-size:clamp(30px,8vw,39px);line-height:1.2;letter-spacing:-.9px}
+ .slogan-intro{max-width:100%;margin-top:10px;font-size:11px;line-height:1.65}
+ .hero-slogan-clean .hero-values.slogan-pillars{display:grid;grid-template-columns:1fr;gap:7px;margin-top:16px;padding-top:12px}
+ .slogan-pillars .hero-value{min-height:22px;margin:0;padding:0}
+ .slogan-pillars .hero-value strong{font-size:10px}
+ .slogan-pillars .hero-value::after{display:none}
+ .tabs:not(.section-tabs):not(.install-platform-tabs){display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:13px}
+ .tabs:not(.section-tabs):not(.install-platform-tabs) button{min-height:40px;padding:9px 10px;font-size:12px}
+ .section-tabs{width:100%;margin-bottom:13px}
+ .section-tabs button{min-height:40px;padding:9px 13px;font-size:11px}
+ .content-grid{grid-template-columns:1fr;gap:12px}
+ .panel,.form-panel,.dashboard,.announcements-panel{padding:20px 18px;border-radius:15px}
+ .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{font-size:21px}
+ .intro-panel>p:not(.eyebrow){font-size:12px}
+ .notice-card{margin:18px 0 16px;padding:14px}
+ .notice-card p,.privacy-note p{font-size:11px}
+ .form-heading{align-items:baseline;gap:8px}
+ .form-heading h2{font-size:21px}
+ .form-heading span{font-size:9px;white-space:nowrap}
+ label{margin-top:14px;font-size:12px}
+ input,select,textarea{padding:12px;font-size:16px}
+ textarea{min-height:155px}
+ .primary{min-height:46px;font-size:13px}
+ .lookup-panel form{grid-template-columns:1fr}
+ .lookup-panel form button{width:100%}
+ .dash-head{align-items:flex-start;gap:8px}
+ .dash-head h2{font-size:20px}
+ .dash-tools{gap:8px;align-items:stretch}
+ .dash-tools select{max-width:none;flex:1}
+ .report-card{padding:14px}
+ .report-top{align-items:flex-start;flex-direction:column;gap:5px}
+ .report-top span{font-size:10px}
+ .status-row{align-items:flex-start;flex-direction:column;gap:8px}
+ .status-row select{max-width:none}
+ .announcement-meta{flex-direction:column;gap:4px}
+ .announcement-actions button{flex:1}
+ .report-image-grid img{width:82px;height:82px}
+ .login-panel{margin:18px auto;padding:22px}
+ footer{display:block;padding:18px 2px 23px;line-height:2.1}
+ .install-help,.alert{font-size:11px;line-height:1.7}
+ .dismiss-help{margin-top:5px}
+ .install-platform-tabs button{flex:1}
+ .install-instructions li,.install-instructions p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Center the two-line brand descriptor under its first line. */
+.brand-copy .brand-tagline{display:flex;flex-direction:column;align-items:center;width:max-content;max-width:100%;gap:2px;text-align:center;white-space:nowrap}
+.brand-copy .brand-tagline>span{display:block;max-width:none;text-align:center;white-space:nowrap}
+@media(max-width:760px){.brand-copy .brand-tagline{gap:1px}.brand-copy .brand-tagline>span{font-size:7.5px;letter-spacing:.08px}}
+
+
+/* Align the brand title, descriptor and version status on a shared center axis. */
+.brand-copy{align-items:center;text-align:center}
+.brand-copy strong{display:block;width:100%;text-align:center}
+.brand-copy .brand-tagline{width:100%;max-width:100%;align-items:center;text-align:center}
+.brand-copy .brand-tagline>span{width:100%;text-align:center}
+.update-control .update-inline-status{text-align:center}
+@media(max-width:760px){
+  .brand-copy{flex:0 1 auto;min-width:0}
+  .brand-copy .brand-tagline{width:100%;max-width:100%;white-space:normal}
+  .brand-copy .brand-tagline>span{white-space:nowrap}
+  .update-control .update-inline-status{text-align:center}
+}
+
+
+/* Refine the NINH XA SO brand message hierarchy and soften the slogan backdrop. */
+.hero.hero-slogan-clean{
+  min-height:390px;
+  background:linear-gradient(112deg,#526b8f 0%,#60799d 58%,#7189aa 100%);
+  box-shadow:0 18px 42px #344b6b18;
+}
+.hero-slogan-clean h1 .slogan-line:nth-child(2){color:#d5e0f2}
+.hero-slogan-clean h1 em{color:#ffd0b8}
+.hero-slogan-clean .eyebrow{color:#e0e8f5}
+.slogan-intro{max-width:650px;margin:7px 0 0;color:#f0f3f8;font-size:14px;line-height:1.8;font-weight:500}
+.slogan-message{max-width:690px;margin-top:20px}
+.slogan-section-label{margin:0;color:#e0e8f5;font-size:9px;line-height:1.5;letter-spacing:1.6px;font-weight:800}
+.hero-slogan-clean .hero-values.slogan-pillars{display:block;max-width:760px;margin-top:19px;padding-top:13px;border-top:1px solid #ffffff40}
+.slogan-values-list{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:8px}
+.slogan-pillars .hero-value{min-height:24px;margin:0 16px 0 0;padding:0 16px 0 0}
+.slogan-pillars .hero-value:not(:last-child)::after{background:#ffffff55}
+.slogan-pillars .hero-value strong{font-size:11px;font-weight:700;color:#fff}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{min-height:0;background:linear-gradient(145deg,#526b8f 0%,#60799d 100%)}
+  .slogan-message{margin-top:15px}
+  .slogan-intro{font-size:12px;line-height:1.75}
+  .slogan-section-label{font-size:8px;letter-spacing:1.25px}
+  .hero-slogan-clean .hero-values.slogan-pillars{display:block;margin-top:15px;padding-top:11px}
+  .slogan-values-list{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+  .slogan-pillars .hero-value{min-height:21px;margin:0;padding:0}
+  .slogan-pillars .hero-value strong{font-size:10px}
+}
+
+
+/* Accessibility refinement: stronger section labels and more readable system typography. */
+:root{font-size:16px}
+body{font-size:16px}
+.hero-slogan-clean .eyebrow,
+.slogan-section-label{
+  color:#ffe0a8;
+  font-size:12px;
+  line-height:1.55;
+  letter-spacing:1.45px;
+  font-weight:900;
+  text-shadow:0 1px 8px #172b4a40;
+}
+.hero-slogan-clean .eyebrow{margin-bottom:19px}
+.slogan-section-label{letter-spacing:1.55px}
+.slogan-intro{font-size:16px;line-height:1.8}.slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
+.intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2{font-size:26px}
+.intro-panel>p:not(.eyebrow),.lookup-panel>p:not(.eyebrow){font-size:15px;line-height:1.85}
+label{font-size:14px;line-height:1.55}
+input,select,textarea{font-size:16px;line-height:1.6}
+.primary,.install-hint,.update-hint,.outline{font-size:14px}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button,.section-tabs button{font-size:14px}
+.notice-card strong{font-size:14px}
+.notice-card p,.privacy-note p,.muted,.report-card p,.lookup-result p,.announcement-card p{font-size:14px;line-height:1.8}
+.report-top{font-size:14px}
+.report-top span,.report-code,.contact,.form-heading span,.small-muted{font-size:12px}
+.announcement-card h3{font-size:19px}
+.announcement-meta{font-size:12px}
+footer{font-size:12px}
+.update-inline-status{font-size:11px}
+@media(max-width:760px){
+  .hero-slogan-clean .eyebrow,.slogan-section-label{
+    font-size:11px;letter-spacing:1.15px;line-height:1.6
+  }
+  .hero-slogan-clean .eyebrow{margin-bottom:14px}
+  .slogan-intro{font-size:14px;line-height:1.8}
+  .slogan-pillars .hero-value strong{font-size:14px;line-height:1.55}
+  .intro-panel h2,.form-panel h2,.login-panel h2,.dashboard h2,.lookup-panel h2,.announcements-panel h2,.announcement-editor h2,.form-heading h2{font-size:23px}
+  .intro-panel>p:not(.eyebrow),.lookup-panel>p:not(.eyebrow){font-size:14px;line-height:1.8}
+  label{font-size:14px}
+  .primary,.install-hint,.update-hint,.outline{font-size:13px}
+  .tabs:not(.section-tabs):not(.install-platform-tabs) button,.section-tabs button{font-size:13px}
+  .notice-card strong{font-size:14px}
+  .notice-card p,.privacy-note p,.muted,.report-card p,.lookup-result p,.announcement-card p{font-size:13px;line-height:1.8}
+  .report-top{font-size:13px}
+  .report-top span,.report-code,.contact,.form-heading span,.small-muted{font-size:11px}
+  .announcement-card h3{font-size:18px}
+  .announcement-meta{font-size:11px}
+  footer{font-size:12px}
+  .update-inline-status{font-size:10px}
+}
+
+
+/* Make the app-update action clearer and keep its label on one line. */
+.update-control{min-width:max-content;max-width:none;flex:0 0 auto}
+.update-hint{
+  min-height:46px;
+  padding:11px 14px;
+  font-size:15px;
+  font-weight:800;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+}
+@media(max-width:760px){
+  .top-actions{max-width:58%;flex:0 0 auto}
+  .update-control{width:max-content}
+  .update-hint{min-height:40px;padding:9px 9px;font-size:12px}
+}
+
+/* Add layered depth to the slogan backdrop only; keep all copy and layout unchanged. */
+.hero.hero-slogan-clean{
+  background:
+    radial-gradient(ellipse at 79% 28%,#9fc6e94a 0%,#9fc6e91a 22%,transparent 48%),
+    radial-gradient(ellipse at 13% 105%,#e5a77b24 0%,transparent 42%),
+    linear-gradient(118deg,#263e63 0%,#35577f 43%,#496f99 72%,#29486f 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    inset 0 -34px 70px #142b4b38,
+    0 24px 54px #1b345626;
+}
+.hero.hero-slogan-clean::before{
+  right:6%;
+  width:390px;
+  height:390px;
+  border-color:#d9ecff38;
+  background:
+    radial-gradient(circle at 38% 34%,#d9edff18 0%,#d9edff08 30%,transparent 67%);
+  box-shadow:
+    0 0 0 18px #ffffff08,
+    0 0 0 46px #b9d9f20b,
+    0 0 0 82px #ffffff06,
+    inset 0 0 42px #c9e5ff12;
+}
+.hero.hero-slogan-clean::after{
+  right:8%;
+  color:#e8f3ff12;
+  text-shadow:0 12px 34px #0e274a35;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{
+    background:
+      radial-gradient(ellipse at 92% 18%,#a9d0f04a 0%,#a9d0f018 25%,transparent 57%),
+      radial-gradient(ellipse at 5% 100%,#e5a77b22 0%,transparent 45%),
+      linear-gradient(145deg,#263e63 0%,#35577f 58%,#29486f 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff24,
+      inset 0 -24px 46px #142b4b35,
+      0 15px 34px #1b345620;
+  }
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+  }
+  .hero.hero-slogan-clean::after{right:2%;color:#e8f3ff10}
+}
+
+
+/* Keep the app-update button geometry independent from changing status text. */
+.update-control{
+  display:grid;
+  grid-template-rows:46px auto;
+  align-content:start;
+  justify-items:stretch;
+  flex:0 0 190px;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+}
+.update-control .update-hint{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+  padding:0 8px;
+  white-space:nowrap;
+  line-height:1;
+}
+.update-control .update-inline-status{
+  box-sizing:border-box;
+  width:100%;
+  min-height:2.8em;
+  margin:4px 0 0;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .update-control{
+    flex:0 0 150px;
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    grid-template-rows:40px auto;
+  }
+  .update-control .update-hint{
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding:0 6px;
+    font-size:12px;
+  }
+  .update-control .update-inline-status{
+    min-height:2.8em;
+    margin-top:4px;
+    font-size:10px;
+  }
+}
+
+
+/* Final isolation: the status message must never participate in button sizing. */
+.top-actions{align-items:flex-start}
+.update-control{
+  position:relative;
+  display:block;
+  box-sizing:border-box;
+  flex:0 0 190px;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+}
+.update-control .update-hint{
+  box-sizing:border-box;
+  display:flex;
+  flex:0 0 100%;
+  align-items:center;
+  justify-content:center;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+  margin:0;
+  padding:0 8px;
+  font-size:15px;
+  line-height:1;
+  white-space:nowrap;
+  text-transform:uppercase;
+}
+.update-control .update-inline-status{
+  position:absolute;
+  top:calc(100% + 4px);
+  left:0;
+  display:block;
+  box-sizing:border-box;
+  width:190px;
+  min-width:190px;
+  max-width:190px;
+  min-height:2.8em;
+  margin:0;
+  padding:0;
+  line-height:1.4;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .update-control{
+    flex:0 0 150px;
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+  }
+  .update-control .update-hint{
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding:0 4px;
+    font-size:11px;
+  }
+  .update-control .update-inline-status{
+    width:150px;
+    min-width:150px;
+    max-width:150px;
+    font-size:10px;
+  }
+}
+
+
+/* Keep the update status fully visible, right-aligned, and in normal flow
+   so its height is reserved before the divider below the header. */
+.update-control{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  flex:0 0 172px;
+  width:172px;
+  min-width:172px;
+  max-width:172px;
+  height:auto;
+  min-height:42px;
+  max-height:none;
+}
+.update-control .update-hint{
+  flex:0 0 42px;
+  width:172px;
+  min-width:172px;
+  max-width:172px;
+  height:42px;
+  min-height:42px;
+  max-height:42px;
+  padding:0 6px;
+  font-size:13px;
+}
+.update-control .update-inline-status{
+  position:static;
+  display:block;
+  box-sizing:border-box;
+  width:max-content;
+  min-width:0;
+  max-width:min(70vw, 360px);
+  height:auto;
+  min-height:0;
+  margin:4px 0 0 auto;
+  padding:0;
+  line-height:1.4;
+  text-align:right;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+@media(max-width:760px){
+  .update-control{
+    flex:0 0 138px;
+    width:138px;
+    min-width:138px;
+    max-width:138px;
+    min-height:36px;
+  }
+  .update-control .update-hint{
+    flex-basis:36px;
+    width:138px;
+    min-width:138px;
+    max-width:138px;
+    height:36px;
+    min-height:36px;
+    max-height:36px;
+    padding:0 3px;
+    font-size:10px;
+  }
+  .update-control .update-inline-status{
+    max-width:min(82vw, 360px);
+    margin-top:4px;
+    font-size:10px;
+    line-height:1.35;
+  }
+}
+
+
+/* Keep long update messages anchored to the button's right edge.
+   The message may grow leftward, but never beyond the viewport's safe width. */
+.update-control .update-inline-status{
+  align-self:flex-end;
+  box-sizing:border-box;
+  width:max-content;
+  max-width:min(360px, calc(100vw - 24px));
+  margin-left:0;
+  margin-right:0;
+  text-align:right;
+}
+@media(max-width:760px){
+  .update-control .update-inline-status{
+    max-width:min(360px, calc(100vw - 24px));
+    align-self:flex-end;
+    text-align:right;
+  }
+}
+
+
+/* Slogan backdrop refinement only: keep the NX watermark clear above the rings. */
+.hero.hero-slogan-clean{
+  background:
+    radial-gradient(ellipse at 78% 24%,#b9ddff30 0%,#a8d0f014 23%,transparent 49%),
+    radial-gradient(ellipse at 88% 82%,#78a9d52b 0%,transparent 38%),
+    radial-gradient(ellipse at 8% 92%,#e5a77b24 0%,transparent 42%),
+    linear-gradient(118deg,#203858 0%,#2b4a70 35%,#3d6289 68%,#263f62 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff2b,
+    inset 0 -42px 82px #10274345,
+    0 24px 54px #1b345626;
+}
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  border-color:#d9ecff32;
+  box-shadow:
+    0 0 0 18px #ffffff08,
+    0 0 0 46px #b9d9f20c,
+    0 0 0 82px #ffffff07,
+    inset 0 0 48px #c9e5ff18;
+}
+.hero.hero-slogan-clean::after{
+  z-index:1;
+  right:8%;
+  color:#edf6ff20;
+  text-shadow:0 10px 32px #0e274a40;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean{
+    background:
+      radial-gradient(ellipse at 94% 16%,#b9ddff36 0%,#a8d0f018 26%,transparent 58%),
+      radial-gradient(ellipse at 90% 92%,#78a9d522 0%,transparent 42%),
+      radial-gradient(ellipse at 4% 100%,#e5a77b24 0%,transparent 45%),
+      linear-gradient(145deg,#203858 0%,#2d4d73 58%,#263f62 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff2b,
+      inset 0 -28px 54px #10274342,
+      0 15px 34px #1b345620;
+  }
+  .hero.hero-slogan-clean::before{z-index:0}
+  .hero.hero-slogan-clean::after{
+    z-index:1;
+    right:2%;
+    color:#edf6ff1b;
+  }
+}
+
+
+/* NX must be an opaque glyph layer: a translucent fill lets ring strokes show through the letters. */
+.hero.hero-slogan-clean::before{z-index:0}
+.hero.hero-slogan-clean::after{
+  z-index:1;
+  color:#35577f;
+  opacity:1;
+  text-shadow:none;
+  -webkit-text-fill-color:#35577f;
+}
+.hero.hero-slogan-clean .hero-copy{z-index:2}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{z-index:0}
+  .hero.hero-slogan-clean::after{
+    z-index:1;
+    color:#2d4d73;
+    -webkit-text-fill-color:#2d4d73;
+  }
+  .hero.hero-slogan-clean .hero-copy{z-index:2}
+}
+
+
+/* Animated warm orbit highlight and a restrained golden halo behind the NX watermark. */
+@keyframes nx-ring-light-orbit{
+  from{transform:translateY(-50%) rotate(0deg)}
+  to{transform:translateY(-50%) rotate(360deg)}
+}
+@keyframes nx-watermark-gold-glow{
+  0%,100%{text-shadow:0 0 8px #ffd36b35,0 0 20px #ffc95a20}
+  50%{text-shadow:0 0 13px #ffe39a75,0 0 30px #ffc95a45,0 0 44px #f5c65c20}
+}
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  right:5%;
+  width:460px;
+  height:360px;
+  border:0;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at center,transparent 61%,#f6d98b80 61.4%,#fff0bd 61.8%,transparent 62.6%) center/100% 100% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff48 61.5%,#d9ecff20 63%,transparent 64%) center/86% 86% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#b9d9f23d 61.5%,transparent 63%) center/70% 70% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#ffffff30 61.5%,transparent 63%) center/54% 54% no-repeat;
+  filter:drop-shadow(0 0 12px #b9dcff24);
+  animation:nx-ring-light-orbit 24s linear infinite;
+  will-change:transform;
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-gold-glow 3.8s ease-in-out infinite;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    animation:nx-ring-light-orbit 12s linear infinite;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::before,
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
+
+
+/* Restrained navy depth for the three approved hero text groups only. */
+.hero.hero-slogan-clean .hero-copy > .eyebrow,
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label,
+.hero.hero-slogan-clean .slogan-pillars > .slogan-section-label{
+  text-shadow:0 2px 5px #102744a6,0 0 12px #10274445;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro{
+  text-shadow:0 1px 3px #10274466,0 0 8px #10274424;
+}
+.hero.hero-slogan-clean .slogan-values-list .hero-value strong{
+  text-shadow:0 1px 3px #10274470,0 0 7px #1027442b;
+}
+
+
+/* Stronger dimensional text depth for the three approved hero content groups only. */
+.hero.hero-slogan-clean .hero-copy > .eyebrow,
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label,
+.hero.hero-slogan-clean .slogan-pillars > .slogan-section-label{
+  text-shadow:
+    0 1px 0 #10243e,
+    0 2px 0 #10243eaa,
+    0 4px 7px #07182dbb,
+    0 8px 16px #07182d66;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro,
+.hero.hero-slogan-clean .slogan-values-list .hero-value strong{
+  text-shadow:
+    0 1px 0 #10243e99,
+    0 2px 2px #10243e88,
+    0 4px 9px #07182d99,
+    0 8px 16px #07182d55;
+}
+
+
+/* Focused depth enhancement for the approved brand-message block only. */
+.hero.hero-slogan-clean .slogan-message{
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  max-width:690px;
+  padding:16px 19px 17px;
+  border:1px solid #d8eaff55;
+  border-radius:14px;
+  background:
+    linear-gradient(145deg,#ffffff20 0%,#dcecff12 48%,#102b4c30 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    inset 0 -2px 0 #10274435,
+    0 3px 0 #142d4d66,
+    0 9px 20px #0c234333,
+    0 18px 30px #0c23431c;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label{
+  color:#ffe2ae;
+  text-shadow:
+    0 1px 0 #172f50,
+    0 2px 0 #172f50bb,
+    0 4px 7px #07182dcc,
+    0 0 14px #ffe2ae35;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro{
+  margin-top:8px;
+  color:#fff;
+  font-weight:600;
+  text-shadow:
+    0 1px 0 #10243e,
+    0 2px 1px #10243eaa,
+    0 4px 7px #07182dcc,
+    0 8px 15px #07182d77;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .slogan-message{
+    max-width:100%;
+    padding:13px 14px 14px;
+    border-radius:12px;
+    box-shadow:
+      inset 0 1px 0 #ffffff40,
+      inset 0 -2px 0 #10274435,
+      0 2px 0 #142d4d60,
+      0 7px 15px #0c234333,
+      0 13px 22px #0c23431a;
+  }
+  .hero.hero-slogan-clean .slogan-message > .slogan-intro{
+    margin-top:7px;
+    font-size:14px;
+    line-height:1.75;
+  }
+}
+
+
+/* Final correction: dimensional depth belongs to the lettering, not a container. */
+.hero.hero-slogan-clean .slogan-message{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-section-label{
+  text-align:left;
+  text-shadow:
+    0 1px 0 #172f50,
+    0 2px 0 #172f50cc,
+    0 4px 7px #07182dcc,
+    0 0 14px #ffe2ae45;
+}
+.hero.hero-slogan-clean .slogan-message > .slogan-intro{
+  margin-top:8px;
+  text-align:left;
+  text-shadow:
+    0 1px 0 #10243e,
+    0 2px 1px #10243ecc,
+    0 4px 7px #07182dcc,
+    0 8px 15px #07182d88;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .slogan-message{
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+  }
+  .hero.hero-slogan-clean .slogan-message > .slogan-intro{
+    margin-top:7px;
+    text-align:left;
+  }
+}
+
+
+/* Scoped layout corrections for the public report-intake area only. */
+.content-grid .intro-panel h2{
+  display:block;
+  width:100%;
+  max-width:none;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.content-grid .intro-panel>p:not(.eyebrow){
+  max-width:none;
+  width:100%;
+}
+.content-grid .form-heading{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:5px;
+  width:100%;
+  margin-bottom:17px;
+}
+.content-grid .form-heading h2{
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  white-space:normal;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.content-grid .form-heading span{
+  display:block;
+  width:100%;
+  margin:0;
+  text-align:left;
+  white-space:normal;
+}
+.content-grid .field-hint{
+  width:100%;
+  margin:-3px 0 7px;
+  color:#8791a3;
+  font-size:12px;
+  line-height:1.6;
+  text-align:left;
+}
+.content-grid .privacy-note{
+  width:100%;
+  align-items:flex-start;
+}
+.content-grid .privacy-note p{
+  min-width:0;
+  flex:1 1 auto;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .content-grid .intro-panel h2,
+  .content-grid .form-heading h2{
+    width:100%;
+    font-size:23px;
+    line-height:1.4;
+  }
+  .content-grid .form-heading{
+    align-items:flex-start;
+    gap:4px;
+  }
+  .content-grid .form-heading span{
+    font-size:11px;
+    text-align:left;
+    white-space:normal;
+  }
+  .content-grid .field-hint{
+    margin-top:-2px;
+    font-size:11px;
+  }
+}
+
+
+/* User-requested trial: remove all warm light from orbit rings and concentrate golden glow on NX. */
+.hero.hero-slogan-clean::before{
+  background:
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff58 61.4%,#f2f8ffb0 61.8%,transparent 62.6%) center/100% 100% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#d9ecff55 61.5%,#d9ecff24 63%,transparent 64%) center/86% 86% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#b9d9f250 61.5%,transparent 63%) center/70% 70% no-repeat,
+    radial-gradient(ellipse at center,transparent 61%,#ffffff42 61.5%,transparent 63%) center/54% 54% no-repeat;
+  filter:drop-shadow(0 0 12px #b9dcff30);
+}
+@keyframes nx-watermark-gold-glow{
+  0%,100%{
+    text-shadow:
+      0 0 5px #ffd36b75,
+      0 0 14px #ffc95a70,
+      0 0 28px #ffc24755,
+      0 0 46px #f5c65c35;
+  }
+  50%{
+    text-shadow:
+      0 0 8px #fff0b0e0,
+      0 0 20px #ffe080d0,
+      0 0 40px #ffc247a8,
+      0 0 66px #f5c65c70;
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-gold-glow 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
+
+/* Approved slogan backdrop correction: static concentric rings centered precisely behind the NX watermark. */
+.hero.hero-slogan-clean::before{
+  right:5%;
+  top:50%;
+  width:460px;
+  height:360px;
+  transform:translateY(-50%);
+  border:0;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at center,#ffd36b22 0%,#ffc95a12 17%,transparent 30%) center/42% 42% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#f6d98b9c 60.7%,#fff0bdc9 61.4%,transparent 62.4%) center/36% 36% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#ffffff66 60.7%,#d9ecff8a 61.3%,transparent 62.3%) center/52% 52% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#b9d9f270 60.7%,#d9ecff88 61.3%,transparent 62.3%) center/68% 68% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#d9ecff70 60.7%,#f2f8ff9a 61.3%,transparent 62.3%) center/84% 84% no-repeat,
+    radial-gradient(ellipse at center,transparent 60%,#d9ecff68 60.7%,#f2f8ff90 61.3%,transparent 62.3%) center/100% 100% no-repeat;
+  filter:drop-shadow(0 0 5px #c8e2ff20);
+  animation:none!important;
+  will-change:auto;
+}
+.hero.hero-slogan-clean::after{
+  right:5%;
+  top:50%;
+  width:460px;
+  text-align:center;
+  transform:translateY(-53%);
+  animation:none!important;
+  text-shadow:0 0 5px #ffd36b35,0 0 12px #ffc95a22;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean::after{
+    right:-80px;
+    width:260px;
+    text-align:center;
+    transform:translateY(-53%);
+    color:#2d4d73;
+    -webkit-text-fill-color:#2d4d73;
+    text-shadow:0 0 4px #ffd36b30,0 0 9px #ffc95a1c;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::before,
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
+
+
+/* Restore the original static circular slogan backdrop; remove recent orbit and glow experiments. */
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  right:5%;
+  top:50%;
+  width:350px;
+  height:350px;
+  transform:translateY(-50%);
+  border:1px solid #ffffff30;
+  border-radius:50%;
+  background:none;
+  box-shadow:0 0 0 24px #ffffff08,0 0 0 58px #ffffff07,0 0 0 94px #ffffff05;
+  filter:none;
+  animation:none!important;
+  will-change:auto;
+}
+.hero.hero-slogan-clean::after{
+  z-index:1;
+  right:5%;
+  top:50%;
+  width:350px;
+  text-align:center;
+  transform:translateY(-53%);
+  animation:none!important;
+  text-shadow:none;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean::after{
+    right:-80px;
+    width:260px;
+    text-align:center;
+    transform:translateY(-53%);
+    animation:none!important;
+    text-shadow:none;
+  }
+}
+
+
+/* Fix NX watermark clipping on narrow screens; leave all other slogan styling unchanged. */
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    right:0;
+  }
+}
+
+
+/* Refine only the NX watermark placement to keep it clear of the brand copy. */
+.hero.hero-slogan-clean::after{
+  width:300px;
+  right:1%;
+  font-size:clamp(120px,15vw,198px);
+  text-align:center;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    width:112px;
+    right:3px;
+    top:50%;
+    font-size:82px;
+    text-align:center;
+    transform:translateY(-50%);
+  }
+  .hero.hero-slogan-clean .hero-copy{
+    width:calc(100% - 76px);
+    max-width:calc(100% - 76px);
+  }
+}
+
+
+/* Increase only the NX watermark by about 1.5x while keeping a balanced, intentional overlap. */
+.hero.hero-slogan-clean::after{
+  width:440px;
+  right:-1%;
+  font-size:clamp(122px,16vw,212px);
+  text-align:center;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    width:190px;
+    right:-14px;
+    top:50%;
+    font-size:112px;
+    text-align:center;
+    transform:translateY(-50%);
+  }
+  .hero.hero-slogan-clean .hero-copy{
+    width:calc(100% - 108px);
+    max-width:calc(100% - 108px);
+  }
+}
+
+
+/* Prevent the NX watermark glyphs from being clipped by a fixed pseudo-element width. */
+.hero.hero-slogan-clean::after{
+  width:max-content;
+  min-width:max-content;
+  white-space:nowrap;
+  right:2%;
+  letter-spacing:-.08em;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    width:max-content;
+    min-width:max-content;
+    right:10px;
+    font-size:112px;
+    white-space:nowrap;
+    letter-spacing:-.08em;
+  }
+}
+
+
+/* Precisely scoped gold effects: preserve the existing rings, their geometry and NX typography. */
+@keyframes nx-gold-nx-halo{
+  0%,100%{
+    text-shadow:
+      0 0 3px #ffd36b55,
+      0 0 9px #ffc95a42,
+      0 0 18px #ffc2472b,
+      0 0 28px #f5c65c18;
+    filter:drop-shadow(0 0 2px #ffd36b30);
+  }
+  50%{
+    text-shadow:
+      0 0 5px #ffe7a0b0,
+      0 0 13px #ffd36b98,
+      0 0 25px #ffc24770,
+      0 0 42px #f5c65c42;
+    filter:drop-shadow(0 0 5px #ffd36b65);
+  }
+}
+.nx-orbit{
+  position:absolute;
+  z-index:0;
+  top:50%;
+  right:5%;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  pointer-events:none;
+  /* Gold shadow trail follows the smallest, original 350px circle only. */
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 310deg,
+    #f2c45d08 316deg,
+    #f2c45d20 323deg,
+    #f3c85c48 330deg,
+    #ffd36b9a 337deg,
+    #fff8d8 340deg,
+    #ffd36b9a 343deg,
+    #f0bd4f62 349deg,
+    #f3c85c20 356deg,
+    transparent 360deg
+  );
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px),#000 calc(100% - 2px),transparent calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px),#000 calc(100% - 2px),transparent calc(100% - 1px));
+  opacity:.96;
+  filter:
+    drop-shadow(0 0 3px #ffd36bba)
+    drop-shadow(0 0 8px #f5c65c85)
+    drop-shadow(0 0 17px #f5c65c50)
+    drop-shadow(0 0 27px #f5c65c25);
+  transform:translateY(-50%) rotate(0deg);
+  transform-origin:center;
+  animation:nx-gold-ring-orbit 8s linear infinite;
+  will-change:transform;
+}
+@keyframes nx-gold-ring-orbit{
+  from{transform:translateY(-50%) rotate(0deg)}
+  to{transform:translateY(-50%) rotate(360deg)}
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-gold-nx-halo 4.2s ease-in-out infinite;
+}
+@media(max-width:760px){
+  .nx-orbit{
+    right:-80px;
+    width:260px;
+    height:260px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
+}
+
+
+/* Add a continuous soft gold halo behind the smallest circle while keeping
+   the moving gold highlight on top of the same circular path. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg 310deg,
+      #f2c45d08 316deg,
+      #f2c45d20 323deg,
+      #f3c85c48 330deg,
+      #ffd36b9a 337deg,
+      #fff8d8 340deg,
+      #ffd36b9a 343deg,
+      #f0bd4f62 349deg,
+      #f3c85c20 356deg,
+      transparent 360deg
+    ),
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 7px),
+      #f5c65c24 calc(100% - 5px),
+      #ffd36b48 calc(100% - 3px),
+      #f5c65c30 calc(100% - 1px),
+      transparent 100%
+    );
+  filter:
+    drop-shadow(0 0 5px #ffd36b90)
+    drop-shadow(0 0 11px #f5c65c70)
+    drop-shadow(0 0 22px #f5c65c42)
+    drop-shadow(0 0 34px #f5c65c20);
+}
+
+
+/* Replace the sharp gold streak with a diffuse, sun-like glow that still orbits
+   the smallest circle. Keep the existing circle geometry and animation path. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg 258deg,
+      #f5c65c04 270deg,
+      #f5c65c0b 286deg,
+      #ffd36b18 302deg,
+      #ffe5a02b 318deg,
+      #ffd36b20 334deg,
+      #f5c65c0a 350deg,
+      transparent 360deg
+    );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  opacity:.82;
+  filter:
+    blur(5px)
+    drop-shadow(0 0 9px #ffd36b70)
+    drop-shadow(0 0 19px #f5c65c45)
+    drop-shadow(0 0 34px #f5c65c22);
+}
+
+
+/* Solar-eclipse inspired corona: restrained, diffuse gold around the smallest
+   circle, with one softly brighter arc continuing to travel around it. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      #f5c65c0b 0deg,
+      #ffe4a01a 34deg,
+      #f5c65c0c 78deg,
+      #f5c65c18 126deg,
+      #ffe5a025 168deg,
+      #f5c65c0c 214deg,
+      #f5c65c17 266deg,
+      #ffe5a02a 310deg,
+      #f5c65c0b 360deg
+    ),
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 15px),
+      #f5c65c10 calc(100% - 12px),
+      #ffd36b24 calc(100% - 8px),
+      #f5c65c10 calc(100% - 4px),
+      transparent 100%
+    );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  opacity:.72;
+  filter:
+    blur(6px)
+    drop-shadow(0 0 7px #ffd36b55)
+    drop-shadow(0 0 16px #f5c65c32)
+    drop-shadow(0 0 27px #f5c65c18);
+}
+
+
+/* Restore the exact 22 Dec gold treatment, scoped to the existing smallest-circle
+   overlay and NX watermark only. Keep all current circle geometry and layout. */
+@keyframes nx-watermark-gold-glow{
+  0%,100%{text-shadow:0 0 8px #ffd36b35,0 0 20px #ffc95a20}
+  50%{text-shadow:0 0 13px #ffe39a75,0 0 30px #ffc95a45,0 0 44px #f5c65c20}
+}
+.nx-orbit{
+  background:conic-gradient(
+    from 0deg,
+    #d9ecff32 0deg 300deg,
+    #f4d58b65 318deg,
+    #fff2c2 328deg,
+    #ffd36b 334deg,
+    #f4d58b80 341deg,
+    #d9ecff32 352deg 360deg
+  );
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  opacity:1;
+  filter:none;
+  animation:nx-gold-ring-orbit 12s linear infinite;
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-gold-glow 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
+}
+
+
+/* Increase only the NX gold halo visibility; preserve glyph color, size, position and 3.8s pulse. */
+@keyframes nx-watermark-halo-visible{
+  0%,100%{
+    text-shadow:
+      0 0 8px #ffd36b85,
+      0 0 18px #ffc95a70,
+      0 0 34px #ffc24750,
+      0 0 54px #f5c65c32;
+    filter:
+      drop-shadow(0 0 9px #ffd36b88)
+      drop-shadow(0 0 22px #ffc95a68)
+      drop-shadow(0 0 42px #f5c65c40);
+    opacity:.96;
+  }
+  50%{
+    text-shadow:
+      0 0 12px #fff0b8f0,
+      0 0 27px #ffe080e8,
+      0 0 50px #ffc247b8,
+      0 0 76px #f5c65c78;
+    filter:
+      drop-shadow(0 0 13px #fff0b8e8)
+      drop-shadow(0 0 30px #ffd36bd8)
+      drop-shadow(0 0 56px #ffc95a98)
+      drop-shadow(0 0 82px #f5c65c60);
+    opacity:1;
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-halo-visible 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{
+    animation:none!important;
+    text-shadow:0 0 9px #ffd36b90,0 0 22px #ffc95a70,0 0 42px #ffc24748;
+    filter:drop-shadow(0 0 10px #ffd36b88) drop-shadow(0 0 24px #ffc95a68) drop-shadow(0 0 44px #f5c65c40);
+    opacity:1;
+  }
+}
+
+/* Final scoped NX treatment: soft golden cast shadow, pulsing every 3.8 seconds. */
+@keyframes nx-gold-shadow-pulse-38{
+  0%,100%{
+    text-shadow:
+      0 0 7px #ffd36b72,
+      0 0 17px #ffc95a58,
+      0 0 32px #f5c65c38,
+      0 0 48px #f5c65c20;
+    filter:
+      drop-shadow(0 0 7px #ffd36b70)
+      drop-shadow(0 0 17px #ffc95a50)
+      drop-shadow(0 0 32px #f5c65c30);
+  }
+  50%{
+    text-shadow:
+      0 0 10px #ffe7a0b8,
+      0 0 24px #ffd36b98,
+      0 0 43px #ffc95a68,
+      0 0 62px #f5c65c38;
+    filter:
+      drop-shadow(0 0 10px #ffe7a0a8)
+      drop-shadow(0 0 24px #ffd36b88)
+      drop-shadow(0 0 43px #ffc95a58)
+      drop-shadow(0 0 60px #f5c65c30);
+  }
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-gold-shadow-pulse-38 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::after{
+    animation:none!important;
+    text-shadow:
+      0 0 8px #ffd36b80,
+      0 0 19px #ffc95a60,
+      0 0 36px #f5c65c38;
+    filter:
+      drop-shadow(0 0 8px #ffd36b78)
+      drop-shadow(0 0 19px #ffc95a58)
+      drop-shadow(0 0 35px #f5c65c30);
+  }
+}
+
+
+/* Dedicated blurred gold cast shadow behind the NX watermark glyph.
+   Keep the original ::after glyph, its typography and the slogan layout intact. */
+.hero.hero-slogan-clean .nx-watermark-glow{
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:2%;
+  width:max-content;
+  min-width:max-content;
+  white-space:nowrap;
+  transform:translateY(-53%);
+  color:#35577f;
+  font-size:clamp(122px,16vw,212px);
+  line-height:1;
+  font-weight:900;
+  letter-spacing:-.08em;
+  pointer-events:none;
+  user-select:none;
+  opacity:.98;
+  text-shadow:
+    0 0 9px #ffd36b9a,
+    0 0 22px #ffc95a82,
+    0 0 42px #f5c65c58,
+    0 0 66px #f5c65c30;
+  filter:
+    blur(1.5px)
+    drop-shadow(0 0 10px #ffd36b88)
+    drop-shadow(0 0 25px #ffc95a70)
+    drop-shadow(0 0 48px #f5c65c45);
+  animation:nx-gold-shadow-layer-pulse 3.8s ease-in-out infinite;
+}
+.hero.hero-slogan-clean::after{
+  z-index:2;
+  text-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.hero.hero-slogan-clean .hero-copy{z-index:3}
+@keyframes nx-gold-shadow-layer-pulse{
+  0%,100%{
+    opacity:.78;
+    text-shadow:
+      0 0 7px #ffd36b78,
+      0 0 18px #ffc95a60,
+      0 0 36px #f5c65c40,
+      0 0 56px #f5c65c22;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffd36b78)
+      drop-shadow(0 0 20px #ffc95a58)
+      drop-shadow(0 0 40px #f5c65c35);
+  }
+  50%{
+    opacity:1;
+    text-shadow:
+      0 0 12px #fff0b8d0,
+      0 0 28px #ffe080b8,
+      0 0 52px #ffc24788,
+      0 0 78px #f5c65c50;
+    filter:
+      blur(1.2px)
+      drop-shadow(0 0 13px #fff0b8c8)
+      drop-shadow(0 0 30px #ffd36ba8)
+      drop-shadow(0 0 58px #ffc95a70);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    right:10px;
+    font-size:112px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    animation:none!important;
+    opacity:.9;
+    text-shadow:0 0 9px #ffd36b90,0 0 22px #ffc95a70,0 0 42px #f5c65c48;
+    filter:blur(1.5px) drop-shadow(0 0 10px #ffd36b88) drop-shadow(0 0 24px #ffc95a68);
+  }
+}
+
+
+/* Refined final treatment: soften the NX cast shadow and give the smallest
+   circle a matching diffuse gold glow that travels around its circumference. */
+.hero.hero-slogan-clean .nx-watermark-glow{
+  opacity:.58;
+  text-shadow:
+    0 0 7px #ffd36b58,
+    0 0 16px #ffc95a42,
+    0 0 30px #f5c65c28,
+    0 0 46px #f5c65c16;
+  filter:
+    blur(2px)
+    drop-shadow(0 0 7px #ffd36b50)
+    drop-shadow(0 0 18px #ffc95a38)
+    drop-shadow(0 0 34px #f5c65c20);
+  animation:nx-gold-shadow-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-gold-shadow-gentle-pulse{
+  0%,100%{
+    opacity:.48;
+    text-shadow:
+      0 0 6px #ffd36b48,
+      0 0 14px #ffc95a35,
+      0 0 26px #f5c65c20,
+      0 0 40px #f5c65c12;
+    filter:
+      blur(2.2px)
+      drop-shadow(0 0 6px #ffd36b45)
+      drop-shadow(0 0 15px #ffc95a30)
+      drop-shadow(0 0 28px #f5c65c18);
+  }
+  50%{
+    opacity:.68;
+    text-shadow:
+      0 0 8px #ffe7a078,
+      0 0 19px #ffd36b58,
+      0 0 34px #ffc95a38,
+      0 0 50px #f5c65c20;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffe7a068)
+      drop-shadow(0 0 20px #ffd36b48)
+      drop-shadow(0 0 36px #ffc95a28);
+  }
+}
+
+/* One soft moving gold arc; no hard white highlight or sharp ring edge. */
+.hero.hero-slogan-clean .nx-orbit{
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 292deg,
+    #f5c65c08 304deg,
+    #f5c65c18 316deg,
+    #ffd36b38 326deg,
+    #ffe7a05c 333deg,
+    #ffd36b42 340deg,
+    #f5c65c20 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 13px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 13px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  opacity:.68;
+  filter:
+    blur(3.2px)
+    drop-shadow(0 0 7px #ffd36b58)
+    drop-shadow(0 0 16px #ffc95a38)
+    drop-shadow(0 0 28px #f5c65c1c);
+  animation:
+    nx-gold-ring-orbit 12s linear infinite,
+    nx-ring-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-ring-gentle-pulse{
+  0%,100%{opacity:.48}
+  50%{opacity:.76}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-watermark-glow,
+  .hero.hero-slogan-clean .nx-orbit{
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    opacity:.56;
+  }
+  .hero.hero-slogan-clean .nx-orbit{
+    opacity:.58;
+  }
+}
+
+
+/* Warm backlight behind the smallest circle.
+   Keep the circle border in front; use a soft radial cast, never a rotating ring. */
+.hero.hero-slogan-clean .nx-orbit{
+  z-index:-1;
+  top:50%;
+  right:5%;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:
+    radial-gradient(
+      ellipse at 52% 58%,
+      #ffd36b20 0%,
+      #ffc95a14 22%,
+      #f5c65c0a 43%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 50% 88%,
+      #ffd36b1c 0%,
+      #ffc95a0d 34%,
+      transparent 72%
+    );
+  -webkit-mask:none;
+  mask:none;
+  opacity:.72;
+  filter:none;
+  transform:translateY(-50%);
+  animation:none!important;
+  will-change:auto;
+  pointer-events:none;
+}
+
+/* A small travelling gold highlight remains on the rear edge of the circle.
+   The static circle border stays in front and occludes the light source. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 314deg,
+    #f5c65c08 322deg,
+    #ffd36b24 332deg,
+    #ffe7a052 339deg,
+    #ffe7a06a 343deg,
+    #ffd36b38 348deg,
+    #f5c65c12 355deg,
+    transparent 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 7px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 7px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  filter:
+    blur(2px)
+    drop-shadow(0 0 7px #ffd36b50)
+    drop-shadow(0 0 18px #ffc95a38)
+    drop-shadow(0 0 34px #f5c65c20);
+  opacity:.58;
+  transform-origin:center;
+  /* Keep the existing 16s orbit; pulse only the diffuse light, like the NX halo. */
+  animation:
+    nx-gold-highlight-spin 16s linear infinite,
+    nx-gold-highlight-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-gold-highlight-spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+@keyframes nx-gold-highlight-gentle-pulse{
+  0%,100%{
+    opacity:.48;
+    filter:
+      blur(2.2px)
+      drop-shadow(0 0 6px #ffd36b45)
+      drop-shadow(0 0 15px #ffc95a30)
+      drop-shadow(0 0 28px #f5c65c18);
+  }
+  50%{
+    opacity:.68;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffe7a068)
+      drop-shadow(0 0 20px #ffd36b48)
+      drop-shadow(0 0 36px #ffc95a28);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit{
+    right:-80px;
+    width:260px;
+    height:260px;
+    opacity:.62;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
+}
+
+/* Match the NX watermark glow: a stationary soft gold halo on the circle,
+   pulsing in sync at the exact same 3.8s cadence. No travelling streak or rotation. */
+.hero.hero-slogan-clean .nx-orbit{
+  display:block!important;
+  visibility:visible;
+  z-index:0;
+  background:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #ffd36b28 calc(100% - 4px),
+    #ffc95a48 calc(100% - 2px),
+    #f5c65c28 100%
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 4px),
+    #000 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 4px),
+    #000 100%
+  );
+  filter:blur(1.5px)
+    drop-shadow(0 0 10px #ffd36b88)
+    drop-shadow(0 0 25px #ffc95a70)
+    drop-shadow(0 0 48px #f5c65c45);
+  transform:translateY(-50%);
+  animation:nx-gold-shadow-layer-pulse 3.8s ease-in-out infinite;
+}
+.hero.hero-slogan-clean .nx-orbit::after{
+  display:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit{
+    animation:none!important;
+    opacity:.9;
+    filter:blur(1.5px)
+      drop-shadow(0 0 10px #ffd36b88)
+      drop-shadow(0 0 25px #ffc95a70)
+      drop-shadow(0 0 48px #f5c65c45);
+  }
+}
+.hero.hero-slogan-clean .nx-orbit::after{
+  background:
+    conic-gradient(from 0deg,transparent 0deg 238deg,#f5c65c05 250deg,#f5c65c0a 266deg,#ffd36b12 284deg,#ffe7a01b 304deg,#ffd36b16 324deg,#f5c65c0a 344deg,transparent 360deg),
+    radial-gradient(farthest-side,transparent calc(100% - 18px),#ffd36b0b calc(100% - 14px),#ffe7a018 calc(100% - 9px),#ffd36b0b calc(100% - 4px),transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 9px),#000 calc(100% - 3px),transparent 100%);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 9px),#000 calc(100% - 3px),transparent 100%);
+  filter:blur(6px) drop-shadow(0 0 8px #ffd36b38) drop-shadow(0 0 18px #ffc95a28) drop-shadow(0 0 32px #f5c65c18) drop-shadow(0 0 48px #f5c65c0d);
+  opacity:.62;
+  transform-origin:center;
+  animation:nx-gold-highlight-spin 16s linear infinite,nx-gold-highlight-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-gold-highlight-gentle-pulse{
+  0%,100%{opacity:.42;filter:blur(6.5px) drop-shadow(0 0 7px #ffd36b30) drop-shadow(0 0 17px #ffc95a22) drop-shadow(0 0 30px #f5c65c14) drop-shadow(0 0 44px #f5c65c09)}
+  50%{opacity:.64;filter:blur(5.5px) drop-shadow(0 0 9px #ffe7a048) drop-shadow(0 0 21px #ffd36b30) drop-shadow(0 0 36px #ffc95a1d) drop-shadow(0 0 52px #f5c65c0d)}
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{filter:blur(5.5px) drop-shadow(0 0 7px #ffd36b30) drop-shadow(0 0 16px #ffc95a20) drop-shadow(0 0 28px #f5c65c12)}
+}
+
+
+/* Light Trail: one compact gold point with a tapered, fading tail on the
+   existing smallest-circle path. Leave the circle halo and all layout intact. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 326deg,
+    #f5c65c08 332deg,
+    #f5c65c20 340deg,
+    #ffd36b58 347deg,
+    #ffe7a0b8 352deg,
+    #fff4cf 355deg,
+    #ffe7a0 357deg,
+    #ffd36b 359deg,
+    #fff8df 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 6px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 6px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  filter:
+    blur(.7px)
+    drop-shadow(0 0 3px #fff0b8)
+    drop-shadow(0 0 8px #ffd36bba)
+    drop-shadow(0 0 17px #ffc95a70);
+  opacity:.92;
+  transform-origin:center;
+  animation:nx-gold-highlight-spin 16s linear infinite;
+  pointer-events:none;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(.8px)
+      drop-shadow(0 0 3px #fff0b8)
+      drop-shadow(0 0 7px #ffd36b9a)
+      drop-shadow(0 0 14px #ffc95a60);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
+}
+
+
+/* Inner Glow: replace the travelling trail with a stationary, soft gold
+   illumination along the inner edge of the smallest circle only. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 34px),
+    #f5c65c08 calc(100% - 30px),
+    #ffd36b20 calc(100% - 24px),
+    #ffe7a03b calc(100% - 17px),
+    #ffd36b24 calc(100% - 10px),
+    transparent calc(100% - 3px)
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 36px),
+    #000 calc(100% - 31px),
+    #000 calc(100% - 8px),
+    transparent calc(100% - 3px)
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 36px),
+    #000 calc(100% - 31px),
+    #000 calc(100% - 8px),
+    transparent calc(100% - 3px)
+  );
+  filter:blur(5px)
+    drop-shadow(0 0 5px #ffd36b42)
+    drop-shadow(0 0 13px #ffc95a28);
+  opacity:.58;
+  transform:none;
+  animation:nx-inner-glow-pulse 3.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes nx-inner-glow-pulse{
+  0%,100%{
+    opacity:.42;
+    filter:blur(5.5px)
+      drop-shadow(0 0 4px #ffd36b30)
+      drop-shadow(0 0 11px #ffc95a20);
+  }
+  50%{
+    opacity:.68;
+    filter:blur(4.5px)
+      drop-shadow(0 0 7px #ffe7a052)
+      drop-shadow(0 0 16px #ffd36b35);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(5px)
+      drop-shadow(0 0 4px #ffd36b30)
+      drop-shadow(0 0 10px #ffc95a20);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    animation:none!important;
+    opacity:.55;
+  }
+}
+
+
+/* Volumetric Light: soft golden light shafts and atmospheric scattering,
+   confined to the smallest-circle overlay. Preserve circle geometry and NX. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:-3%;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      transparent 0 48%,
+      #ffd36b0b 57%,
+      #ffd36b18 68%,
+      transparent 82%),
+    conic-gradient(from 8deg,
+      transparent 0deg 12deg,
+      #ffe7a010 20deg,
+      #ffd36b22 29deg,
+      transparent 43deg 68deg,
+      #ffe7a00c 76deg,
+      #ffd36b1c 88deg,
+      transparent 104deg 151deg,
+      #ffe7a00c 160deg,
+      #ffd36b20 174deg,
+      transparent 190deg 226deg,
+      #ffe7a010 236deg,
+      #ffd36b1a 249deg,
+      transparent 266deg 309deg,
+      #ffe7a00c 319deg,
+      #ffd36b20 333deg,
+      transparent 348deg 360deg);
+  -webkit-mask:radial-gradient(ellipse at center,
+    transparent 0 37%,
+    #000 56%,
+    #000 82%,
+    transparent 100%);
+  mask:radial-gradient(ellipse at center,
+    transparent 0 37%,
+    #000 56%,
+    #000 82%,
+    transparent 100%);
+  filter:blur(11px)
+    drop-shadow(0 0 9px #ffd36b38)
+    drop-shadow(0 0 24px #ffc95a20);
+  mix-blend-mode:screen;
+  opacity:.52;
+  transform:rotate(0deg) scale(1);
+  transform-origin:center;
+  animation:nx-volumetric-light-drift 28s linear infinite,
+    nx-volumetric-light-breathe 3.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes nx-volumetric-light-drift{
+  from{transform:rotate(0deg) scale(1)}
+  to{transform:rotate(360deg) scale(1)}
+}
+@keyframes nx-volumetric-light-breathe{
+  0%,100%{opacity:.38;filter:blur(12px) drop-shadow(0 0 7px #ffd36b28) drop-shadow(0 0 19px #ffc95a18)}
+  50%{opacity:.62;filter:blur(9px) drop-shadow(0 0 11px #ffe7a050) drop-shadow(0 0 28px #ffd36b28)}
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(9px) drop-shadow(0 0 7px #ffd36b28) drop-shadow(0 0 18px #ffc95a18);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    animation:none!important;
+    opacity:.48;
+  }
+}
+
+
+/* User decision: remove every decorative light effect from the smallest circle.
+   Keep the actual concentric-circle artwork and all unrelated NX effects intact. */
+.hero.hero-slogan-clean .nx-orbit,
+.hero.hero-slogan-clean .nx-orbit::before,
+.hero.hero-slogan-clean .nx-orbit::after{
+  display:none!important;
+  animation:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+
+
+/* Mobile-only slogan line fix: give the final message line enough room so
+   “tương lai” stays with the preceding words. Preserve the heading and layout. */
+@media(max-width:760px){
+  .hero.hero-slogan-clean .slogan-message > .slogan-intro{
+    width:calc(100% + 80px);
+    max-width:none;
+    font-size:clamp(10px,3.1vw,12px);
+    line-height:1.75;
+    white-space:nowrap;
+  }
+}
+
+
+/* Keep the divider between the brand message and activity values ending exactly
+   at the left edge of the smallest concentric circle. No other layout changes. */
+.hero.hero-slogan-clean .hero-values.slogan-pillars{
+  position:relative;
+  border-top:0;
+}
+.hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:min(788px,calc(93vw - 461.5px));
+  height:1px;
+  background:#ffffff40;
+  pointer-events:none;
+}
+@media(min-width:761px) and (max-width:960px){
+  .hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+    width:calc(93vw - 425.2px);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .hero-values.slogan-pillars::before{
+    width:calc(100% - 158px);
+  }
+}
+
+/* Contact hub: public call cards and the protected content editor. */
+.contact-public{min-width:0;display:grid;gap:16px;align-content:start}
+.contact-public .intro-panel{height:100%}
+.contact-cards-panel h2{margin:0 0 8px}
+.contact-cards-panel h3{margin:22px 0 11px;font-size:14px;color:#263754}
+.contact-card-list{display:grid;gap:12px}
+.contact-call-card{min-width:0;display:flex;align-items:center;gap:13px;padding:16px 18px;border-radius:17px;color:#fff;text-decoration:none;box-shadow:0 8px 18px #15274418;transition:transform .18s,box-shadow .18s}
+.contact-call-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px #15274424}
+.contact-red{background:linear-gradient(120deg,#d72a31,#b91f27)}
+.contact-green{background:linear-gradient(120deg,#159b58,#087c45)}
+.contact-gold{background:linear-gradient(120deg,#c88b12,#a96a05)}
+.contact-blue{background:linear-gradient(120deg,#3565c9,#2449a6)}
+.contact-call-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:21px}
+.contact-call-copy{min-width:0;display:grid;gap:4px;flex:1}
+.contact-call-copy strong{font-size:14px;line-height:1.35}
+.contact-call-copy small,.contact-call-action small{font-size:11px;color:#ffffffd9;line-height:1.4}
+.contact-call-action{display:grid;gap:5px;justify-items:end;text-align:right}
+.contact-call-action strong{font-size:clamp(17px,2vw,23px);line-height:1.2;overflow-wrap:anywhere}
+.contact-warning{margin-top:18px;padding:14px 16px;border:1px solid #f2d2a1;border-radius:13px;background:#fff8e9;color:#8a5510;font-size:12px;line-height:1.6}
+.contact-editor{display:grid;gap:22px}
+.contact-editor .dash-head{align-items:flex-start}
+.contact-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.contact-editor-grid label,.contact-editor>label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#40506c}
+.contact-editor-grid input,.contact-editor-grid textarea,.contact-editor-grid select,.contact-editor>label input{width:100%;min-width:0;padding:11px 12px;border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#26344d;font:inherit;font-size:13px;font-weight:500}
+.contact-editor-grid textarea{resize:vertical;line-height:1.55}
+.contact-editor-grid .wide,.contact-editor>label.wide{grid-column:1/-1}
+.contact-editor-row{display:flex;align-items:flex-start;gap:10px;margin:10px 0}
+.contact-editor-row textarea{flex:1}
+.contact-editor-list{display:grid;gap:16px}
+.contact-edit-card{padding:16px;border:1px solid #e1e7f0;border-radius:14px;background:#f9faff}
+.contact-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.contact-edit-heading strong{font-size:13px}
+.danger-outline{color:#a32c35;border-color:#efc5c8}
+.contact-editor-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #e6eaf1}
+.contact-preview{display:grid;gap:14px}
+.contact-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #dce5fa;border-radius:12px;background:#f2f6ff}
+.contact-preview-bar strong{font-size:13px;color:#284cae}
+@media(max-width:760px){
+  .contact-editor-grid{grid-template-columns:minmax(0,1fr)}
+  .contact-editor-grid .wide,.contact-editor>label.wide{grid-column:auto}
+  .contact-editor .dash-head{flex-direction:column;align-items:stretch}
+  .contact-editor-actions>*{flex:1 1 100%}
+  .contact-call-card{padding:13px;gap:10px}
+  .contact-call-icon{width:36px;height:36px;flex-basis:36px}
+  .contact-call-copy strong{font-size:12px}
+  .contact-call-action strong{font-size:17px}
+  .contact-call-action small{font-size:10px}
+}
+
+/* Contact hub admin editor tabs: scoped only to this management section. */
+.contact-editor-tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px;
+  overflow-x:auto;
+  border:1px solid #e1e7f0;
+  border-radius:13px;
+  background:#f5f7fb;
+  scrollbar-width:thin;
+}
+.contact-editor-tabs button{
+  flex:0 0 auto;
+  min-height:40px;
+  padding:9px 14px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#59677f;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.contact-editor-tabs button.active,
+.contact-editor-tabs button[aria-selected="true"]{
+  border-color:#d8e1f2;
+  background:#fff;
+  color:#244da5;
+  box-shadow:0 2px 7px #15274412;
+}
+.contact-editor-tab-panel{
+  min-height:240px;
+  padding:20px;
+  border:1px solid #e5eaf2;
+  border-radius:14px;
+  background:#fff;
+}
+@media(max-width:760px){
+  .contact-editor-tabs{margin:0 -2px;padding:5px}
+  .contact-editor-tabs button{padding:9px 12px;font-size:11px}
+  .contact-editor-tab-panel{padding:14px;min-height:200px}
+}
+
+
+/* Report workflow structure preview */
+.workflow-preview{padding:clamp(18px,3vw,30px)}
+.workflow-preview-heading{align-items:flex-start}
+.workflow-preview-heading h2{margin:0 0 9px;color:#1c2c4b;font-size:24px;line-height:1.3}
+.workflow-preview-heading .muted{max-width:690px;margin:0}
+.workflow-preview-state{flex:0 0 auto;padding:8px 11px;border:1px solid #d8e2fb;border-radius:999px;background:#f3f6ff;color:#3657ad;font-size:10px;font-weight:800;letter-spacing:.5px}
+.workflow-preview-notice{margin:18px 0;padding:12px 15px;border:1px solid #e5eaf2;border-radius:11px;background:#f8faff;color:#5c6880;font-size:12px;line-height:1.65}
+.workflow-preview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.workflow-preview-kpis>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:15px;border:1px solid #e5eaf2;border-radius:13px;background:#fff}
+.workflow-preview-kpis span{color:#63718a;font-size:11px;font-weight:700}
+.workflow-preview-kpis strong{color:#263c6a;font-size:25px;line-height:1.2}
+.workflow-preview-kpis small{color:#99a2b1;font-size:10px}
+.workflow-preview-tabs{display:flex;gap:5px;max-width:100%;margin:20px 0 18px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#f7f8fb;overflow-x:auto;scrollbar-width:none}
+.workflow-preview-tabs::-webkit-scrollbar{display:none}
+.workflow-preview-tabs button{flex:0 0 auto;min-height:40px;padding:9px 15px;border:0;border-radius:9px;background:transparent;color:#68758c;font-size:12px;font-weight:700;white-space:nowrap}
+.workflow-preview-tabs button.active{background:#fff;color:#2448b7;box-shadow:0 2px 8px #20345b12}
+.workflow-preview-section-title{display:flex;justify-content:space-between;gap:14px;margin:5px 0 16px}
+.workflow-preview-section-title h3{margin:0 0 6px;color:#263653;font-size:17px}
+.workflow-preview-section-title p{margin:0;color:#77839a;font-size:12px;line-height:1.65}
+.workflow-stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.workflow-stage-card{position:relative;display:flex;gap:12px;min-width:0;padding:15px;border:1px solid #e6ebf3;border-radius:13px;background:#fff}
+.workflow-stage-number{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#edf2ff;color:#3157bd;font-size:11px;font-weight:900}
+.workflow-stage-card h4,.workflow-process-row h4,.workflow-role-card h4,.workflow-tracking-card h4{margin:0 0 5px;color:#293955;font-size:13px}
+.workflow-stage-card small,.workflow-process-row small{color:#4864b4;font-size:10px;font-weight:700}
+.workflow-stage-card p,.workflow-process-row p{margin:7px 0 0;color:#6f7b90;font-size:11px;line-height:1.65}
+.workflow-stage-arrow{position:absolute;right:12px;top:17px;color:#9ba8c0;font-size:15px}
+.workflow-preview-rule{margin-top:16px;padding:15px 17px;border-left:3px solid #7b91cc;border-radius:0 11px 11px 0;background:#f5f7fc}
+.workflow-preview-rule strong{color:#344b7c;font-size:12px}
+.workflow-preview-rule p{margin:6px 0 0;color:#6d7890;font-size:11px;line-height:1.7}
+.workflow-process-list,.workflow-role-list{display:grid;gap:9px}
+.workflow-process-row{display:flex;gap:12px;padding:13px;border:1px solid #e6ebf3;border-radius:12px;background:#fff}
+.workflow-process-row>div{min-width:0}
+.workflow-role-card{display:grid;grid-template-columns:minmax(150px,.42fr) minmax(0,1fr);gap:15px;padding:14px;border:1px solid #e6ebf3;border-radius:12px;background:#fff}
+.workflow-role-card>div{display:flex;flex-direction:column;gap:5px}
+.workflow-role-card>div span{color:#4864b4;font-size:10px;font-weight:700}
+.workflow-role-card p{margin:0;color:#6f7b90;font-size:11px;line-height:1.7}
+.workflow-tracking-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workflow-tracking-card{padding:16px;border:1px solid #e6ebf3;border-radius:13px;background:#fff}
+.workflow-tracking-label{display:inline-block;margin-bottom:10px;padding:5px 8px;border-radius:6px;font-size:9px;font-weight:900;letter-spacing:.6px}
+.workflow-tracking-label.internal{background:#f1f3f7;color:#596579}
+.workflow-tracking-label.citizen{background:#edf6f2;color:#28745f}
+.workflow-tracking-card ul{margin:9px 0;padding-left:18px;color:#65728a;font-size:11px;line-height:1.8}
+.workflow-tracking-card p{margin:10px 0 0;color:#7b879a;font-size:10px;line-height:1.65}
+@media(max-width:760px){
+  .workflow-preview-heading{display:block}
+  .workflow-preview-state{display:inline-block;margin-top:12px}
+  .workflow-preview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workflow-stage-grid,.workflow-tracking-grid{grid-template-columns:1fr}
+  .workflow-role-card{grid-template-columns:1fr;gap:7px}
+}
+
+
+/* Fixed admin navigation: preserve existing visual language and tab labels. */
+.admin-navigation-layout{
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+}
+.admin-section-navigation{
+  position:sticky;
+  top:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  max-width:none;
+  margin:0;
+  overflow:visible;
+}
+.admin-section-navigation button{
+  width:100%;
+  min-width:0;
+  text-align:left;
+  white-space:normal;
+}
+.admin-navigation-content{min-width:0}
+.admin-navigation-content>.dashboard,
+.admin-navigation-content>.announcements-section,
+.admin-navigation-content>.contact-editor{min-width:0}
+.workflow-preview-tabs,
+.contact-editor-tabs{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  width:100%;
+  max-width:100%;
+  overflow:visible;
+}
+.workflow-preview-tabs button,
+.contact-editor-tabs button{
+  min-width:0;
+  width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .admin-navigation-layout{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .admin-section-navigation{
+    position:static;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    width:100%;
+    padding:5px;
+    overflow:visible;
+  }
+  .admin-section-navigation button{
+    min-height:44px;
+    padding:9px 10px;
+    text-align:center;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+  }
+  .workflow-preview-tabs,
+  .contact-editor-tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    overflow:visible;
+  }
+}
+/* Keep the content-review guidance in the announcement editor visually consistent with helper text. */
+.announcement-editor form > label.field-help{display:block;margin:5px 0 8px;color:#8791a3;font-size:11px;font-weight:400;line-height:1.55;text-align:left;letter-spacing:normal;text-transform:none}
+
+
+/* Keep every report-status selector wide enough to show the complete selected label. */
+.dashboard .dash-tools select {
+  width: min(100%, 420px);
+  min-width: 0;
+  max-width: 420px;
+  flex: 1 1 360px;
+  box-sizing: border-box;
+}
+.dashboard .status-row select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 420px;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .dashboard .dash-tools select {
+    width: 100%;
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .dashboard .status-row select {
+    width: 100%;
+    max-width: none;
+    flex-basis: auto;
+  }
+}

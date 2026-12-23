@@ -1,0 +1,60 @@
+.description-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  resize: vertical;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+.description-field:focus {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Targeted readability fixes: report status selectors and public contact copy only. */
+.dashboard .dash-tools{
+  flex-wrap:wrap;
+}
+.dashboard .dash-tools select{
+  flex:0 1 320px;
+  width:320px;
+  min-width:220px;
+  max-width:320px;
+  white-space:nowrap;
+}
+.dashboard .status-row select{
+  flex:0 1 auto;
+  width:auto;
+  min-width:180px;
+  max-width:220px;
+}
+.intro-panel h2{
+  text-wrap:balance;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.intro-panel>p:not(.eyebrow),
+.intro-panel .notice-card p,
+.intro-panel .privacy-note p{
+  text-align:justify;
+  text-justify:inter-word;
+}
+@media(max-width:760px){
+  .dashboard .dash-tools select{
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .dashboard .status-row select{
+    width:auto;
+    min-width:180px;
+    max-width:220px;
+  }
+}
+

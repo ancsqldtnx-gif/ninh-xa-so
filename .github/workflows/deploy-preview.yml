@@ -1,0 +1,154 @@
+name: Deploy preview to Cloudflare Workers
+
+on:
+  push:
+    branches:
+      - "dev/ninh-xa-so-next"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ninh-xa-so-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required repository secrets
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Verify Supabase URL and public anon key
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          expected_url="https://utmjwnkdtptqdnndqkpj.supabase.co"
+          if [ "${VITE_SUPABASE_URL%/}" != "$expected_url" ]; then
+            echo "::error::VITE_SUPABASE_URL does not point to the NINH XA SO Supabase project."
+            exit 1
+          fi
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::VITE_SUPABASE_ANON_KEY is empty."
+            exit 1
+          fi
+          status="$(curl --silent --show-error --output /tmp/supabase-health.json --write-out '%{http_code}' \
+            --header "apikey: $VITE_SUPABASE_ANON_KEY" \
+            "$expected_url/auth/v1/health" || true)"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase health check failed (HTTP ${status:-no-response}); verify the anon/publishable key and project URL."
+            exit 1
+          fi
+          echo "Supabase project URL matches the intended project; the configured public key was accepted by Auth health endpoint."
+      - name: Build preview
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Build previous release for version-skew compatibility
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          previous_dir="/tmp/ninh-xa-so-previous"
+          git worktree add "$previous_dir" "${GITHUB_SHA}^"
+          (
+            cd "$previous_dir"
+            npm install
+            npm run build
+          )
+          test -s "$previous_dir/dist/index.html"
+          test -d "$previous_dir/dist/assets"
+          # Keep the previous release's hashed files alongside the new files.
+          # This lets old HTML and new HTML both load during Cloudflare propagation.
+          cp -an "$previous_dir/dist/." dist/
+          cp "$previous_dir/dist/index.html" /tmp/ninh-xa-so-previous-index.html
+          cp dist/index.html /tmp/ninh-xa-so-current-index.html
+          git worktree remove "$previous_dir" --force
+      - name: Deploy compatibility version, then current version
+        shell: bash
+        run: |
+          set -euo pipefail
+          # First publish the previous HTML with the union of previous and current assets.
+          cp /tmp/ninh-xa-so-previous-index.html dist/index.html
+          npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+          # Allow the compatibility version to begin propagating before publishing new HTML.
+          sleep 10
+          # Then publish current HTML. Both versions now contain both releases' hashed assets.
+          cp /tmp/ninh-xa-so-current-index.html dist/index.html
+          npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify HTML and built assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://ninh-xa-so-preview.ancsqldtnx.workers.dev"
+          url="$origin/?smoke=$(date +%s)"
+          for attempt in {1..12}; do
+            status="$(curl --silent --show-error --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
+            if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html; then
+              break
+            fi
+            echo "Preview not ready yet (attempt $attempt/12, HTTP ${status:-no-response}); retrying..."
+            sleep 5
+          done
+          if [ "${status:-}" != "200" ] || ! grep -qi '<html' /tmp/preview.html; then
+            echo "::error::Preview Worker did not return an HTML page"
+            exit 1
+          fi
+
+          js_path="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2 || true)"
+          css_path="$(grep -oE 'href="/assets/[^"]+\.css[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2 || true)"
+          echo "Resolved JS asset path: ${js_path:-missing}"
+          echo "Resolved CSS asset path: ${css_path:-missing}"
+          if [ -z "$js_path" ] || [ -z "$css_path" ]; then
+            echo "::error::Built JS/CSS asset references are missing from deployed HTML"
+            cat /tmp/preview.html
+            exit 1
+          fi
+
+          js_type="$(curl --silent --show-error --location -o /tmp/preview.js -w '%{http_code} %{content_type}' "$origin$js_path" || true)"
+          css_type="$(curl --silent --show-error --location -o /tmp/preview.css -w '%{http_code} %{content_type}' "$origin$css_path" || true)"
+          echo "JS content-type: $js_type"
+          echo "CSS content-type: $css_type"
+          if [[ "$js_type" != "200 "* ]] || [[ "$js_type" != *javascript* ]] || ! test -s /tmp/preview.js; then
+            echo "::error::JavaScript asset verification failed: $js_type"
+            head -c 300 /tmp/preview.js || true
+            exit 1
+          fi
+          if [[ "$css_type" != "200 "* ]] || [[ "$css_type" != *css* ]] || ! test -s /tmp/preview.css; then
+            echo "::error::CSS asset verification failed: $css_type"
+            head -c 300 /tmp/preview.css || true
+            exit 1
+          fi
+          echo "Preview HTML, JavaScript and CSS assets are reachable: $origin"
+          echo "JS bytes: $(wc -c < /tmp/preview.js); CSS bytes: $(wc -c < /tmp/preview.css)"

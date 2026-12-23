@@ -1,23 +1,187 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useRegisterSW } from 'virtual:pwa-register/react'
+import ReportLookup from './ReportLookup'
+import DescriptionTextarea from './DescriptionTextarea'
+import Announcements from './Announcements'
+import ReportImages from './ReportImages'
+import ContactHub from './ContactHub'
+import ReportCaseStructurePreview from './ReportCaseStructurePreview'
+import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
 const categories = ['An ninh, trật tự', 'Phòng cháy, chữa cháy', 'Vệ sinh môi trường', 'Trật tự đô thị', 'Giao thông', 'Đường, điện, thoát nước', 'Khác']
 const statuses: ReportStatus[] = ['received', 'verifying', 'processing', 'resolved', 'transferred']
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
+  const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news'>('submit')
+  const [adminSection, setAdminSection] = useState<'inbox' | 'announcements' | 'contacts'>('inbox')
+  const [showWorkflow, setShowWorkflow] = useState(false)
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [sessionEmail, setSessionEmail] = useState('')
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [adminCheckComplete, setAdminCheckComplete] = useState(false)
+  const [adminCheckFailed, setAdminCheckFailed] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [reports, setReports] = useState<Report[]>([])
   const [filter, setFilter] = useState('all')
+  const [sentSecret, setSentSecret] = useState('')
+  const [selectedImages, setSelectedImages] = useState<File[]>([])
+  const [copyNotice, setCopyNotice] = useState('')
+  const [uploadNotice, setUploadNotice] = useState('')
+  const [hasUnsavedInput, setHasUnsavedInput] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [isInstalled, setIsInstalled] = useState(false)
+  const [installHelp, setInstallHelp] = useState('')
+  const [showInstallGuide, setShowInstallGuide] = useState(false)
+  const [installPlatform, setInstallPlatform] = useState<'ios' | 'android'>('ios')
+  const [updateMessage, setUpdateMessage] = useState('Đang kiểm tra phiên bản mới…')
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateAvailable, setUpdateAvailable] = useState(false)
+  const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
+  const { needRefresh, updateServiceWorker } = useRegisterSW({
+    immediate: true,
+    onNeedRefresh() {
+      setUpdateAvailable(true)
+      setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
+    },
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return
+      setSwRegistration(registration)
+      if (registration.waiting) {
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
+      }
+    }
+  })
+
+  useEffect(() => {
+    if (needRefresh[0]) {
+      setUpdateAvailable(true)
+      setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
+    }
+  }, [needRefresh])
+
+  // Resolve the active registration even if the PWA hook callback arrives late.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) {
+      setUpdateMessage('Trình duyệt này chưa hỗ trợ cập nhật ứng dụng tự động.')
+      return
+    }
+    let active = true
+    void navigator.serviceWorker.ready.then(registration => {
+      if (active) setSwRegistration(registration)
+    }).catch(() => {
+      if (active) setUpdateMessage('Chưa kết nối được bộ cập nhật. Hãy kiểm tra mạng.')
+    })
+    return () => { active = false }
+  }, [])
+
+  // Detect a waiting version automatically on launch, foreground, reconnect and periodically.
+  useEffect(() => {
+    if (!swRegistration) return
+    let active = true
+    const announceWaitingVersion = () => {
+      if (!active) return
+      if (swRegistration.waiting) {
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
+      } else if (swRegistration.installing) {
+        setUpdateMessage('Đang tải phiên bản mới…')
+      } else {
+        setUpdateAvailable(false)
+        setUpdateMessage('Ứng dụng đang sử dụng phiên bản mới nhất.')
+      }
+    }
+    const watchInstallingWorker = () => {
+      const worker = swRegistration.installing
+      if (!worker) return
+      announceWaitingVersion()
+      worker.addEventListener('statechange', announceWaitingVersion)
+    }
+    const checkForUpdate = () => {
+      if (!active || document.visibilityState !== 'visible' || !navigator.onLine) return
+      announceWaitingVersion()
+      void swRegistration.update().then(() => {
+        if (!active) return
+        announceWaitingVersion()
+        watchInstallingWorker()
+      }).catch(() => {
+        if (active && !swRegistration.waiting) {
+          setUpdateMessage('Chưa kiểm tra được phiên bản mới. Sẽ tự thử lại khi có kết nối.')
+        }
+      })
+    }
+    swRegistration.addEventListener('updatefound', watchInstallingWorker)
+    watchInstallingWorker()
+    announceWaitingVersion()
+    checkForUpdate()
+    window.addEventListener('focus', checkForUpdate)
+    window.addEventListener('online', checkForUpdate)
+    document.addEventListener('visibilitychange', checkForUpdate)
+    const interval = window.setInterval(checkForUpdate, 5 * 60 * 1000)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      swRegistration.removeEventListener('updatefound', watchInstallingWorker)
+      window.removeEventListener('focus', checkForUpdate)
+      window.removeEventListener('online', checkForUpdate)
+      document.removeEventListener('visibilitychange', checkForUpdate)
+    }
+  }, [swRegistration])
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    setIsInstalled(standalone)
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); setInstallHelp(''); setShowInstallGuide(false) }
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  async function handleInstall() {
+    if (isInstalled) { setInstallHelp('Ứng dụng đã được cài trên thiết bị này.'); setShowInstallGuide(false); return }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    setInstallPlatform(isIOS ? 'ios' : 'android')
+    setInstallHelp('Chọn loại thiết bị để xem hướng dẫn cài đặt.')
+    setShowInstallGuide(true)
+  }
+
+
+  async function handleNativeInstall() {
+    if (!installPrompt) {
+      setInstallHelp('Chrome chưa cung cấp nút cài đặt tự động trên thiết bị này. Anh/chị làm theo các bước trong hướng dẫn Android phía trên.')
+      return
+    }
+    try {
+      await installPrompt.prompt()
+      const choice = await installPrompt.userChoice
+      setInstallPrompt(null)
+      setInstallHelp(choice.outcome === 'accepted' ? 'Đã xác nhận cài đặt. Hãy tìm biểu tượng NINH XÁ SỐ trên màn hình chính.' : 'Anh/chị chưa xác nhận cài đặt. Có thể thử lại bằng menu Chrome.')
+      setShowInstallGuide(choice.outcome !== 'accepted')
+    } catch {
+      setInstallPrompt(null)
+      setInstallHelp('Chrome chưa thể mở hộp thoại cài đặt. Hãy dùng menu ⋮ → Cài đặt ứng dụng hoặc Thêm vào màn hình chính.')
+    }
+  }
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setSessionEmail(data.session?.user.email ?? ''))
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error
+      setSessionEmail(data.session?.user.email ?? '')
+    }).catch(() => setNotice('Chưa kiểm tra được phiên đăng nhập. Hãy tải lại trang khi kết nối ổn định.'))
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSessionEmail(session?.user.email ?? '')
     })
@@ -26,111 +190,416 @@ export default function App() {
 
   async function submitReport(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase) return
+    if (!supabase || busy) return
     const formElement = e.currentTarget
     const form = new FormData(formElement)
     const description = String(form.get('description') || '').trim()
     const location = String(form.get('location') || '').trim()
-    if (description.length < 15 || location.length < 3) {
-      setNotice('Vui lòng mô tả ít nhất 15 ký tự và ghi vị trí đủ rõ.')
+    const contact = String(form.get('contact') || '').trim()
+    const filesToUpload = [...selectedImages]
+
+    if (description.length < 15 || description.length > 3000 || location.length < 3 || location.length > 500 || contact.length > 120) {
+      setNotice('Nội dung phải từ 15–3.000 ký tự, vị trí từ 3–500 ký tự và liên hệ không quá 120 ký tự.')
       return
     }
-    setBusy(true); setNotice('')
-    const code = makeReportCode()
-    const { error } = await supabase.from('reports').insert({
-      report_code: code,
-      category: String(form.get('category')),
-      description,
-      location_text: location,
-      contact: String(form.get('contact') || '').trim() || null
-    })
+    if (filesToUpload.length > 5) {
+      setNotice('Chỉ được đính kèm tối đa 5 ảnh cho mỗi phản ánh.')
+      return
+    }
+    if (filesToUpload.some(file => !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
+      setNotice('Ảnh phải thuộc định dạng JPG, PNG, WebP hoặc HEIC/HEIF được trình duyệt hỗ trợ và không vượt quá 15 MB mỗi ảnh.')
+      return
+    }
+
+    setBusy(true)
+    setNotice('')
+    setUploadNotice('')
+    setCopyNotice('')
+
+    let code: string
+    let secret: string
+    let secretHash: string
+    try {
+      code = makeReportCode()
+      secret = createLookupSecret()
+      secretHash = await hashLookupSecret(secret)
+      const { error } = await supabase.from('reports').insert({
+        report_code: code,
+        lookup_secret_hash: secretHash,
+        category: String(form.get('category')),
+        description,
+        location_text: location,
+        contact: contact || null
+      })
+      if (error) throw error
+    } catch {
+      setBusy(false)
+      setNotice('Chưa gửi được phản ánh. Kiểm tra kết nối hoặc cấu hình cơ sở dữ liệu rồi thử lại.')
+      return
+    }
+
+    // The report is now stored. Reveal both codes before attempting optional photo uploads.
+    setSentCode(code)
+    setSentSecret(secret)
+    formElement.reset()
+    setSelectedImages([])
+    setHasUnsavedInput(false)
+
+    let failedImages = 0
+    for (const file of filesToUpload) {
+      try {
+        const compressed = await compressReportImage(file)
+        const path = code + '/' + secretHash + '/' + crypto.randomUUID() + '.jpg'
+        const { error: imageError } = await supabase.storage.from('report-images').upload(path, compressed, {
+          contentType: 'image/jpeg',
+          cacheControl: '3600',
+          upsert: false
+        })
+        if (imageError) failedImages += 1
+      } catch {
+        failedImages += 1
+      }
+    }
+
     setBusy(false)
-    if (error) setNotice('Chưa gửi được phản ánh. Vui lòng thử lại hoặc liên hệ TDP qua kênh trực tiếp.')
-    else {
-      setSentCode(code)
-      formElement.reset()
+    if (failedImages > 0) setUploadNotice('Phản ánh đã được gửi, nhưng ' + failedImages + ' ảnh chưa tải lên được. Anh/chị hãy lưu mã tiếp nhận và báo lại TDP khi cần bổ sung ảnh.')
+    else if (filesToUpload.length > 0) setUploadNotice('Đã tải lên ' + filesToUpload.length + ' ảnh. Ảnh được lưu riêng tư và chỉ quản trị viên được phân quyền xem.')
+  }
+
+  function handleReportFormChange(e: FormEvent<HTMLFormElement>) {
+    const values = new FormData(e.currentTarget)
+    const fileInput = e.currentTarget.querySelector('input[type="file"]') as HTMLInputElement | null
+    setHasUnsavedInput(Boolean(
+      String(values.get('location') || '').trim() ||
+      String(values.get('description') || '').trim() ||
+      String(values.get('contact') || '').trim() ||
+      String(values.get('category') || categories[0]) !== categories[0] ||
+      (fileInput?.files?.length ?? 0) > 0
+    ))
+  }
+
+  async function handleAppUpdate() {
+    if (sentCode && sentSecret) {
+      setInstallHelp('Vừa gửi phản ánh. Hãy lưu cả mã tiếp nhận và mã bí mật; sau đó nhấn “Gửi phản ánh khác” rồi mới cập nhật ứng dụng để không mất mã tra cứu.')
+      return
+    }
+    const hasFormDraft = Array.from(document.querySelectorAll('form')).some(form => {
+      const textFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
+      const hasText = textFields.some(field => field.value.trim().length > 0)
+      const hasFiles = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="file"]')).some(field => Boolean(field.files?.length))
+      return hasText || hasFiles
+    })
+    if (hasUnsavedInput || hasFormDraft || busy) {
+      setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
+      return
+    }
+
+    setCheckingUpdate(true)
+    setUpdateMessage('Đang kết nối máy chủ để kiểm tra bản cập nhật…')
+    try {
+      const registration = swRegistration ?? await navigator.serviceWorker?.getRegistration()
+      if (!registration) {
+        setUpdateMessage('Chưa tìm thấy bộ cập nhật. Hãy mở lại ứng dụng khi có kết nối mạng.')
+        return
+      }
+      setSwRegistration(registration)
+      await registration.update()
+
+      if (registration.waiting || needRefresh[0] || updateAvailable) {
+        setUpdateAvailable(true)
+        setUpdateMessage('Đã tìm thấy phiên bản mới. Đang kích hoạt và tải lại ứng dụng…')
+        await updateServiceWorker(true)
+        return
+      }
+
+      const installingWorker = registration.installing
+      if (installingWorker) {
+        setUpdateMessage('Đã phát hiện phiên bản mới. Đang tải và xác minh tệp cập nhật…')
+        await new Promise<void>((resolve, reject) => {
+          const timeout = window.setTimeout(() => {
+            installingWorker.removeEventListener('statechange', onStateChange)
+            reject(new Error('update-timeout'))
+          }, 30000)
+          const onStateChange = () => {
+            if (registration.waiting || installingWorker.state === 'installed') {
+              window.clearTimeout(timeout)
+              installingWorker.removeEventListener('statechange', onStateChange)
+              resolve()
+            } else if (installingWorker.state === 'redundant') {
+              window.clearTimeout(timeout)
+              installingWorker.removeEventListener('statechange', onStateChange)
+              reject(new Error('update-redundant'))
+            }
+          }
+          installingWorker.addEventListener('statechange', onStateChange)
+          onStateChange()
+        })
+
+        if (registration.waiting) {
+          setUpdateAvailable(true)
+          setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt và tải lại ứng dụng…')
+          await updateServiceWorker(true)
+          return
+        }
+      }
+
+      setUpdateAvailable(false)
+      setUpdateMessage('Đã kiểm tra thành công: ứng dụng đang sử dụng phiên bản mới nhất.')
+    } catch {
+      setUpdateMessage('Chưa cập nhật được. Hãy kiểm tra kết nối mạng rồi nhấn nút thử lại.')
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
+
+  async function copyValue(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopyNotice(label + ' đã được sao chép.')
+    } catch {
+      setCopyNotice('Không thể tự sao chép trên trình duyệt này. Anh/chị hãy nhấn giữ mã để chọn và sao chép.')
     }
   }
 
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase) return
-    setBusy(true); setNotice('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
-    setNotice(error ? 'Đăng nhập không thành công. Kiểm tra tài khoản và mật khẩu.' : '')
+    if (!supabase || busy) return
+    setBusy(true)
+    setNotice('')
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) setNotice('Đăng nhập không thành công. Kiểm tra tài khoản và mật khẩu.')
+    } catch {
+      setNotice('Không kết nối được máy chủ đăng nhập. Hãy kiểm tra mạng rồi thử lại.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function loadReports() {
     if (!supabase) return
-    const { data, error } = await supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(200)
-    if (error) setNotice('Không tải được danh sách. Tài khoản có thể chưa được cấp quyền quản trị.')
-    else setReports((data ?? []) as Report[])
+    try {
+      const { data, error } = await supabase.from('reports')
+        .select('id,report_code,category,description,location_text,contact,status,created_at,updated_at')
+        .order('created_at', { ascending: false }).limit(200)
+      if (error) throw error
+      setReports((data ?? []) as Report[])
+      setNotice('')
+    } catch {
+      setNotice('Không tải được danh sách. Kiểm tra kết nối và quyền quản trị.')
+    }
   }
 
   useEffect(() => {
-    if (sessionEmail && tab === 'admin') void loadReports()
-  }, [sessionEmail, tab])
+    let cancelled = false
+    async function verifyAdmin() {
+      setAdminCheckComplete(false)
+      setAdminCheckFailed(false)
+      setIsAdmin(false)
+      if (!sessionEmail || !supabase) {
+        setAdminCheckComplete(true)
+        return
+      }
+      try {
+        const { data: userData, error: userError } = await supabase.auth.getUser()
+        if (userError || !userData.user) {
+          if (!cancelled) {
+            setAdminCheckFailed(Boolean(userError))
+            setAdminCheckComplete(true)
+          }
+          return
+        }
+        const { data, error } = await supabase.from('admin_members')
+          .select('user_id')
+          .eq('user_id', userData.user.id)
+          .maybeSingle()
+        if (!cancelled) {
+          setIsAdmin(!error && Boolean(data))
+          setAdminCheckFailed(Boolean(error))
+          setAdminCheckComplete(true)
+        }
+      } catch {
+        if (!cancelled) {
+          setAdminCheckFailed(true)
+          setAdminCheckComplete(true)
+        }
+      }
+    }
+    void verifyAdmin()
+    return () => { cancelled = true }
+  }, [sessionEmail])
+
+  useEffect(() => {
+    if (isAdmin && tab === 'admin') void loadReports()
+  }, [isAdmin, tab])
 
   async function updateStatus(id: string, status: ReportStatus) {
     if (!supabase) return
-    const { error } = await supabase.from('reports').update({ status }).eq('id', id)
-    if (error) setNotice('Cập nhật thất bại. Kiểm tra quyền quản trị.')
-    else { setNotice('Đã cập nhật trạng thái.'); await loadReports() }
+    try {
+      const { error } = await supabase.from('reports').update({ status }).eq('id', id)
+      if (error) throw error
+      setNotice('Đã cập nhật trạng thái.')
+      await loadReports()
+    } catch {
+      setNotice('Cập nhật thất bại. Kiểm tra kết nối và quyền quản trị.')
+    }
   }
 
   async function logout() {
-    await supabase?.auth.signOut()
-    setReports([])
+    try {
+      const { error } = await supabase?.auth.signOut() ?? { error: null }
+      if (error) throw error
+      setReports([])
+      setIsAdmin(false)
+      setSessionEmail('')
+      setNotice('')
+    } catch {
+      setNotice('Chưa đăng xuất được do lỗi kết nối. Hãy thử lại.')
+    }
   }
 
   const visibleReports = filter === 'all' ? reports : reports.filter(r => r.status === filter)
 
-  return <div className="app-shell">
+  return <div className="app-shell" onClickCapture={event => {
+    const target = event.target
+    if (!(target instanceof Element) || !target.closest('.tabs button, [role="tab"]')) return
+    const scrollY = window.scrollY
+    window.requestAnimationFrame(() => window.scrollTo(0, scrollY))
+  }}>
     <header className="topbar">
-      <div className="brand"><div className="brand-mark">NX</div><div><strong>NINH XÁ SỐ</strong><span>CỔNG THÔNG TIN AN NINH · ĐÔ THỊ · CỘNG ĐỒNG</span></div></div>
-      <button className="install-hint" onClick={() => setNotice('Trên điện thoại: mở bằng Safari/Chrome → Chia sẻ hoặc menu ⋮ → Thêm vào màn hình chính.')}>Cài lên màn hình</button>
+      <div className="brand"><div className="brand-mark">NX</div><div className="brand-copy"><strong>NINH XÁ SỐ</strong><span className="brand-tagline"><span>CỔNG THÔNG TIN AN NINH</span><span>ĐÔ THỊ CỘNG ĐỒNG</span></span></div></div>
+      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>CẬP NHẬT ỨNG DỤNG</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
     </header>
-
+    {installHelp && <div className="alert install-help" role="status">
+      {installHelp}
+      {showInstallGuide && <><nav className="tabs install-platform-tabs" aria-label="Chọn thiết bị"><button type="button" role="tab" aria-selected={installPlatform === 'ios'} className={installPlatform === 'ios' ? 'active' : ''} onClick={() => setInstallPlatform('ios')}>iPhone / iPad</button><button type="button" role="tab" aria-selected={installPlatform === 'android'} className={installPlatform === 'android' ? 'active' : ''} onClick={() => setInstallPlatform('android')}>Android</button></nav>
+        {installPlatform === 'ios' ? <div className="install-instructions"><strong>Hướng dẫn cài trên iPhone / iPad</strong><ol><li>Mở trang này bằng trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên).</li><li>Cuộn xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Nhấn <b>Thêm</b> ở góc trên để hoàn tất.</li></ol><p>Nếu đang mở từ Zalo, Facebook hoặc ứng dụng khác, hãy chọn mở trang bằng Safari trước. Apple không cho website tự bật bảng “Thêm vào MH chính”, nên cần thao tác thủ công một lần.</p></div> : <div className="install-instructions"><strong>Hướng dẫn cài trên Android</strong>{installPrompt && <button type="button" className="update-now-button" onClick={() => void handleNativeInstall()}>Cài đặt ngay</button>}<ol><li>Mở trang này bằng <b>Google Chrome</b>.</li><li>Nhấn dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (Install app). Nếu không có mục này, chọn <b>Thêm vào màn hình chính</b> (Add to Home screen).</li><li>Nhấn <b>Cài đặt</b> hoặc <b>Thêm</b> để xác nhận.</li><li>Quay về màn hình chính, tìm biểu tượng <b>NINH XÁ SỐ</b> để mở như ứng dụng.</li></ol><p>Nếu Chrome hiện nút hoặc biểu ngữ “Cài đặt”, có thể nhấn trực tiếp vào đó. Tên mục có thể khác đôi chút tùy hãng điện thoại và phiên bản Android.</p></div>}</>}
+      <button className="dismiss-help" onClick={() => {setInstallHelp('');setShowInstallGuide(false)}} aria-label="Đóng hướng dẫn">Đóng</button>
+    </div>}
     <main>
-      <section className="hero">
-        <div className="hero-copy"><p className="eyebrow">TỔ DÂN PHỐ NINH XÁ</p><h1>Kết nối cộng đồng.<br/><em>Chung tay giữ gìn</em> khu dân cư.</h1><p className="hero-sub">Tiếp nhận thông tin, phản ánh về an ninh và trật tự đô thị để phối hợp xử lý đúng thẩm quyền.</p></div>
-        <div className="hero-stamp"><span>AN TOÀN</span><b>·</b><span>VĂN MINH</span><b>·</b><span>KẾT NỐI</span></div>
+      <section className="hero hero-slogan hero-slogan-clean" aria-labelledby="ninh-xa-slogan">
+        <span className="nx-watermark-glow" aria-hidden="true">NX</span>
+        <span className="nx-orbit" aria-hidden="true" />
+        <div className="hero-copy slogan-copy">
+          <p className="eyebrow"><span className="slogan-eyebrow-dot" /> HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
+          <h1 id="ninh-xa-slogan"><span className="slogan-line">Một nền tảng</span><span className="slogan-line">Triệu kết nối</span><em className="slogan-line">Vạn niềm tin</em></h1>
+          <div className="slogan-message">
+            <p className="slogan-section-label">THÔNG ĐIỆP THƯƠNG HIỆU</p>
+            <p className="slogan-intro">Một nền tảng kết nối mọi người<br />Triệu sẻ chia lan tỏa<br />Vạn niềm tin cùng kiến tạo tương lai</p>
+          </div>
+          <div className="hero-values slogan-pillars" aria-label="Ba giá trị hoạt động">
+            <p className="slogan-section-label">BA GIÁ TRỊ HOẠT ĐỘNG</p>
+            <div className="slogan-values-list">
+              <div className="hero-value"><strong>Kết nối mọi người</strong></div>
+              <div className="hero-value"><strong>Lan tỏa giá trị cộng đồng</strong></div>
+              <div className="hero-value"><strong>Kiến tạo tương lai số</strong></div>
+            </div>
+          </div>
+        </div>
+        <div className="slogan-circuit-art" aria-hidden="true">
+          <svg className="slogan-pcb-diagram" viewBox="0 0 520 360" fill="none" role="presentation">
+            <g className="pcb-traces">
+              <path d="M260 180H170V92H104M260 180H350V92H416M260 180H170V268H104M260 180H350V268H416"/>
+              <path d="M170 92H142V56H78M350 92H378V56H442M170 268H142V304H78M350 268H378V304H442"/>
+              <path d="M260 92V42M260 268V318"/>
+            </g>
+            <g className="pcb-endpoints">
+              <circle cx="78" cy="56" r="6"/><circle cx="442" cy="56" r="6"/>
+              <circle cx="78" cy="304" r="6"/><circle cx="442" cy="304" r="6"/>
+              <circle cx="260" cy="42" r="5"/><circle cx="260" cy="318" r="5"/>
+            </g>
+            <g className="pcb-node pcb-node-data">
+              <rect x="24" y="20" width="108" height="72" rx="15"/>
+              <path d="M64 42h28v28H64zM70 48h16v16H70zM58 48h6m28 0h6M58 56h6m28 0h6M58 64h6m28 0h6"/>
+              <text x="78" y="108">DỮ LIỆU</text>
+            </g>
+            <g className="pcb-node pcb-node-network">
+              <rect x="388" y="20" width="108" height="72" rx="15"/>
+              <circle cx="442" cy="42" r="5"/><circle cx="426" cy="68" r="5"/><circle cx="458" cy="68" r="5"/>
+              <path d="M439 47l-10 16m16-16 10 16m-29 5h28"/>
+              <text x="442" y="108">KẾT NỐI</text>
+            </g>
+            <g className="pcb-node pcb-node-community">
+              <rect x="24" y="268" width="108" height="72" rx="15"/>
+              <circle cx="78" cy="289" r="7"/><circle cx="59" cy="302" r="5"/><circle cx="97" cy="302" r="5"/>
+              <path d="M65 320c1-9 6-13 13-13s12 4 13 13M48 322c1-7 5-10 11-10m30 0c6 0 10 3 11 10"/>
+              <text x="78" y="356">CỘNG ĐỒNG</text>
+            </g>
+            <g className="pcb-node pcb-node-digital">
+              <rect x="388" y="268" width="108" height="72" rx="15"/>
+              <path d="M418 308h48M424 300l-6 8 6 8m36-16 6 8-6 8M442 290v36"/>
+              <text x="442" y="356">SỐ HÓA</text>
+            </g>
+            <g className="pcb-core">
+              <circle cx="260" cy="180" r="82"/>
+              <circle cx="260" cy="180" r="68"/>
+              <rect x="212" y="132" width="96" height="96" rx="23"/>
+              <path d="M238 158h44v44h-44zM248 168h24v24h-24zM232 168h6m44 0h6M232 180h6m44 0h6M232 192h6m44 0h6M248 152v-6m12 6v-6m12 6v-6m-24 56v-6m12 6v-6m12 6v-6"/>
+              <text x="260" y="250">NINH XÁ SỐ</text>
+            </g>
+          </svg>
+        </div>
       </section>
 
       <nav className="tabs">
-        <button className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Cổng người dân</button>
+        <button className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Người dân</button>
         <button className={tab === 'admin' ? 'active' : ''} onClick={() => {setTab('admin');setNotice('')}}>Quản trị</button>
       </nav>
 
       {!isConfigured && <div className="alert warning">Ứng dụng chưa kết nối cơ sở dữ liệu. Hãy làm theo README để cấu hình Supabase trước khi nhận phản ánh thật.</div>}
       {notice && <div className="alert">{notice}</div>}
 
-      {tab === 'public' ? <section className="content-grid">
-        <div className="panel intro-panel">
-          <p className="eyebrow">KÊNH TIẾP NHẬN PHẢN ÁNH</p><h2>Thông tin của anh/chị<br/>sẽ được tiếp nhận.</h2>
-          <p>Hãy cung cấp nội dung và vị trí cụ thể. TDP sẽ xem xét, xác minh và phối hợp hoặc chuyển thông tin đến cơ quan có thẩm quyền.</p>
-          <div className="notice-card"><strong>Trường hợp khẩn cấp</strong><p>Không chờ phản hồi trên website. Gọi 113 (công an), 114 (cứu hỏa), 115 (cấp cứu) khi phù hợp.</p></div>
-          <div className="privacy-note"><span>⌑</span><p>Không đăng thông tin cá nhân, hình ảnh nhạy cảm hoặc cáo buộc chưa được kiểm chứng lên nơi công cộng. Chỉ cung cấp thông tin cần thiết trong biểu mẫu.</p></div>
-        </div>
+      {tab === 'public' ? <><nav className="tabs section-tabs" aria-label="Mục dành cho người dân" role="tablist">
+        <button role="tab" aria-selected={publicSection === 'submit'} className={publicSection === 'submit' ? 'active' : ''} onClick={() => setPublicSection('submit')}>Gửi phản ánh</button>
+        <button role="tab" aria-selected={publicSection === 'lookup'} className={publicSection === 'lookup' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('lookup') }}>Tra cứu</button>
+        <button role="tab" aria-selected={publicSection === 'news'} className={publicSection === 'news' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('news') }}>Bảng tin</button>
+      </nav>{publicSection === 'submit' ? <section className="content-grid">
+        <ContactHub />
         <div className="panel form-panel">
-          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div><p className="small-muted">Hãy lưu mã này để đối chiếu khi liên hệ TDP. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p><button className="primary" onClick={() => setSentCode('')}>Gửi phản ánh khác</button></div> :
-          <form onSubmit={submitReport}>
-            <div className="form-heading"><h2>Gửi phản ánh</h2><span>* Thông tin bắt buộc</span></div>
-            <label>Nhóm nội dung *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
-            <label>Địa điểm xảy ra sự việc *</label><input name="location" required minLength={3} placeholder="Ví dụ: ngõ..., gần nhà số..., khu vực..." />
-            <label>Nội dung phản ánh *</label><textarea name="description" required minLength={15} rows={5} placeholder="Mô tả sự việc, thời điểm và tình trạng hiện tại. Tránh suy đoán hoặc nêu thông tin không kiểm chứng." />
-            <label>Thông tin liên hệ (không bắt buộc)</label><input name="contact" placeholder="Số điện thoại hoặc cách liên hệ" />
-            <p className="consent">Khi gửi, anh/chị xác nhận thông tin cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận sử dụng nhằm xử lý phản ánh.</p>
+          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
+            <button className="outline copy-button" onClick={() => void copyValue(sentCode, 'Mã tiếp nhận')}>Sao chép mã tiếp nhận</button>
+            <p>Mã bí mật tra cứu (chỉ hiển thị lần này):</p><div className="code-box secret-code">{sentSecret}</div>
+            <button className="outline copy-button" onClick={() => void copyValue(sentSecret, 'Mã bí mật')}>Sao chép mã bí mật</button>
+            <button className="primary copy-combined" onClick={() => void copyValue('Mã tiếp nhận: ' + sentCode + '\nMã bí mật: ' + sentSecret, 'Hai mã')}>Sao chép cả hai mã</button>
+            {copyNotice && <p className="alert" role="status">{copyNotice}</p>}
+            {uploadNotice && <p className="alert" role="status">{uploadNotice}</p>}
+            <p className="small-muted">Hãy lưu cả hai mã ở nơi an toàn. Mất mã bí mật thì không thể tra cứu trực tuyến. Đây chưa phải xác nhận kết luận hoặc thời hạn giải quyết.</p>
+            <p className="small-muted" role="status">{busy ? 'Đang tải ảnh đính kèm lên hệ thống…' : ''}</p>
+            <button className="primary" disabled={busy} onClick={() => {
+              if (!window.confirm('Anh đã lưu cả mã tiếp nhận và mã bí mật chưa? Mã bí mật chỉ hiển thị một lần.')) return
+              setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')
+            }}>Gửi phản ánh khác</button></div> :
+          <form onSubmit={submitReport} onChange={handleReportFormChange}>
+            <div className="form-heading"><h2>Gửi thông tin phản ánh</h2><span>* Thông tin bắt buộc</span></div>
+            <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
+            <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} placeholder="Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết..." />
+            <label>Nội dung sự việc *</label><DescriptionTextarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại." />
+            <label>Hình ảnh, tài liệu minh họa</label><p className="field-help">Không bắt buộc · Tối đa 5 ảnh</p>
+            <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
+              const files = Array.from(e.target.files ?? [])
+              if (files.length > 5) { setNotice('Chỉ được chọn tối đa 5 ảnh.'); e.target.value = ''; setSelectedImages([]); return }
+              setSelectedImages(files); setNotice('')
+            }} />
+            <p className="field-help">JPG, PNG, WebP hoặc HEIC/HEIF (nếu thiết bị hỗ trợ), tối đa 15 MB/ảnh. Ảnh được nén và chỉ quản trị viên có quyền mới xem được.</p>
+            {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
+            <label>Thông tin liên hệ để trao đổi</label><p className="field-help">Không bắt buộc</p><input name="contact" maxLength={120} placeholder="Số điện thoại hoặc phương thức liên hệ thuận tiện" />
+            <p className="consent">Khi gửi phản ánh, anh/chị xác nhận nội dung cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận, sử dụng thông tin cho mục đích rà soát, xác minh và phối hợp xử lý theo thẩm quyền.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
         </div>
-      </section> : <section className="admin-area">
+      </section> : publicSection === 'lookup' ? <ReportLookup /> : <Announcements />}</> : <section className="admin-area">
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
-        <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
-          <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
-          {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
-        </div>}
+        !adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
+        adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
+        !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
+        <><div className="admin-navigation-layout"><nav className="tabs section-tabs admin-section-navigation" aria-label="Mục quản trị" role="tablist">
+          <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
+          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
+          <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
+        </nav><div className="admin-navigation-content">{adminSection === 'inbox' ? <><div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
+          <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button><button className="outline" onClick={()=>setShowWorkflow(v=>!v)}>{showWorkflow ? 'Quay lại hộp thư' : 'Quy trình xử lý'}</button></div>
+          {showWorkflow ? null : visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
+        </div>{showWorkflow && <ReportCaseStructurePreview />}</> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</div></div></>}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>

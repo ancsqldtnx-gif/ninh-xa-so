@@ -1,0 +1,437 @@
+\set ON_ERROR_STOP on
+-- Extended acceptance cases for workflow V1.1. Runs only after the smoke suite in isolated CI.
+
+-- AUTH-01: anon cannot read internal workflow/report rows even if platform table grants exist.
+set role anon;
+do $auth01$
+declare v_table text; v_has_rows boolean;
+begin
+  foreach v_table in array array[
+    'reports','user_roles','role_permissions','workflow_settings','report_assignments',
+    'report_tasks','report_transfers','report_outcomes','report_reviews',
+    'report_closures','report_deadlines','deadline_policies','report_events',
+    'report_relations','report_public_updates','workflow_admin_events'
+  ] loop
+    if to_regclass(format('public.%I',v_table)) is not null then
+      begin
+        execute format('select exists(select 1 from public.%I)',v_table) into v_has_rows;
+        if v_has_rows then
+          raise exception 'AUTH-01 failed: anon can read rows from public.%',v_table;
+        end if;
+      exception when insufficient_privilege then
+        null; -- Lack of table privilege is also a safe denial.
+      end;
+    end if;
+  end loop;
+end
+$auth01$;
+reset role;
+
+-- DATA-01/02: legacy IDs, codes, statuses, contacts and hashes survive; old terminal states are not auto-closed.
+do $data_legacy$
+begin
+  if not exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'
+    and report_code='NXS-7777777777' and status='resolved'
+    and contact='CONTACT-SENTINEL-7' and lookup_secret_hash=repeat('7',64)
+    and workflow_status is null) then
+    raise exception 'DATA-01/02 resolved sentinel mismatch: row_exists=%, status_ok=%, contact_ok=%, secret_hash_ok=%, workflow_is_null=%',
+      exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'),
+      coalesce((select status='resolved' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select contact='CONTACT-SENTINEL-7' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select lookup_secret_hash=repeat('7',64) from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select workflow_status is null from public.reports where id='77777777-7777-4777-8777-777777777777'),false);
+  end if;
+  if not exists(select 1 from public.reports where id='88888888-8888-4888-8888-888888888888'
+    and report_code='NXS-8888888888' and status='transferred'
+    and contact='CONTACT-SENTINEL-8' and lookup_secret_hash=repeat('8',64)
+    and workflow_status is null) then
+    raise exception 'DATA-01/02 failed: transferred sentinel changed or was automatically classified';
+  end if;
+  if not exists(select 1 from public.reports where id='12121212-1212-4121-8121-121212121212'
+    and status='received' and workflow_status='new'
+    and contact='CONTACT-SENTINEL-12' and lookup_secret_hash=repeat('1',64)) then
+    raise exception 'DATA-02 failed: received was not mapped to new';
+  end if;
+  if not exists(select 1 from public.reports where id='13131313-1313-4131-8131-131313131313'
+    and status='verifying' and workflow_status='checking'
+    and contact='CONTACT-SENTINEL-13' and lookup_secret_hash=repeat('3',64)) then
+    raise exception 'DATA-02 failed: verifying was not mapped to checking';
+  end if;
+  if not exists(select 1 from public.reports where id='14141414-1414-4141-8141-141414141414'
+    and status='processing' and workflow_status='in_progress'
+    and contact='CONTACT-SENTINEL-14' and lookup_secret_hash=repeat('4',64)) then
+    raise exception 'DATA-02 failed: processing was not mapped to in_progress';
+  end if;
+end
+$data_legacy$;
+
+-- DATA-02: legacy resolved/transferred rows remain unclassified and all workflow writes fail closed.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $legacy_guard$
+begin
+  begin
+    perform public.workflow_assign_report(
+      '77777777-7777-4777-8777-777777777777',
+      '22222222-2222-4222-8222-222222222222','legacy resolved requires review'
+    );
+    raise exception 'DATA-02 failed: unclassified legacy report was assigned';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_create_transfer(
+      '88888888-8888-4888-8888-888888888888',
+      '33333333-3333-4333-8333-333333333333','Cơ quan chưa phân loại',null,null
+    );
+    raise exception 'DATA-02 failed: unclassified legacy report was transferred';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_create_task(
+      '77777777-7777-4777-8777-777777777777',
+      '22222222-2222-4222-8222-222222222222','processing','Legacy task blocked',null,null
+    );
+    raise exception 'DATA-02 failed: task created on unclassified legacy report';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_apply_deadline(
+      '77777777-7777-4777-8777-777777777777',null,now()+interval '1 day','Legacy classification required'
+    );
+    raise exception 'DATA-02 failed: deadline applied to unclassified legacy report';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$legacy_guard$;
+reset role;
+
+-- DATA-02: operator must explicitly classify legacy resolved/transferred reports with a reason.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $legacy_classification_guard$
+begin
+  begin
+    perform public.workflow_classify_legacy_report(
+      '77777777-7777-4777-8777-777777777777','closed',
+      'Không được tự động kết luận hồ sơ cũ đã đủ điều kiện đóng.'
+    );
+    raise exception 'DATA-02 failed: legacy report classified directly as closed';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$legacy_classification_guard$;
+select public.workflow_classify_legacy_report(
+  '77777777-7777-4777-8777-777777777777','in_progress',
+  'Đã kiểm tra hồ sơ cũ và xác định cần tiếp tục xử lý.'
+);
+select public.workflow_classify_legacy_report(
+  '88888888-8888-4888-8888-888888888888','checking',
+  'Đã rà soát hồ sơ chuyển cơ quan cũ, cần xác minh lại.'
+);
+reset role;
+do $legacy_classification_audit$
+begin
+  if not exists(select 1 from public.reports
+    where id='77777777-7777-4777-8777-777777777777'
+      and status='resolved' and workflow_status='in_progress') then
+    raise exception 'DATA-02 failed: legacy resolved status not preserved or classification missing';
+  end if;
+  if not exists(select 1 from public.reports
+    where id='88888888-8888-4888-8888-888888888888'
+      and status='transferred' and workflow_status='checking') then
+    raise exception 'DATA-02 failed: legacy transferred status not preserved or classification missing';
+  end if;
+  if not exists(select 1 from public.report_events
+    where report_id='77777777-7777-4777-8777-777777777777'
+      and event_type='legacy_report_classified'
+      and details->>'legacy_status'='resolved'
+      and details->>'reason'='Đã kiểm tra hồ sơ cũ và xác định cần tiếp tục xử lý.') then
+    raise exception 'DATA-02 failed: classification audit event missing';
+  end if;
+end
+$legacy_classification_audit$;
+
+-- DATA-03: new report receives workflow_status=new while legacy status remains received.
+insert into public.reports(
+  id,report_code,category,description,location_text,lookup_secret_hash
+) values (
+  '99999999-9999-4999-8999-999999999999','NXS-9999999999','Khác',
+  'Hồ sơ mới dùng để kiểm thử trạng thái mặc định workflow.',
+  'Khu vực kiểm thử 9',repeat('9',64)
+);
+do $data_new$
+begin
+  if not exists(select 1 from public.reports where id='99999999-9999-4999-8999-999999999999'
+    and status='received' and workflow_status='new') then
+    raise exception 'DATA-03 failed: new report default state mismatch';
+  end if;
+end
+$data_new$;
+
+-- Add a second coordinator solely to verify assignment scope.
+insert into auth.users(id) values ('66666666-6666-4666-8666-666666666666') on conflict do nothing;
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values ('66666666-6666-4666-8666-666666666666','transfer_coordinator',true,
+        '11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+
+-- AUTH-04: processor cannot assign a report.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $auth04$
+begin
+  begin
+    perform public.workflow_assign_report(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      '22222222-2222-4222-8222-222222222222','processor must not assign'
+    );
+    raise exception 'AUTH-04 failed: processor assigned report';
+  exception when insufficient_privilege then null;
+  end;
+end
+$auth04$;
+
+-- AUTH-06: another coordinator cannot update a transfer assigned to the first coordinator.
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_create_transfer(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  '33333333-3333-4333-8333-333333333333',
+  'Cơ quan kiểm thử quyền điều phối','AUTH-06',now()+interval '1 day'
+);
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $auth06$
+begin
+  begin
+    perform public.workflow_update_transfer(
+      (select id from public.report_transfers
+       where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+       order by created_at desc limit 1),'sent',null
+    );
+    raise exception 'AUTH-06 failed: coordinator updated another coordinator transfer';
+  exception when no_data_found then null;
+  end;
+end
+$auth06$;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_update_transfer(
+  (select id from public.report_transfers
+   where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+   order by created_at desc limit 1),'cancelled','Cancel after scope test'
+);
+reset role;
+
+-- STATE-01/06: closed report cannot be assigned; an open report cannot be reopened.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $state01_06$
+begin
+  begin
+    perform public.workflow_assign_report(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      '22222222-2222-4222-8222-222222222222','closed report assignment'
+    );
+    raise exception 'STATE-01 failed: closed report assigned';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_reopen_report(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd','Open report must not reopen'
+    );
+    raise exception 'STATE-06 failed: open report reopened';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$state01_06$;
+select public.workflow_assign_report(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  '22222222-2222-4222-8222-222222222222','Prepare outcome/review state tests'
+);
+reset role;
+
+-- STATE-02/03/04 and AUTH-08: stale outcome review, non-positive closure, distinct actor setting.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_submit_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd','First outcome for stale review test.',null
+);
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_review_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at desc,id desc limit 1),
+  'returned','Return first outcome to create a newer version'
+);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_submit_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd','Second outcome supersedes the first.',null
+);
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $state02$
+begin
+  begin
+    perform public.workflow_review_outcome(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at asc,id asc limit 1),
+      'approved','Stale outcome must not be reviewed'
+    );
+    raise exception 'STATE-02 failed: stale outcome reviewed';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$state02$;
+select public.workflow_review_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at desc,id desc limit 1),
+  'returned','Return latest outcome before positive review'
+);
+do $state03$
+declare v_returned_review uuid;
+begin
+  select id into v_returned_review from public.report_reviews
+  where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  order by reviewed_at desc,id desc limit 1;
+  begin
+    perform public.workflow_approve_closure(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',v_returned_review,'No positive review'
+    );
+    raise exception 'STATE-03 failed: returned review closed report';
+  exception when insufficient_privilege then null;
+  end;
+end
+$state03$;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_submit_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd','Third outcome ready for approval.',null
+);
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_review_outcome(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at desc,id desc limit 1),
+  'approved','Latest outcome approved'
+);
+reset role;
+update public.workflow_settings set setting_value='true'::jsonb,updated_at=now()
+where setting_key='require_distinct_closure_actors';
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $auth08$
+declare v_review uuid;
+begin
+  select id into v_review from public.report_reviews
+  where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  order by reviewed_at desc,id desc limit 1;
+  begin
+    perform public.workflow_approve_closure(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',v_review,'Same actor should be blocked when setting is enabled'
+    );
+    raise exception 'AUTH-08 failed: same actor approved with distinct actor setting enabled';
+  exception when insufficient_privilege then null;
+  end;
+end
+$auth08$;
+reset role;
+update public.workflow_settings set setting_value='false'::jsonb,updated_at=now()
+where setting_key='require_distinct_closure_actors';
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_approve_closure(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  (select id from public.report_reviews where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by reviewed_at desc,id desc limit 1),
+  'Approve after distinct-actor test is disabled'
+);
+do $state04$
+begin
+  begin
+    perform public.workflow_approve_closure(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      (select id from public.report_reviews where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by reviewed_at desc,id desc limit 1),
+      'Cannot approve a closed report again'
+    );
+    raise exception 'STATE-04 failed: closure approved outside awaiting_closure';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$state04$;
+reset role;
+
+-- AUTH-09: direct role-table writes are denied even for the operator.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $auth09$
+begin
+  begin
+    insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+    values ('55555555-5555-4555-8555-555555555555','processor',true,
+            '11111111-1111-4111-8111-111111111111');
+    raise exception 'AUTH-09 failed: direct user_roles insert succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end
+$auth09$;
+reset role;
+
+-- AUDIT-02/03: client cannot update or delete events, reviews or closure history.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $audit02_03$
+begin
+  begin
+    update public.report_events set details='{}'::jsonb
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    raise exception 'AUDIT-02 failed: event update succeeded';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.report_events
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    raise exception 'AUDIT-02 failed: event delete succeeded';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.report_reviews set review_note='tampered'
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    raise exception 'AUDIT-03 failed: review update succeeded';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.report_closures
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    raise exception 'AUDIT-03 failed: closure delete succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end
+$audit02_03$;
+reset role;
+
+-- PRIV-01/05: public lookup return type is an explicit whitelist; no underlying internal table reads.
+do $priv01_05$
+declare
+  v_result text;
+  v_privileged_tables text;
+begin
+  v_result := pg_get_function_result('public.lookup_report_public_updates(text,text)'::regprocedure);
+  if v_result <> 'TABLE(report_code text, public_status text, content text, published_at timestamp with time zone)' then
+    raise exception 'PRIV-01 failed: unexpected public lookup return signature: %',v_result;
+  end if;
+  -- Direct ACLs can include platform defaults; AUTH-01 verifies actual anon SELECT returns no internal rows under RLS.
+end
+$priv01_05$;
+
+-- STATE-10: policy deactivation/change does not rewrite a deadline already applied to a case.
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+select public.workflow_admin_create_deadline_policy('CI immutable deadline','Khác',24) as policy_id \gset
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_apply_deadline(
+  '99999999-9999-4999-8999-999999999999', :'policy_id',
+  now()+interval '24 hours','Initial policy application'
+) as deadline_id \gset
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+select public.workflow_admin_deactivate_deadline_policy(:'policy_id','Policy changed after application');
+reset role;
+select 1 / (
+  exists(select 1 from public.report_deadlines
+    where id=:'deadline_id'::uuid and policy_id=:'policy_id'::uuid
+      and due_at > now())::int
+) as state10_assertion;
+
+select 'workflow V1.1 extended acceptance tests passed' as result;

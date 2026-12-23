@@ -1,0 +1,216 @@
+name: Build and typecheck
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "dev/**"]
+
+concurrency:
+  group: ninh-xa-so-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block common Supabase secret patterns
+        shell: bash
+        run: |
+          if git grep -nE 'sb_secret_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY[[:space:]]*=[[:space:]]*[^[:space:]]+|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' -- .; then
+            echo "::error::Potential private credential found in tracked source."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Fail on moderate or higher dependency advisories
+        run: npm audit --audit-level=moderate
+      - name: Typecheck and build
+        run: npm run build
+      - name: Validate Cloudflare Worker config (dry run)
+        run: npx --yes wrangler@4 deploy --dry-run
+
+
+  supabase-local-integration:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Verify Supabase CLI v3 command surface
+        run: |
+          supabase --version
+          supabase migration new --help
+          supabase db advisors --help
+      - name: Initialize isolated local Supabase project
+        run: |
+          supabase init
+          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ]; then
+            cat > supabase/config.toml <<'EOF'
+          project_id = "ninh-xa-so-local"
+          [api]
+          enabled = true
+          schemas = ["public", "graphql_public"]
+          EOF
+          fi
+          if [ -f supabase/config.jsonc ]; then
+            CONFIG_FILE="supabase/config.jsonc"
+          else
+            CONFIG_FILE="supabase/config.toml"
+          fi
+          echo "Supabase Data API configuration: $CONFIG_FILE"
+          cat "$CONFIG_FILE"
+          if grep -q 'ninh_xa_internal' "$CONFIG_FILE"; then
+            echo "ninh_xa_internal must never be exposed through the Data API"
+            exit 1
+          fi
+          grep -q '"public"' "$CONFIG_FILE"
+          grep -q '"graphql_public"' "$CONFIG_FILE"
+          mkdir -p /tmp/nx-migrations
+          mv supabase/migrations/*.sql /tmp/nx-migrations/
+      - name: Start isolated Supabase local stack
+        run: supabase start
+      - name: Restore repository migrations and create official-format test migration
+        run: |
+          mkdir -p supabase/migrations
+          mv /tmp/nx-migrations/*.sql supabase/migrations/
+          supabase migration new report_workflow_v1_1_ci
+          MIGRATION_FILE="$(find supabase/migrations -maxdepth 1 -type f -name '*_report_workflow_v1_1_ci.sql' -print -quit)"
+          test -n "$MIGRATION_FILE"
+          cp docs/technical/report-workflow-v1.1-migration-candidate.sql "$MIGRATION_FILE"
+          echo "WORKFLOW_MIGRATION_FILE=$MIGRATION_FILE" >> "$GITHUB_ENV"
+      - name: Export local Supabase database URL
+        shell: bash
+        run: |
+          DB_URL="$(supabase status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          test -n "$DB_URL"
+          echo "DATABASE_URL=$DB_URL" >> "$GITHUB_ENV"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply existing schema and repository migrations to local Supabase
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222000000_report_lookup_images_announcements.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261223000000_contact_hub.sql
+      - name: Verify existing Supabase features before workflow migration
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feature_migration_smoke.sql
+      - name: Seed synthetic legacy workflow sentinels
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_pre_migration_seed.sql
+      - name: Create pre-workflow backup
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
+      - name: Apply CLI-generated workflow migration to local Supabase
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$WORKFLOW_MIGRATION_FILE"
+      - name: Verify internal schema is not exposed through the Data API
+        shell: bash
+        run: |
+          set -euo pipefail
+          API_URL="$(supabase status -o env | sed -n 's/^API_URL=//p' | tr -d '"')"
+          ANON_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+          test -n "$API_URL"
+          test -n "$ANON_KEY"
+          CODE="$(curl -sS -o /tmp/nx-internal-schema-response.json -w '%{http_code}' \
+            "$API_URL/rest/v1/" \
+            -H "apikey: $ANON_KEY" \
+            -H "Authorization: Bearer $ANON_KEY" \
+            -H "Accept-Profile: ninh_xa_internal")"
+          if [ "$CODE" = "200" ]; then
+            echo "ninh_xa_internal was unexpectedly exposed through PostgREST"
+            cat /tmp/nx-internal-schema-response.json
+            exit 1
+          fi
+          grep -q 'PGRST106' /tmp/nx-internal-schema-response.json
+      - name: Run workflow smoke and 38-case acceptance tests
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_acceptance.sql
+      - name: Run workflow concurrency tests
+        run: bash supabase/tests/report_workflow_v1_1_concurrency.sh
+      - name: Create post-workflow backup and verify restore
+        run: |
+          pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-after.dump
+          bash supabase/tests/report_workflow_v1_1_restore.sh
+      - name: Run Supabase local Security and Performance Advisors
+        run: supabase db advisors
+      - name: Stop isolated Supabase local stack
+        if: always()
+        run: supabase stop --no-backup
+
+  database-migration-test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ninh_xa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ninh_xa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Bootstrap minimal Supabase-compatible schemas
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/ci_bootstrap.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Apply MVP schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Apply feature migration
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222000000_report_lookup_images_announcements.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Verify RLS, lookup, private image limit and announcements
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feature_migration_smoke.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Seed legacy workflow compatibility sentinels
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_pre_migration_seed.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Create pre-workflow backup for RESTORE-01
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Apply combined workflow V1.1 migration candidate to isolated CI database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-v1.1-migration-candidate.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Run workflow V1.1 authorization, state and privacy smoke tests
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Run workflow V1.1 extended 38-case acceptance coverage
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_acceptance.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Run workflow V1.1 concurrent assignment and closure tests
+        run: bash supabase/tests/report_workflow_v1_1_concurrency.sh
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+
+      - name: Create post-workflow backup for RESTORE-02
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-after.dump
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Restore both snapshots into isolated databases
+        run: bash supabase/tests/report_workflow_v1_1_restore.sh
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
