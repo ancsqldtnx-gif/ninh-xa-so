@@ -593,20 +593,33 @@ values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','intake',true,
         '11111111-1111-4111-8111-111111111111')
 on conflict (user_id,role_key) do update set is_active=true;
 
+-- Create independent cases for the intake visibility test. The main case
+-- NXS-9999999999 was assigned earlier in this acceptance suite.
+insert into public.reports(
+  id,report_code,category,description,location_text,lookup_secret_hash,workflow_status
+) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','NXS-8888888881','Khác',
+   'Hồ sơ mới chưa phân công cho PRIV-08.','Khu vực kiểm thử intake 1',repeat('a',64),'new'),
+  ('abababab-abab-4bab-8bab-abababababab','NXS-8888888882','Khác',
+   'Hồ sơ đã đóng cho PRIV-08.','Khu vực kiểm thử intake 2',repeat('b',64),'closed'),
+  ('acacacac-acac-4cac-8cac-acacacacacac','NXS-8888888883','Khác',
+   'Hồ sơ đang xử lý cho PRIV-08.','Khu vực kiểm thử intake 3',repeat('c',64),'in_progress');
+
 set role authenticated;
 select set_config('request.jwt.claim.sub','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',false);
 do $priv08_intake$
 begin
   if not exists(select 1 from public.reports
-    where id='99999999-9999-4999-8999-999999999999') then
+    where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      and workflow_status='new') then
     raise exception 'PRIV-08 failed: intake cannot read a new unassigned case';
   end if;
   if exists(select 1 from public.reports
-    where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') then
+    where id='abababab-abab-4bab-8bab-abababababab') then
     raise exception 'PRIV-08 failed: intake can read a closed case';
   end if;
   if exists(select 1 from public.reports
-    where id='77777777-7777-4777-8777-777777777777') then
+    where id='acacacac-acac-4cac-8cac-acacacacacac') then
     raise exception 'PRIV-08 failed: intake can read a case already in processing';
   end if;
 end
