@@ -394,6 +394,10 @@ begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
   perform 1 from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+  select workflow_status into v_from from public.reports where id=p_report_id;
+  if v_from not in ('new','checking','awaiting_assignment','in_progress') then
+    raise exception 'Report cannot be assigned in its current state' using errcode='22023';
+  end if;
   if not exists (select 1 from public.user_roles where user_id=p_assignee_id and role_key='processor' and is_active) then
     raise exception 'Assignee must have active processor role' using errcode = '22023';
   end if;
@@ -496,8 +500,14 @@ begin
   end if;
   if not exists (select 1 from public.report_outcomes o
     where o.id=v_review.outcome_id and o.report_id=p_report_id
-      and o.created_at=(select max(o2.created_at) from public.report_outcomes o2 where o2.report_id=p_report_id)) then
+      and o.id=(select o2.id from public.report_outcomes o2 where o2.report_id=p_report_id
+        order by o2.created_at desc, o2.id desc limit 1)) then
     raise exception 'Review is not for the latest outcome' using errcode='42501';
+  end if;
+  if v_review.id <> (select v.id from public.report_reviews v
+    where v.report_id=p_report_id and v.outcome_id=v_review.outcome_id
+    order by v.reviewed_at desc, v.id desc limit 1) then
+    raise exception 'A newer review decision exists for this outcome' using errcode='42501';
   end if;
   select coalesce((setting_value #>> '{}')::boolean,false) into v_require_distinct
     from public.workflow_settings where setting_key='require_distinct_closure_actors';
@@ -672,7 +682,27 @@ Bản SQL ở mục 3 là implementation draft và có các điểm phải xử 
 - Cần kiểm tra role/owner thực tế của các function, schema exposure, grants, extension `pgcrypto/gen_random_uuid`, PostgREST schema cache, và quyền EXECUTE mặc định của function mới.
 - Thiết kế `report_relations` cần phân biệt “mở lại cùng hồ sơ” (event) với “tạo hồ sơ mới liên quan hồ sơ cũ” (relation giữa hai report khác nhau).
 
-## 5. Kiểm thử bắt buộc trên DB biệt lập
+## 5. Gán vai trò cho tài khoản điều hành (chưa chạy)
+
+Sau khi xác minh UUID tài khoản Supabase Auth chính xác và có lệnh riêng cho bước gán quyền, bootstrap cần gán đồng thời `operator` và `reviewer` cho đúng một tài khoản. Không dùng email suy đoán, không tự động gán mọi thành viên `admin_members`.
+
+Mẫu lệnh chỉ để chuẩn bị; thay UUID sau khi đối chiếu với Auth và `admin_members`:
+
+```sql
+-- Chỉ chạy sau khi được duyệt và xác minh UUID; không chạy trong giai đoạn chuẩn bị này.
+insert into public.user_roles(user_id, role_key, assigned_by)
+select '<VERIFIED_OPERATOR_USER_UUID>'::uuid, role_key, '<VERIFIED_OPERATOR_USER_UUID>'::uuid
+from (values ('operator'), ('reviewer')) as roles(role_key)
+where exists (
+  select 1 from public.admin_members m
+  where m.user_id = '<VERIFIED_OPERATOR_USER_UUID>'::uuid
+)
+on conflict (user_id, role_key) do update set is_active = true;
+```
+
+Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đoạn một tài khoản. Không mở quyền INSERT/UPDATE trực tiếp vào `user_roles` cho client; quản trị vai trò phải qua quy trình quản trị đặc quyền có audit.
+
+## 6. Kiểm thử bắt buộc trên DB biệt lập
 
 ### A. Migration / tương thích
 - Chạy migration hai lần trong môi trường test (hoặc xác minh migration runner chỉ chạy một lần và rollback test riêng).
@@ -711,7 +741,7 @@ Bản SQL ở mục 3 là implementation draft và có các điểm phải xử 
 - Đo truy vấn dashboard với dữ liệu mô phỏng tăng dần.
 - Lập quy trình rollback: DDL additive không đồng nghĩa rollback tự động an toàn; rollback chỉ sau khi ngừng ghi workflow và có bản backup xác nhận.
 
-## 6. Trạng thái thực hiện
+## 7. Trạng thái thực hiện
 
 - [x] Đã xác minh migration nguồn hiện tại trong repo Preview.
 - [x] Đã đối chiếu tài liệu Supabase về RLS, quyền và function security.
