@@ -14,7 +14,7 @@ const labels:Record<CaseStatus,string> = {
   review_pending:'Chờ lãnh đạo duyệt',completed:'Hoàn tất theo dõi',paused:'Tạm dừng',
   out_of_scope:'Không thuộc phạm vi',insufficient_info:'Thiếu thông tin',resolved:'Đã xử lý (cũ)'
 }
-const statusOptions:CaseStatus[]=['received','verifying','assigned','processing','transferred','awaiting_authority','result_received','review_pending','paused','out_of_scope','insufficient_info']
+const statusOptions:CaseStatus[]=['received','verifying','assigned','processing','review_pending','paused','out_of_scope','insufficient_info']
 const roleLabels:Record<string,string>={intake:'Tiếp nhận',leader:'Lãnh đạo TDP',assignee:'Người xử lý',coordinator:'Phối hợp',reviewer:'Kiểm tra kết quả'}
 
 export default function ReportCaseManager(){
