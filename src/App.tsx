@@ -342,7 +342,7 @@ export default function App() {
       }
 
       setUpdateAvailable(false)
-      setUpdateMessage('Đã kiểm tra thành công: ứng dụng đang sử dụng phiên bản mới nhất.')
+      setUpdateMessage('Ứng dụng đang sử dụng phiên bản mới nhất.')
     } catch {
       setUpdateMessage('Chưa cập nhật được. Hãy kiểm tra kết nối mạng rồi nhấn nút thử lại.')
     } finally {
