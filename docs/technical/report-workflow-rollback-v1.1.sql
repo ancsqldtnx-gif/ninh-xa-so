@@ -6,6 +6,7 @@
 
 begin;
 
+revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon, authenticated;
 revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon, authenticated;
 revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon, authenticated;
