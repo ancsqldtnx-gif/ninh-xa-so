@@ -241,3 +241,75 @@ end;
 $$;
 revoke all on function public.review_report_case(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.review_report_case(uuid,text,text) to authenticated;
+
+
+create or replace function public.assign_report_case(
+  p_report_id uuid,p_staff_id uuid,p_due_at timestamptz default null,p_note text default ''
+)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare old_status text;
+begin
+  if not ninh_xa_internal.current_user_is_admin() then raise exception 'not_authorized'; end if;
+  if not exists(select 1 from public.report_staff where id=p_staff_id and is_active) then raise exception 'staff_not_active'; end if;
+  select status into old_status from public.reports where id=p_report_id for update;
+  if old_status is null then raise exception 'report_not_found'; end if;
+  update public.report_assignments set is_current=false,closed_at=now()
+    where report_id=p_report_id and is_current=true;
+  insert into public.report_assignments(report_id,staff_id,assigned_by,due_at,note,is_current)
+    values(p_report_id,p_staff_id,(select auth.uid()),p_due_at,coalesce(p_note,''),true);
+  if old_status in ('received','verifying') then
+    update public.reports set status='assigned' where id=p_report_id;
+  end if;
+  insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,actor_id)
+    values(p_report_id,'assigned',old_status,
+      case when old_status in ('received','verifying') then 'assigned' else old_status end,
+      'Phân công người phụ trách',coalesce(p_note,''),(select auth.uid()));
+end;
+$$;
+revoke all on function public.assign_report_case(uuid,uuid,timestamptz,text) from public,anon,authenticated;
+grant execute on function public.assign_report_case(uuid,uuid,timestamptz,text) to authenticated;
+
+create or replace function public.record_report_transfer(
+  p_report_id uuid,p_agency_name text,p_reference_number text default null,p_response_due_at timestamptz default null
+)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare old_status text;
+begin
+  if not ninh_xa_internal.current_user_is_admin() then raise exception 'not_authorized'; end if;
+  if char_length(btrim(coalesce(p_agency_name,''))) not between 2 and 180 then raise exception 'agency_required'; end if;
+  select status into old_status from public.reports where id=p_report_id for update;
+  if old_status is null then raise exception 'report_not_found'; end if;
+  insert into public.report_transfers(report_id,agency_name,reference_number,response_due_at,created_by)
+    values(p_report_id,btrim(p_agency_name),nullif(btrim(coalesce(p_reference_number,'')),''),p_response_due_at,(select auth.uid()));
+  update public.reports set status='transferred' where id=p_report_id;
+  insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,actor_id)
+    values(p_report_id,'transferred',old_status,'transferred','Chuyển cơ quan có thẩm quyền',
+      'Đơn vị tiếp nhận: '||btrim(p_agency_name)||case when coalesce(btrim(p_reference_number),'')<>'' then '. Số/ký hiệu: '||btrim(p_reference_number) else '' end,
+      (select auth.uid()));
+end;
+$$;
+revoke all on function public.record_report_transfer(uuid,text,text,timestamptz) from public,anon,authenticated;
+grant execute on function public.record_report_transfer(uuid,text,text,timestamptz) to authenticated;
+
+create or replace function public.record_authority_response(p_transfer_id uuid,p_response_summary text)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare rid uuid; old_status text;
+begin
+  if not ninh_xa_internal.current_user_is_admin() then raise exception 'not_authorized'; end if;
+  if char_length(btrim(coalesce(p_response_summary,'')))<3 then raise exception 'response_summary_required'; end if;
+  select report_id into rid from public.report_transfers where id=p_transfer_id for update;
+  if rid is null then raise exception 'transfer_not_found'; end if;
+  select status into old_status from public.reports where id=rid for update;
+  update public.report_transfers set responded_at=now(),response_summary=btrim(p_response_summary),transfer_status='responded'
+    where id=p_transfer_id;
+  update public.reports set status='result_received' where id=rid;
+  insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,actor_id)
+    values(rid,'authority_response',old_status,'result_received','Đã nhận phản hồi từ cơ quan',
+      btrim(p_response_summary),(select auth.uid()));
+end;
+$$;
+revoke all on function public.record_authority_response(uuid,text) from public,anon,authenticated;
+grant execute on function public.record_authority_response(uuid,text) to authenticated;
