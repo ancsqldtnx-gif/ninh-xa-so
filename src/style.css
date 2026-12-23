@@ -1748,9 +1748,11 @@ footer{font-size:12px}
 
 /* Correct the orbit treatment: diffuse layered back-glow, not a sharp travelling streak. */
 .hero.hero-slogan-clean .nx-orbit{
-  /* Place the moving highlight directly over the smallest circle, not behind it. */
-  z-index:2;
-  background:transparent;
+  /* Remove the gold orbit/highlight layer entirely; keep the circle artwork untouched. */
+  display:none!important;
+}
+.hero.hero-slogan-clean .nx-orbit::after{
+  display:none!important;
 }
 .hero.hero-slogan-clean .nx-orbit::after{
   background:
