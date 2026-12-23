@@ -52,6 +52,30 @@ const sections: Record<Exclude<SectionKey, 'intake' | 'overview' | 'announcement
   },
 }
 
+const featureGroups: Partial<Record<SectionKey, { title: string; start: number; end: number }[]>> = {
+  coordination: [
+    { title: 'Phân công & nhiệm vụ', start: 0, end: 2 },
+    { title: 'Chuyển cơ quan & phối hợp', start: 2, end: 4 },
+    { title: 'Theo dõi xử lý', start: 4, end: 5 },
+  ],
+  followup: [
+    { title: 'Tiến độ & kết quả', start: 0, end: 2 },
+    { title: 'Kiểm tra & phê duyệt', start: 2, end: 5 },
+  ],
+  staff: [
+    { title: 'Tài khoản & vai trò', start: 0, end: 2 },
+    { title: 'Kiểm soát quyền', start: 2, end: 4 },
+  ],
+  reports: [
+    { title: 'Tiếp nhận & trạng thái', start: 0, end: 2 },
+    { title: 'Hiệu quả xử lý', start: 2, end: 4 },
+  ],
+  catalog: [
+    { title: 'Danh mục & thời hạn', start: 0, end: 2 },
+    { title: 'Cảnh báo & quản trị thay đổi', start: 2, end: 4 },
+  ],
+}
+
 const statusOrder: ReportStatus[] = ['received', 'verifying', 'processing', 'transferred', 'resolved']
 
 function formatDate(value: string) {
@@ -80,9 +104,18 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
 
       <div className="workflow-admin-main">
         <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
-          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => setPrimary('overview')}>Tổng quan</button>
-          <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => setPrimary('inbox')}>Hộp thư phản ánh</button>
-          <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => setPrimary('system')}>Quản trị hệ thống</button>
+          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => setPrimary('overview')}>
+            <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
+            <span>Tổng quan</span>
+          </button>
+          <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => setPrimary('inbox')}>
+            <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h5l2 3h4l2-3h5M7 8h10"/></svg>
+            <span>Hộp thư phản ánh</span>
+          </button>
+          <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => setPrimary('system')}>
+            <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 14 4l2.1-.7 1.5 1.5-.7 2.1.8 2 .8 1.9-.8 2 .7 2.1-1.5 1.5-2.1-.7-2 .8-1.9.8-2-.8-2.1.7-1.5-1.5.7-2.1-.8-2-.8-1.9.8-2-.7-2.1 1.5-1.5 2.1.7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Quản trị hệ thống</span>
+          </button>
         </nav>
         {primary === 'inbox' && (
           <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
@@ -130,7 +163,12 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
             <div className="workflow-preview-note"><strong>Chưa kích hoạt thao tác nghiệp vụ</strong><span>{selected.notice} Các nút ghi dữ liệu sẽ chỉ được mở sau khi migration, RPC, RLS và kiểm thử phân quyền được phê duyệt.</span></div>
             <div className="workflow-panel">
               <div className="workflow-panel-heading"><div><h3>Các nội dung của phân hệ</h3><p>Cấu trúc chức năng dự kiến</p></div><button type="button" className="workflow-disabled-action" disabled>Chưa khả dụng</button></div>
-              <div className="workflow-feature-grid">{selected.features.map((feature, index) => <article key={feature}><span>{String(index + 1).padStart(2, '0')}</span><strong>{feature}</strong><small>Chờ kết nối backend và dữ liệu nghiệp vụ</small></article>)}</div>
+              <div className="workflow-feature-groups">{(featureGroups[selectedSection] ?? [{ title: 'Nội dung chức năng', start: 0, end: selected.features.length }]).map(group => (
+                <section className="workflow-feature-group" key={group.title}>
+                  <h4>{group.title}</h4>
+                  <div className="workflow-feature-grid">{selected.features.slice(group.start, group.end).map((feature, index) => <article key={feature}><span>{String(group.start + index + 1).padStart(2, '0')}</span><strong>{feature}</strong><small>Chờ kết nối backend và dữ liệu nghiệp vụ</small></article>)}</div>
+                </section>
+              ))}</div>
             </div>
             {primary === 'system' && systemSection === 'staff' && <div className="workflow-panel workflow-account-panel"><h3>Tài khoản đang đăng nhập</h3><p>{sessionEmail}</p><small>Đã xác thực qua danh sách admin_members. Vai trò chi tiết chưa được cấu hình.</small></div>}
           </section>
