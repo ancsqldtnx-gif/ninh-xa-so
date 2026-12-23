@@ -204,30 +204,32 @@ values ('66666666-6666-4666-8666-666666666666','transfer_coordinator',true,
 on conflict (user_id,role_key) do update set is_active=true;
 
 -- AUTH-11: a user with the opposite task role cannot update after the matching role is revoked.
+insert into auth.users(id) values ('77777777-7777-4777-8777-777777777777') on conflict do nothing;
 insert into public.user_roles(user_id,role_key,is_active,assigned_by)
-values ('66666666-6666-4666-8666-666666666666','processor',true,
-        '11111111-1111-4111-8111-111111111111')
+values
+  ('77777777-7777-4777-8777-777777777777','processor',true,'11111111-1111-4111-8111-111111111111'),
+  ('77777777-7777-4777-8777-777777777777','transfer_coordinator',true,'11111111-1111-4111-8111-111111111111')
 on conflict (user_id,role_key) do update set is_active=true;
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select set_config('nx.auth11_processing_task',
   public.workflow_create_task(
     '99999999-9999-4999-8999-999999999999',
-    '66666666-6666-4666-8666-666666666666',
+    '77777777-7777-4777-8777-777777777777',
     'processing','AUTH-11 processing task',null,null
   )::text,false);
 select set_config('nx.auth11_agency_task',
   public.workflow_create_task(
     '99999999-9999-4999-8999-999999999999',
-    '66666666-6666-4666-8666-666666666666',
+    '77777777-7777-4777-8777-777777777777',
     'agency_followup','AUTH-11 agency follow-up task',null,null
   )::text,false);
 reset role;
 
 update public.user_roles set is_active=false
-where user_id='66666666-6666-4666-8666-666666666666' and role_key='transfer_coordinator';
+where user_id='77777777-7777-4777-8777-777777777777' and role_key='transfer_coordinator';
 set role authenticated;
-select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+select set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',false);
 do $auth11_agency$
 begin
   begin
@@ -246,11 +248,11 @@ $auth11_agency$;
 reset role;
 
 update public.user_roles set is_active=true
-where user_id='66666666-6666-4666-8666-666666666666' and role_key='transfer_coordinator';
+where user_id='77777777-7777-4777-8777-777777777777' and role_key='transfer_coordinator';
 update public.user_roles set is_active=false
-where user_id='66666666-6666-4666-8666-666666666666' and role_key='processor';
+where user_id='77777777-7777-4777-8777-777777777777' and role_key='processor';
 set role authenticated;
-select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+select set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',false);
 do $auth11_processing$
 begin
   begin
@@ -268,8 +270,7 @@ end
 $auth11_processing$;
 reset role;
 update public.user_roles set is_active=true
-where user_id='66666666-6666-4666-8666-666666666666' and role_key='processor';
-
+where user_id='77777777-7777-4777-8777-777777777777' and role_key='processor';
 
 -- AUTH-04: processor cannot assign a report.
 set role authenticated;
