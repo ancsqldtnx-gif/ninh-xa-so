@@ -1,0 +1,17 @@
+.description-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  resize: vertical;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+.description-field:focus {
+  width: 100%;
+  max-width: 100%;
+}
