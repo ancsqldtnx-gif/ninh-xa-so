@@ -2451,3 +2451,55 @@ footer{font-size:12px}
 .portal-switch button:first-child.active{background:#e5f0ff!important;color:#124fa6!important;box-shadow:0 2px 8px #1b5fbd18!important}
 .portal-switch button:last-child.active{background:#e5f6ec!important;color:#116b3d!important;box-shadow:0 2px 8px #16804a18!important}
 @media(max-width:760px){.portal-switch button{min-height:44px!important;padding:10px 12px!important;font-size:14px!important}}
+
+
+/* Citizen navigation: three equal-width tabs with their existing inline icons. */
+.section-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.section-tabs button {
+  display: flex;
+  flex: initial;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+.section-tab-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+  .section-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .section-tabs button {
+    min-height: 46px;
+    gap: 4px;
+    padding: 7px 3px;
+    font-size: 11px;
+  }
+  .section-tab-icon {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+  }
+}
