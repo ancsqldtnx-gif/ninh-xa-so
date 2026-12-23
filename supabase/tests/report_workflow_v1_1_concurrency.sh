@@ -76,6 +76,12 @@ if [[ ! "$transfer_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
   exit 1
 fi
 
+draft_state="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "select t.status || ':' || r.workflow_status from public.report_transfers t join public.reports r on r.id=t.report_id where t.id='$transfer_id'")"
+if [[ "$draft_state" != "draft:new" ]]; then
+  echo "STATE-TRANSFER-00 failed: a draft transfer must not mark the case as awaiting agency: $draft_state"
+  exit 1
+fi
+
 set +e
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$COORDINATOR',false); select public.workflow_update_transfer('$transfer_id','sent',null);" >/tmp/nx-transfer-a.log 2>&1 &
 pid_e=$!
