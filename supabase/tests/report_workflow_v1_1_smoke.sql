@@ -481,6 +481,26 @@ insert into public.reports(
   'Hồ sơ kiểm thử trạng thái đang xác minh.','Khu vực kiểm thử 19',
   'received',repeat('9',64),'checking');
 
+insert into public.report_public_updates(report_id,author_id,content,is_published,published_at)
+values (
+ '18181818-1818-4181-8181-181818181818',
+ '11111111-1111-4111-8111-111111111111',
+ 'Đã chuyển hồ sơ đến cơ quan có thẩm quyền và đang theo dõi phản hồi.',
+ true, now()
+);
+
+set role anon;
+do $public_update_status$
+begin
+  if (select public_status from public.lookup_report_public_updates(
+       'NXS-1818181818',repeat('8',64)
+     ) limit 1) <> 'transferred' then
+    raise exception 'PUBLIC-UPDATE-01 failed: published update status differs from citizen lookup';
+  end if;
+end
+$public_update_status$;
+reset role;
+
 do $public_status$
 begin
   if (select status from public.lookup_report_status('NXS-1616161616',repeat('6',64))) <> 'resolved' then
