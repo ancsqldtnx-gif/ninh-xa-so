@@ -427,6 +427,22 @@ begin
   end if;
 end $$;
 
+-- Existing citizen status lookup also remains an invoker wrapper around the secret-gated internal function.
+do $legacy_lookup_security$
+begin
+  if (select prosecdef from pg_proc where oid='public.lookup_report_status(text,text)'::regprocedure) then
+    raise exception 'SECURITY check failed: public.lookup_report_status must be SECURITY INVOKER';
+  end if;
+  if not (select prosecdef from pg_proc where oid='ninh_xa_internal.lookup_report_status(text,text)'::regprocedure) then
+    raise exception 'SECURITY check failed: internal lookup_report_status must be SECURITY DEFINER';
+  end if;
+  if not has_function_privilege('anon','public.lookup_report_status(text,text)','EXECUTE')
+     or not has_function_privilege('anon','ninh_xa_internal.lookup_report_status(text,text)','EXECUTE') then
+    raise exception 'SECURITY check failed: secret-gated legacy lookup must remain callable by anon';
+  end if;
+end
+$legacy_lookup_security$;
+
 -- Public RPCs must be SECURITY INVOKER; privileged implementations stay in the unexposed schema.
 do $security$
 declare r record;
