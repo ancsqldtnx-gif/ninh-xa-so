@@ -214,7 +214,7 @@ begin
   if left(v_new.report_code,4) <> 'NXS-' or char_length(v_new.report_code) <> 14 then
     raise exception 'REL-01 failed: invalid generated report code';
   end if;
-  if v_new.lookup_secret !~ '^[a-f0-9]{48}' || '$' then
+  if v_new.lookup_secret !~ ('^[a-f0-9]{48}' || chr(36)) then
     raise exception 'REL-02 failed: invalid one-time secret';
   end if;
   select lookup_secret_hash into v_hash from public.reports where id=v_new.report_id;
