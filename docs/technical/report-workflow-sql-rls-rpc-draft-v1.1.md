@@ -487,6 +487,9 @@ as $fn$
 declare v_actor uuid; v_review public.report_reviews%rowtype; v_closure uuid; v_from text; v_require_distinct boolean;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
+  if p_reason is null or char_length(btrim(p_reason)) not between 3 and 5000 then
+    raise exception 'A closure reason of 3..5000 characters is required' using errcode='22023';
+  end if;
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select * into v_review from public.report_reviews
@@ -496,8 +499,9 @@ begin
   if (select workflow_status from public.reports where id=p_report_id) <> 'awaiting_closure' then
     raise exception 'Report is not awaiting closure or is already closed' using errcode='22023';
   end if;
-  if exists(select 1 from public.report_closures where report_id=p_report_id) then
-    raise exception 'A closure record already exists; reopen through the designated workflow' using errcode='22023';
+  if exists(select 1 from public.report_closures
+    where report_id=p_report_id and outcome_id=v_review.outcome_id and review_id=p_review_id) then
+    raise exception 'This review has already been used to close the report' using errcode='22023';
   end if;
   if not exists (select 1 from public.report_outcomes o
     where o.id=v_review.outcome_id and o.report_id=p_report_id
@@ -534,19 +538,22 @@ create or replace function public.workflow_reopen_report(
 language plpgsql security definer
 set search_path = ''
 as $fn$
-declare v_actor uuid; v_relation uuid; v_from text;
+declare v_actor uuid; v_event uuid; v_from text;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
+  if p_reason is null or char_length(btrim(p_reason)) not between 3 and 1000 then
+    raise exception 'A reopening reason of 3..1000 characters is required' using errcode='22023';
+  end if;
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
   if v_from <> 'closed' then raise exception 'Only closed reports can be reopened' using errcode='22023'; end if;
-  -- Reopening the same case is an event, not a self-relation. Relations are reserved for distinct reports.
+  -- Reopening the same case is an event, not a self-relation. Historical closure rows remain intact.
   update public.reports set workflow_status='in_progress',updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(p_report_id,v_actor,'report_reopened',v_from,'in_progress',jsonb_build_object('reason',btrim(p_reason)))
-    returning id into v_relation;
-  return v_relation;
+    returning id into v_event;
+  return v_event;
 end;
 $fn$;
 
