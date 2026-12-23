@@ -32,10 +32,10 @@ Tài liệu SQL/RLS/RPC draft hiện đã phác thảo RPC phân công hồ sơ,
   - Nếu chưa có bootstrap system_admin, thao tác cấp vai trò ban đầu phải qua quy trình triển khai có kiểm soát, không mở RPC cho anon/authenticated.
 
 ### 2.2 Nhiệm vụ
-- workflow_create_task(p_report_id uuid, p_assignee_id uuid, p_title text, p_description text, p_due_at timestamptz) returns uuid
+- workflow_create_task(p_report_id uuid, p_assignee_id uuid, p_task_type text, p_title text, p_description text, p_due_at timestamptz) returns uuid
   - Chỉ operator được tạo/giao nhiệm vụ.
-  - Người nhận phải có role đang hoạt động phù hợp (processor hoặc transfer_coordinator theo loại nhiệm vụ).
-  - Khóa report trước khi ghi; chỉ tạo task cho report chưa closed/rejected.
+  - Người nhận phải có role đang hoạt động phù hợp: `processing` → processor; `agency_followup` → transfer_coordinator. SQL thêm cột `task_type` vào `report_tasks`.
+  - Khóa report trước khi ghi; chỉ tạo task cho report chưa closed/rejected; hạn nhiệm vụ nếu có phải nằm trong tương lai.
   - Ghi event task_created.
 - workflow_update_task(p_task_id uuid, p_status text, p_note text) returns void
   - Người được giao được chuyển open → in_progress → completed/blocked; operator có thể điều chỉnh/hủy.
@@ -69,7 +69,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã phác thảo RPC phân công hồ sơ,
   - Tạo report mới qua luồng server-side đã kiểm tra quyền, sinh report_code và lookup secret theo đúng cơ chế hiện hữu; không copy contact, lookup secret hoặc dữ liệu cá nhân từ hồ sơ cũ.
   - reopened_from chỉ dùng khi tạo hồ sơ mới phát sinh từ hồ sơ đã đóng; mở lại cùng report là RPC workflow_reopen_report.
   - Kiểm tra source report và ghi relation/event trong cùng transaction.
-  - Chưa được triển khai cho đến khi rà soát chính xác cách sinh report_code, lookup_secret_hash, grants và trigger của bảng reports hiện tại.
+  - Chưa triển khai. Đã rà soát `src/App.tsx`, `src/lib.ts`, `src/media.ts`: report_code và lookup secret hiện được sinh ở trình duyệt. Cần chuyển việc sinh mã/secret sang server-side, xác định luồng trả secret một lần cho công dân và kiểm tra tương thích trước khi viết RPC này.
 
 ## 3. Quy tắc nhật ký bất biến
 - Với client API, không cấp INSERT/UPDATE/DELETE trên report_events, report_reviews, report_closures; chỉ RPC được ghi.
@@ -149,3 +149,21 @@ Commit tài liệu trước đó 877236a39b7c06588b567698336daf572905643c:
 - Job database-migration-test: success với MVP schema và feature migrations đang có trong repository.
 - Không chạy draft SQL trong docs/technical/report-workflow-sql-rls-rpc-draft-v1.1.md, vì file nằm trong docs chứ không phải migration và chưa được đưa vào test harness.
 - Không có thay đổi schema hoặc dữ liệu trên Supabase project dùng chung.
+
+
+### 6.1 Kết quả kiểm thử workflow draft mới nhất
+Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
+- Build/typecheck, dependency audit và Cloudflare Worker dry-run: success.
+- PostgreSQL 17 biệt lập: apply MVP schema, feature migration, workflow base SQL draft và supplementary RPC SQL: success.
+- Workflow smoke tests: success cho quyền gọi RPC, phân công, chống gửi kết quả chéo hồ sơ, task transition, review/closure cùng một tài khoản, public update/secret lookup, quản lý deadline policy và append-only trigger.
+- Concurrency tests: success cho hai phân công đồng thời trên cùng hồ sơ (chỉ còn một primary assignment active) và hai yêu cầu đóng đồng thời (chỉ một closure thành công).
+- Đây là test harness PostgreSQL tương thích Supabase tối thiểu, không phải Supabase project biệt lập đầy đủ. Chưa thay thế kiểm thử restore backup, kiểm thử trên snapshot dữ liệu đã ẩn danh, Supabase Security/Performance Advisors hoặc peer-review độc lập.
+
+### 6.2 Trạng thái implement
+- [x] SQL bổ sung: role management (chỉ sau bootstrap system_admin), task, deadline policy, public update và public lookup whitelist.
+- [x] SQL hardening: report-first lock order cho cập nhật transfer; không cho transfer làm sống lại hồ sơ đã đóng; kiểm tra trạng thái khi tạo transfer; kiểm tra thời hạn tương lai và tương thích category.
+- [x] CI tự động chạy SQL draft trên PostgreSQL 17 và kiểm thử concurrency.
+- [ ] Chưa implement tạo hồ sơ liên quan; cần chuyển report_code/secret generation từ client sang server-side.
+- [ ] Chưa có test full matrix 38 ca; các ca còn thiếu gồm restore, lỗi event để xác nhận rollback mọi loại RPC, đầy đủ ma trận role/scope, transfer race và thay đổi policy trong lúc áp dụng.
+- [ ] Chưa chạy Supabase advisors trên môi trường biệt lập.
+- [ ] Chưa có backup/restore evidence hoặc snapshot dữ liệu đã ẩn danh.
