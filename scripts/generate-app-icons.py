@@ -6,9 +6,9 @@ OUTPUT_DIR = Path("public/images")
 SIZES = (180, 192, 512)
 
 # The source JPEG contains a large white canvas around the rounded-square logo.
-# Crop inward by 35% (centered) so the logo fills the app-icon canvas.
+# Crop inward by about 42% (centered) so the logo fills the app-icon canvas.
 # The original JPEG is never modified.
-ZOOM_FACTOR = 1.35
+ZOOM_FACTOR = 1.42
 
 if not SOURCE.is_file():
     raise SystemExit(f"Source logo not found: {SOURCE}")
