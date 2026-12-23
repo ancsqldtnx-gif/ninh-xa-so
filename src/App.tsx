@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import ReportLookup from './ReportLookup'
+import DescriptionTextarea from './DescriptionTextarea'
 import Announcements from './Announcements'
 import ReportImages from './ReportImages'
 import ContactHub from './ContactHub'
@@ -572,7 +573,7 @@ export default function App() {
             <div className="form-heading"><h2>Gửi thông tin phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
             <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} placeholder="Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết..." />
-            <label>Nội dung sự việc *</label><textarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại." />
+            <label>Nội dung sự việc *</label><DescriptionTextarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại." />
             <label>Hình ảnh, tài liệu minh họa</label><p className="field-hint">(không bắt buộc, tối đa 5 ảnh)</p>
             <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
               const files = Array.from(e.target.files ?? [])
