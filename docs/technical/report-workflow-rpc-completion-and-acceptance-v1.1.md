@@ -79,7 +79,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 
 ## 4. Yêu cầu bảo mật trước migration cuối
 1. Rà soát mọi function mới: owner, SECURITY INVOKER/DEFINER, search_path, EXECUTE mặc định của PUBLIC, role grants.
-2. Ưu tiên SECURITY INVOKER. Chỉ dùng SECURITY DEFINER ở private schema hoặc RPC public cần thiết; cố định search_path, xác thực auth.uid(), kiểm tra role ở trong function, thu hồi EXECUTE từ PUBLIC/anon.
+2. Public RPC dùng SECURITY INVOKER. Chỉ implementation trong schema không expose mới dùng SECURITY DEFINER; cố định search_path, xác thực auth.uid()/role hoặc secret, revoke EXECUTE mặc định và cấp quyền tối thiểu. Phải xác minh ninh_xa_internal không nằm trong exposed schemas.
 3. Lưu ý function SECURITY DEFINER chạy bằng quyền owner và có thể bypass RLS. Không coi RLS là lớp bảo vệ bên trong function definer; mỗi RPC phải tự kiểm tra authorization và scope.
 4. RLS policy gọi helper phải có EXECUTE grant tối thiểu cho authenticated; helper không được expose cho anon.
 5. Không cấp quyền ghi trực tiếp vào bảng role, setting, assignment, task, transfer, outcome, review, closure, deadline, event, relation, public update.
@@ -102,7 +102,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | AUTH-08 | bật require_distinct_closure_actors, cùng user review/approve | Bị từ chối |
 | AUTH-09 | user cố ghi trực tiếp user_roles | Bị từ chối |
 | AUTH-10 | user cố gọi private helper qua PostgREST | Bị từ chối |
-| SECURITY-01 | kiểm tra ACL của toàn bộ RPC SECURITY DEFINER trong public | PUBLIC/anon không có EXECUTE; chỉ authenticated hoặc anon theo whitelist RPC |
+| SECURITY-01 | public wrapper không SECURITY DEFINER; implementation đặc quyền ở schema nội bộ; ACL đúng whitelist | public wrapper invoker; nội bộ không expose; chỉ anon/authenticated được gọi đúng hàm theo whitelist |
 | SECURITY-02 | system_admin gọi RPC nghiệp vụ operator; operator gọi RPC quản trị vai trò | Cả hai đều bị từ chối |
 | STATE-01 | phân công report đã closed | Bị từ chối |
 | STATE-02 | review outcome cũ khi đã có outcome mới | Bị từ chối |
@@ -149,7 +149,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 - [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng trong CI pass.
 - [ ] Chạy candidate trên Supabase branch/project biệt lập và snapshot dữ liệu đã ẩn danh.
 - [ ] Supabase Security/Performance Advisors trên môi trường biệt lập; xử lý từng finding.
-- [ ] Peer-review function owner, SECURITY DEFINER, search_path, grants, exposed schemas, RLS, triggers và lock order.
+- [ ] Peer-review function owner, internal SECURITY DEFINER, public invoker wrappers, search_path, grants, exposed schemas, RLS, triggers và lock order.
 - [ ] Xác minh Auth UUID tài khoản điều hành; chưa gán role khi chưa được phê duyệt.
 - [ ] Tích hợp RPC vào UI Preview và kiểm thử end-to-end.
 - [ ] A duyệt riêng bản migration cuối và thời điểm triển khai Supabase dùng chung.
@@ -174,7 +174,7 @@ Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] Test matrix 38 tình huống và backup/restore CI pass.
-- [ ] Supabase Advisors, Supabase branch test và peer-review độc lập chưa thực hiện.
+- [ ] Supabase local-stack Advisors/integration CI và peer-review độc lập đang được bổ sung; chưa có kết quả pass.
 - [ ] UI workflow chưa tích hợp; không có app source/UI changes trong các commit hiện tại.
 - [ ] Chưa tạo file migration trong supabase/migrations bằng Supabase CLI; candidate đang ở docs/technical/report-workflow-v1.1-migration-candidate.sql.
 
