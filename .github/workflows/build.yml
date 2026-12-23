@@ -142,6 +142,28 @@ jobs:
           bash supabase/tests/report_workflow_v1_1_restore.sh
       - name: Run Supabase local Security and Performance Advisors
         run: supabase db advisors --fail-on error
+      - name: Verify explicit one-time administrator bootstrap (isolated local stack)
+        run: |
+          BOOTSTRAP_ID="cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "insert into auth.users(id) values ('$BOOTSTRAP_ID'); insert into public.admin_members(user_id) values ('$BOOTSTRAP_ID');"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -v bootstrap_user_id="$BOOTSTRAP_ID" \
+            -v bootstrap_reason="CI synthetic first-admin bootstrap test" \
+            -f supabase/operations/bootstrap_workflow_admin_v1_1.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$check\$
+          DECLARE v_roles integer; v_events integer;
+          BEGIN
+            SELECT count(*) INTO v_roles FROM public.user_roles
+            WHERE user_id='$BOOTSTRAP_ID' AND is_active
+              AND role_key IN ('system_admin','operator','reviewer');
+            SELECT count(*) INTO v_events FROM public.workflow_admin_events
+            WHERE subject_user_id='$BOOTSTRAP_ID' AND event_type='role_activated'
+              AND role_key IN ('system_admin','operator','reviewer');
+            IF v_roles <> 3 OR v_events <> 3 THEN
+              RAISE EXCEPTION 'BOOTSTRAP-01 failed: roles=%, audit_events=%',v_roles,v_events;
+            END IF;
+          END
+          \$check\$;"
       - name: Stop isolated Supabase local stack
         if: always()
         timeout-minutes: 1
