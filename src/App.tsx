@@ -21,6 +21,8 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [sessionEmail, setSessionEmail] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isStaff, setIsStaff] = useState(false)
+  const [reportRole, setReportRole] = useState('')
   const [adminCheckComplete, setAdminCheckComplete] = useState(false)
   const [adminCheckFailed, setAdminCheckFailed] = useState(false)
   const [email, setEmail] = useState('')
@@ -394,6 +396,8 @@ export default function App() {
       setAdminCheckComplete(false)
       setAdminCheckFailed(false)
       setIsAdmin(false)
+      setIsStaff(false)
+      setReportRole('')
       if (!sessionEmail || !supabase) {
         setAdminCheckComplete(true)
         return
@@ -411,9 +415,28 @@ export default function App() {
           .select('user_id')
           .eq('user_id', userData.user.id)
           .maybeSingle()
+        if (error) throw error
+        if (data) {
+          if (!cancelled) {
+            setIsAdmin(true)
+            setIsStaff(false)
+            setReportRole('leader')
+            setAdminCheckComplete(true)
+          }
+          return
+        }
+        const { data: staffData, error: staffError } = await supabase.from('report_staff')
+          .select('role_key')
+          .eq('user_id', userData.user.id)
+          .eq('is_active', true)
+          .maybeSingle()
+        if (staffError) throw staffError
         if (!cancelled) {
-          setIsAdmin(!error && Boolean(data))
-          setAdminCheckFailed(Boolean(error))
+          setIsAdmin(false)
+          setIsStaff(Boolean(staffData))
+          setReportRole(staffData?.role_key ?? '')
+          if (staffData) setAdminSection('workflow')
+          setAdminCheckFailed(false)
           setAdminCheckComplete(true)
         }
       } catch {
@@ -584,16 +607,16 @@ export default function App() {
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
         !adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
         adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
-        !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
+        !(isAdmin || isStaff) ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Tài khoản này chưa được TDP liên kết với vai trò nghiệp vụ. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
         <><nav className="tabs section-tabs" aria-label="Mục quản trị" role="tablist">
-          <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
+          {isAdmin && <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>}
           <button role="tab" aria-selected={adminSection === 'workflow'} className={adminSection === 'workflow' ? 'active' : ''} onClick={() => setAdminSection('workflow')}>Quản lý xử lý</button>
-          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
-          <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
-        </nav>{adminSection === 'inbox' ? <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
+          {isAdmin && <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>}
+          {isAdmin && <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>}
+        </nav>{isAdmin && adminSection === 'inbox' ? <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
           {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái ghi nhận</label><span>{statusLabels[r.status] ?? r.status}</span><small>Điều chỉnh trong mục “Quản lý xử lý” để lưu nhật ký nghiệp vụ đầy đủ.</small></div></article>)}</div>}
-        </div> : adminSection === 'workflow' ? <ReportCaseManager /> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</>}
+        </div>  : adminSection === 'workflow' ? <ReportCaseManager role={isAdmin ? 'leader' : reportRole} /> : isAdmin && adminSection === 'announcements' ? <Announcements showAdminTools /> : isAdmin ? <ContactHub mode="admin" /> : <ReportCaseManager role={reportRole} />}</>}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>
