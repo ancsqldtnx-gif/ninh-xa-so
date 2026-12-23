@@ -676,7 +676,8 @@ grant execute on function ninh_xa_internal.workflow_unpublish_public_update(uuid
 revoke all on function public.workflow_unpublish_public_update(uuid,text) from public, anon, authenticated;
 grant execute on function public.workflow_unpublish_public_update(uuid,text) to authenticated;
 revoke all on function ninh_xa_internal.lookup_report_public_updates(text,text) from public, anon, authenticated;
-grant execute on function ninh_xa_internal.lookup_report_public_updates(text,text) to authenticated;
+-- The internal SECURITY DEFINER lookup is intentionally callable by anon only for the secret-gated citizen response.
+grant execute on function ninh_xa_internal.lookup_report_public_updates(text,text) to anon;
 revoke all on function public.lookup_report_public_updates(text,text) from public, anon, authenticated;
 grant execute on function ninh_xa_internal.lookup_report_public_updates(text,text) to anon;
 grant execute on function public.lookup_report_public_updates(text,text) to anon, authenticated;
