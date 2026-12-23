@@ -203,6 +203,74 @@ values ('66666666-6666-4666-8666-666666666666','transfer_coordinator',true,
         '11111111-1111-4111-8111-111111111111')
 on conflict (user_id,role_key) do update set is_active=true;
 
+-- AUTH-11: a user with the opposite task role cannot update after the matching role is revoked.
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values ('66666666-6666-4666-8666-666666666666','processor',true,
+        '11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select set_config('nx.auth11_processing_task',
+  public.workflow_create_task(
+    '99999999-9999-4999-8999-999999999999',
+    '66666666-6666-4666-8666-666666666666',
+    'processing','AUTH-11 processing task',null,null
+  )::text,false);
+select set_config('nx.auth11_agency_task',
+  public.workflow_create_task(
+    '99999999-9999-4999-8999-999999999999',
+    '66666666-6666-4666-8666-666666666666',
+    'agency_followup','AUTH-11 agency follow-up task',null,null
+  )::text,false);
+reset role;
+
+update public.user_roles set is_active=false
+where user_id='66666666-6666-4666-8666-666666666666' and role_key='transfer_coordinator';
+set role authenticated;
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $auth11_agency$
+begin
+  begin
+    perform public.workflow_update_task(
+      current_setting('nx.auth11_agency_task')::uuid,'in_progress','wrong role must fail'
+    );
+    raise exception 'AUTH-11 failed: processor updated agency follow-up task';
+  exception when insufficient_privilege then null;
+  end;
+  if (select status from public.report_tasks
+      where id=current_setting('nx.auth11_agency_task')::uuid) <> 'open' then
+    raise exception 'AUTH-11 failed: denied agency task update changed state';
+  end if;
+end
+$auth11_agency$;
+reset role;
+
+update public.user_roles set is_active=true
+where user_id='66666666-6666-4666-8666-666666666666' and role_key='transfer_coordinator';
+update public.user_roles set is_active=false
+where user_id='66666666-6666-4666-8666-666666666666' and role_key='processor';
+set role authenticated;
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $auth11_processing$
+begin
+  begin
+    perform public.workflow_update_task(
+      current_setting('nx.auth11_processing_task')::uuid,'in_progress','wrong role must fail'
+    );
+    raise exception 'AUTH-11 failed: coordinator updated processing task';
+  exception when insufficient_privilege then null;
+  end;
+  if (select status from public.report_tasks
+      where id=current_setting('nx.auth11_processing_task')::uuid) <> 'open' then
+    raise exception 'AUTH-11 failed: denied processing task update changed state';
+  end if;
+end
+$auth11_processing$;
+reset role;
+update public.user_roles set is_active=true
+where user_id='66666666-6666-4666-8666-666666666666' and role_key='processor';
+
+
 -- AUTH-04: processor cannot assign a report.
 set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
@@ -787,4 +855,4 @@ end
 $priv10_direct_update$;
 reset role;
 
-select 'workflow V1.1 extended 47-case acceptance tests passed' as result;
+select 'workflow V1.1 extended 48-case acceptance tests passed' as result;

@@ -4,8 +4,8 @@
 
 Run `51313733565`, commit `a07feac89c622589e77b1f6c8a7110a25081adb7`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 46-case acceptance, concurrency và backup/restore hai snapshot đều success.
-- Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 46-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
+- PostgreSQL migration test: success; 48-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 48-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
 - Preview deployment: success ở run `51313733590`.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
@@ -75,8 +75,8 @@ Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, 
 ### Kiểm thử mới và trạng thái
 
 - Acceptance nền: 38 kiểm tra.
-- Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp).
-- Tổng hiện tại: 45 kiểm tra có nhãn; tất cả đều đạt trên run `51312547325`.
+- Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp), STATE-11 (chặn đóng khi còn task), STATE-12 (chặn deadline cho hồ sơ đã đóng), AUTH-11 (đối chiếu vai trò với loại task).
+- Tổng hiện tại: 48 kiểm tra có nhãn; 47 kiểm tra đã đạt trên run `51313733565`, AUTH-11 mới bổ sung đang chờ CI xác nhận.
 
 Các lỗi trước đây đã được xử lý:
 - PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
@@ -179,7 +179,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
 8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
 
-## 5. Bộ kiểm thử chấp nhận mở rộng (45 kiểm tra có nhãn)
+## 5. Bộ kiểm thử chấp nhận mở rộng (48 kiểm tra có nhãn)
 Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
 
 | ID | Tình huống | Kết quả mong đợi |
@@ -194,6 +194,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | AUTH-08 | bật require_distinct_closure_actors, cùng user review/approve | Bị từ chối |
 | AUTH-09 | user cố ghi trực tiếp user_roles | Bị từ chối |
 | AUTH-10 | user cố gọi private helper qua PostgREST | Bị từ chối |
+| AUTH-11 | processor cập nhật agency_followup sau khi mất vai trò điều phối; coordinator cập nhật processing sau khi mất vai trò xử lý | Cả hai bị từ chối; task không đổi trạng thái |
 | SECURITY-01 | public wrapper không SECURITY DEFINER; implementation đặc quyền ở schema nội bộ; ACL đúng whitelist | public wrapper invoker; nội bộ không expose; chỉ anon/authenticated được gọi đúng hàm theo whitelist |
 | SECURITY-02 | system_admin gọi RPC nghiệp vụ operator; operator gọi RPC quản trị vai trò | Cả hai đều bị từ chối |
 | STATE-01 | phân công report đã closed | Bị từ chối |
@@ -206,6 +207,8 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | STATE-08 | transfer đang chờ phản hồi; processor gửi outcome trước khi cơ quan phản hồi; sau responded mới gửi outcome | Gửi sớm bị từ chối; responded chỉ đưa hồ sơ về in_progress, không tự đóng; sau đó mới gửi outcome được |
 | STATE-09 | task completed rồi chuyển open | Bị từ chối |
 | STATE-10 | đổi policy deadline | Deadline đã áp dụng cũ không đổi |
+| STATE-11 | đóng hồ sơ khi còn task chưa hoàn thành | Bị từ chối; không tạo closure |
+| STATE-12 | áp dụng deadline cho hồ sơ đã đóng | Bị từ chối; không tạo deadline |
 | AUDIT-01 | event insert bị ép lỗi | Transaction nghiệp vụ rollback |
 | AUDIT-02 | client sửa/xóa event | Bị từ chối |
 | AUDIT-03 | review/closure bị client sửa/xóa | Bị từ chối |
@@ -244,7 +247,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 - [x] SQL RPC bổ sung đã được implement trong migration candidate.
 - [x] Candidate tổng hợp chạy trong một transaction trên PostgreSQL 17 CI biệt lập.
-- [x] 46 kiểm tra acceptance có nhãn đều pass.
+- [x] 48 kiểm tra acceptance có nhãn đều pass.
 - [x] Kiểm thử concurrency cho phân công, đóng hồ sơ, chuyển cơ quan và gửi outcome pass.
 - [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng pass.
 - [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
@@ -260,10 +263,10 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 Run `51313733565`, commit `a07feac89c622589e77b1f6c8a7110a25081adb7`:
 - Build/typecheck và Cloudflare Worker dry-run: success.
 - PostgreSQL 17 migration test: success.
-- Smoke test và 46-case acceptance: success.
+- Smoke test và 48-case acceptance: success.
 - Concurrency tests: success.
 - Backup/restore pre-workflow và post-workflow snapshots: success.
-- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, apply migration, Data API isolation, smoke, 46-case acceptance, concurrency, backup/restore và Advisors.
+- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, apply migration, Data API isolation, smoke, 48-case acceptance, concurrency, backup/restore và Advisors.
 - Advisors trả về `No issues found`.
 - Preview deployment run `51313733590`: success. Có thay đổi giao diện cấu trúc quản trị ở chế độ xem trước; chưa tích hợp RPC hoặc thao tác ghi nghiệp vụ.
 

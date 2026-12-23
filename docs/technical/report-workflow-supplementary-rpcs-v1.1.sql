@@ -192,6 +192,15 @@ begin
   if not v_operator and v_task.assignee_id <> v_actor then
     raise exception 'Task is not assigned to current user' using errcode = '42501';
   end if;
+  -- Match the active role to the task type; holding either task role is not sufficient.
+  if not v_operator and v_task.task_type = 'processing'
+     and not ninh_xa_internal.has_workflow_role('processor') then
+    raise exception 'Processor role required for processing task' using errcode = '42501';
+  end if;
+  if not v_operator and v_task.task_type = 'agency_followup'
+     and not ninh_xa_internal.has_workflow_role('transfer_coordinator') then
+    raise exception 'Transfer coordinator role required for agency follow-up task' using errcode = '42501';
+  end if;
   if p_status not in ('open','in_progress','blocked','completed','cancelled') then
     raise exception 'Invalid task status' using errcode = '22023';
   end if;
