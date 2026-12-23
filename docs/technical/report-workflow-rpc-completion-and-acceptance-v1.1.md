@@ -4,8 +4,8 @@
 
 Run `51313733565`, commit `a07feac89c622589e77b1f6c8a7110a25081adb7`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 45-case acceptance, concurrency và backup/restore hai snapshot đều success.
-- Supabase local integration: success; CLI v3, migration, smoke, Data API isolation, 45-case acceptance, concurrency, backup/restore và Security/Performance Advisors đều hoàn tất. Advisors trả về `No issues found`.
+- PostgreSQL migration test: success; 46-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 46-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
 - Preview deployment: success ở run `51313733590`.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
@@ -34,6 +34,7 @@ Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập c
 - UI workflow chưa kết nối RPC; trước khi migration được phép chạy, phải hoàn tất tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC.
 - `contact` hiện là cột đọc được bởi người dùng có quyền xem hồ sơ; trước khi mở rộng nhiều tài khoản, cần quyết định có giới hạn riêng thông tin liên hệ theo vai trò hay không.
 - Quyền vai trò hiện được thực thi bằng các kiểm tra role trong RLS/RPC; chưa có bảng `role_permissions` cho phép cấu hình quyền động. Không được làm giao diện giả định có thể chỉnh ma trận quyền cho đến khi thiết kế này được quyết định.
+- `admin_members` hiện vừa là cổng vào trang quản trị ở frontend, vừa được RLS coi là nhóm legacy có quyền đọc toàn bộ hồ sơ. Không thêm nhân sự có vai trò hạn chế vào `admin_members`; trước khi mở rộng nhiều tài khoản phải tách quyền vào trang quản trị khỏi quyền đọc hồ sơ, chuyển frontend sang kiểm tra `user_roles` và loại bỏ bypass legacy sau khi bootstrap/đối soát an toàn.
 - Cần chốt biện pháp rate-limit riêng cho tiếp nhận/tra cứu công khai trước khi mở rộng tải thật.
 - Chưa có kiểm thử E2E UI với backend workflow thật; CI hiện chứng minh migration và quyền trong môi trường biệt lập, không chứng minh luồng người dùng đã hoạt động với Supabase dùng chung.
 
@@ -243,7 +244,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 - [x] SQL RPC bổ sung đã được implement trong migration candidate.
 - [x] Candidate tổng hợp chạy trong một transaction trên PostgreSQL 17 CI biệt lập.
-- [x] 45 kiểm tra acceptance có nhãn đều pass.
+- [x] 46 kiểm tra acceptance có nhãn đều pass.
 - [x] Kiểm thử concurrency cho phân công, đóng hồ sơ, chuyển cơ quan và gửi outcome pass.
 - [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng pass.
 - [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
@@ -256,15 +257,15 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 ### 6.1. Kết quả kiểm thử đã xác minh
 
-Run `51312547325`, commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`:
+Run `51313733565`, commit `a07feac89c622589e77b1f6c8a7110a25081adb7`:
 - Build/typecheck và Cloudflare Worker dry-run: success.
 - PostgreSQL 17 migration test: success.
-- Smoke test và 45-case acceptance: success.
+- Smoke test và 46-case acceptance: success.
 - Concurrency tests: success.
 - Backup/restore pre-workflow và post-workflow snapshots: success.
-- Supabase local stack integration: success; CLI v3, apply migration, Data API isolation, smoke, 45-case acceptance, concurrency, backup/restore và Advisors đều success.
+- Supabase local stack integration: success; 23/23 bước hoàn tất, gồm CLI v3, apply migration, Data API isolation, smoke, 46-case acceptance, concurrency, backup/restore và Advisors.
 - Advisors trả về `No issues found`.
-- Preview deployment run `51312547234`: success. Không có thay đổi app source/UI trong nhánh này.
+- Preview deployment run `51313733590`: success. Có thay đổi giao diện cấu trúc quản trị ở chế độ xem trước; chưa tích hợp RPC hoặc thao tác ghi nghiệp vụ.
 
 Đây là bằng chứng trên CI cô lập với dữ liệu fixture tổng hợp. Không phải kiểm thử ghi trên Supabase dùng chung, không dùng snapshot dữ liệu công dân thật và không chứng minh khả năng phục hồi Auth/Storage production đầy đủ.
 
@@ -283,8 +284,8 @@ Run `51312547325`, commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`:
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
 - [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
-- [ ] UI hiện tại còn gọi trực tiếp `reports.update({status})`. Candidate đã thu hồi UPDATE trực tiếp; phải thay bằng workflow RPC trước khi áp dụng migration lên Supabase dùng chung, nếu không dropdown trạng thái legacy sẽ không còn ghi được.
-- [ ] Chưa có kiểm thử end-to-end trên UI mới vì UI workflow chưa tích hợp.
+- [x] Đã bỏ thao tác cập nhật trạng thái trực tiếp từ giao diện Preview; trạng thái hiện chỉ hiển thị. Trước khi dùng nghiệp vụ phải tích hợp RPC thay thế, kiểm tra quyền và chạy end-to-end.
+- [ ] Chưa có kiểm thử end-to-end trên UI mới vì giao diện workflow hiện chỉ là cấu trúc xem trước, chưa kết nối RPC.
 
 ### 6.3. Rollback
 
@@ -300,6 +301,6 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
-- Preview: nhánh `dev/ninh-xa-so-next`; các thay đổi hiện tại là candidate SQL, tests, tài liệu và CI. Không sửa giao diện hay app source.
-- Preview deployment ở commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`: success.
+- Preview: nhánh `dev/ninh-xa-so-next`; gồm candidate SQL, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
+- Preview deployment ở commit `a07feac89c622589e77b1f6c8a7110a25081adb7`: success.
 - Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
