@@ -34,6 +34,24 @@ pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
+echo "RESTORE-01 diagnostic:"
+psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
+  select json_build_object(
+    'reports_exists', to_regclass('public.reports') is not null,
+    'user_roles_absent', to_regclass('public.user_roles') is null,
+    'workflow_status_column_absent', not exists (
+      select 1 from information_schema.columns
+      where table_schema='public' and table_name='reports' and column_name='workflow_status'
+    ),
+    'sentinel_exists', exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'),
+    'report_code_ok', coalesce((select report_code='NXS-7777777777' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+    'status_ok', coalesce((select status='resolved' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+    'contact_ok', coalesce((select contact='CONTACT-SENTINEL-7' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+    'secret_hash_ok', coalesce((select lookup_secret_hash=repeat('7',64) from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+    'anon_select_denied', not has_table_privilege('anon','public.reports','SELECT'),
+    'authenticated_select', has_table_privilege('authenticated','public.reports','SELECT')
+  );
+"
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
   select to_regclass('public.reports') is not null
      and to_regclass('public.user_roles') is null
