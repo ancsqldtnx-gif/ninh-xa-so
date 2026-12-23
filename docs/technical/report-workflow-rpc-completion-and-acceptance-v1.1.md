@@ -4,7 +4,7 @@
 
 Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- PostgreSQL migration test: success; 48-case acceptance, concurrency và backup/restore hai snapshot đều success.
 - Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 48-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
 - Preview deployment: success ở run `51315718768`.
 
@@ -236,8 +236,8 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | PRIV-07 | processor/coordinator chỉ xem hồ sơ và bản ghi đúng phạm vi | Đạt |
 | PRIV-08 | intake chỉ xem hàng đợi tiếp nhận chưa phân công | Đạt |
 | PRIV-09 | browser roles chỉ SELECT cột an toàn, không đọc lookup_secret_hash | Đạt |
-| PRIV-11 | Thu hồi role processor/transfer_coordinator; case và child rows chỉ còn hiển thị trong đúng scope của role đang hoạt động; không còn role thì không đọc được dữ liệu riêng tư | Đạt theo từng role; không lộ task loại khác hoặc lịch sử sau thu hồi |
 | PRIV-10 | citizen INSERT theo cột whitelist; không tự đặt trạng thái hoặc UPDATE hồ sơ | Đạt |
+| PRIV-11 | Thu hồi role processor/transfer_coordinator; case và child rows chỉ còn hiển thị trong đúng scope của role đang hoạt động; không còn role thì không đọc được dữ liệu riêng tư | Đạt theo từng role; không lộ task loại khác hoặc lịch sử sau thu hồi |
 
 
 

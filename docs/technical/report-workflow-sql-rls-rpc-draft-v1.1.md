@@ -128,6 +128,8 @@ create table public.report_tasks (
   id uuid primary key default gen_random_uuid(),
   report_id uuid not null references public.reports(id) on delete restrict,
   assignment_id uuid references public.report_assignments(id) on delete restrict,
+  task_type text not null default 'processing'
+    check (task_type in ('processing','agency_followup')),
   title text not null check (char_length(btrim(title)) between 3 and 180),
   description text,
   assignee_id uuid not null references auth.users(id) on delete restrict,

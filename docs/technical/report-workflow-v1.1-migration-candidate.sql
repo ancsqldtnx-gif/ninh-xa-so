@@ -162,6 +162,8 @@ create table public.report_tasks (
   id uuid primary key default gen_random_uuid(),
   report_id uuid not null references public.reports(id) on delete restrict,
   assignment_id uuid references public.report_assignments(id) on delete restrict,
+  task_type text not null default 'processing'
+    check (task_type in ('processing','agency_followup')),
   title text not null check (char_length(btrim(title)) between 3 and 180),
   description text,
   assignee_id uuid not null references auth.users(id) on delete restrict,
@@ -1254,10 +1256,6 @@ end;
 $fn$;
 
 -- Create task: only operator assigns; recipient must have a task-capable active role.
-alter table public.report_tasks
-  add column if not exists task_type text not null default 'processing'
-  check (task_type in ('processing','agency_followup'));
-
 create or replace function ninh_xa_internal.workflow_create_task(
   p_report_id uuid, p_assignee_id uuid, p_task_type text, p_title text,
   p_description text default null, p_due_at timestamptz default null
