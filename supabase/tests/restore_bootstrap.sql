@@ -1,5 +1,15 @@
 -- Minimal per-database Supabase Auth/pgcrypto bootstrap for isolated restore targets.
 -- Roles are cluster-wide and are created by the CI database bootstrap, not here.
+-- Storage is managed by the Supabase platform and intentionally excluded from
+-- these application/Auth restore snapshots. A minimal relation is needed so
+-- pg_restore --clean can remove storage.objects policies recorded as dependencies.
+create schema if not exists storage;
+create table if not exists storage.objects (
+  id uuid,
+  bucket_id text,
+  name text
+);
+
 create schema if not exists auth;
 create table if not exists auth.users (
   id uuid primary key
