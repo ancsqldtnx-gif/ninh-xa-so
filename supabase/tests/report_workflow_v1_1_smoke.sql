@@ -273,7 +273,7 @@ begin
     raise exception 'REL-02 failed: invalid one-time secret';
   end if;
   select lookup_secret_hash into v_hash from public.reports where id=v_new.report_id;
-  if v_hash <> encode(public.digest(convert_to(v_new.lookup_secret,'UTF8'),'sha256'),'hex') then
+  if v_hash <> encode(extensions.digest(convert_to(v_new.lookup_secret,'UTF8'),'sha256'),'hex') then
     raise exception 'REL-03 failed: server did not store the matching secret hash';
   end if;
   if exists(select 1 from public.reports where id=v_new.report_id
