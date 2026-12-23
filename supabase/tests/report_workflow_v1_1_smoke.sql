@@ -345,6 +345,22 @@ begin
 end $$;
 reset role;
 
+-- The invoker wrapper must also work for authenticated citizens; its internal SECURITY DEFINER target needs EXECUTE.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $authenticated_public_lookup$
+begin
+  if not exists (
+    select 1 from public.lookup_report_public_updates('NXS-AAAA000001',repeat('a',64))
+    where report_code='NXS-AAAA000001'
+  ) then raise exception 'PRIV-04A failed: authenticated public lookup unavailable'; end if;
+  if exists (
+    select 1 from public.lookup_report_public_updates('NXS-AAAA000001',repeat('c',64))
+  ) then raise exception 'PRIV-02A failed: authenticated wrong secret exposed public update'; end if;
+end
+$authenticated_public_lookup$;
+reset role;
+
 -- A related new case receives a server-generated code and one-time secret; source contact/secret are never copied.
 -- Capture the RPC result under the authenticated caller, then verify the stored hash as the test owner.
 create temporary table related_case_result (
@@ -648,8 +664,10 @@ begin
     raise exception 'SECURITY check failed: private role assertion helper is callable by browser roles';
   end if;
   if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE')
-     or not has_function_privilege('anon','ninh_xa_internal.lookup_report_public_updates(text,text)','EXECUTE') then
-    raise exception 'SECURITY check failed: secret-gated public lookup is not callable by anon';
+     or not has_function_privilege('anon','ninh_xa_internal.lookup_report_public_updates(text,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.lookup_report_public_updates(text,text)','EXECUTE')
+     or not has_function_privilege('authenticated','ninh_xa_internal.lookup_report_public_updates(text,text)','EXECUTE') then
+    raise exception 'SECURITY check failed: secret-gated public lookup lacks anon/authenticated execution grants';
   end if;
   if (select prosecdef from pg_proc where oid='public.lookup_report_public_updates(text,text)'::regprocedure) then
     raise exception 'SECURITY check failed: public lookup wrapper must be SECURITY INVOKER';
