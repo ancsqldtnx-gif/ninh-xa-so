@@ -52,6 +52,46 @@ begin
 end
 $data_legacy$;
 
+-- DATA-02: legacy resolved/transferred rows remain unclassified and all workflow writes fail closed.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $legacy_guard$
+begin
+  begin
+    perform public.workflow_assign_report(
+      '77777777-7777-4777-8777-777777777777',
+      '22222222-2222-4222-8222-222222222222','legacy resolved requires review'
+    );
+    raise exception 'DATA-02 failed: unclassified legacy report was assigned';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_create_transfer(
+      '88888888-8888-4888-8888-888888888888',
+      '33333333-3333-4333-8333-333333333333','Cơ quan chưa phân loại',null,null
+    );
+    raise exception 'DATA-02 failed: unclassified legacy report was transferred';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_create_task(
+      '77777777-7777-4777-8777-777777777777',
+      '22222222-2222-4222-8222-222222222222','processing','Legacy task blocked',null,null
+    );
+    raise exception 'DATA-02 failed: task created on unclassified legacy report';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.workflow_apply_deadline(
+      '77777777-7777-4777-8777-777777777777',null,now()+interval '1 day','Legacy classification required'
+    );
+    raise exception 'DATA-02 failed: deadline applied to unclassified legacy report';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$legacy_guard$;
+reset role;
+
 -- DATA-03: new report receives workflow_status=new while legacy status remains received.
 insert into public.reports(
   id,report_code,category,description,location_text,lookup_secret_hash
