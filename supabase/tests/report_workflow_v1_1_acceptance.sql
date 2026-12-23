@@ -25,13 +25,13 @@ begin
   if not exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'
     and report_code='NXS-7777777777' and status='resolved'
     and contact='CONTACT-SENTINEL-7' and lookup_secret_hash=repeat('7',64)
-    and workflow_status <> 'closed') then
+    and workflow_status is distinct from 'closed') then
     raise exception 'DATA-01/02 failed: resolved sentinel changed or was auto-closed';
   end if;
   if not exists(select 1 from public.reports where id='88888888-8888-4888-8888-888888888888'
     and report_code='NXS-8888888888' and status='transferred'
     and contact='CONTACT-SENTINEL-8' and lookup_secret_hash=repeat('8',64)
-    and workflow_status <> 'closed') then
+    and workflow_status is distinct from 'closed') then
     raise exception 'DATA-01/02 failed: transferred sentinel changed or was auto-closed';
   end if;
 end
