@@ -29,7 +29,7 @@ Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập c
 
 ### Các giới hạn phải giữ trước khi bật workflow thật
 
-- Migration candidate chưa được đưa vào `supabase/migrations` và chưa chạy trên Supabase dùng chung.
+- File migration định dạng chính thức `supabase/migrations/20261223105214_report_workflow_v1_1.sql` đã được commit và CI áp dụng trực tiếp trên Supabase local cô lập; chưa chạy trên Supabase dùng chung.
 - Chưa bootstrap vai trò cho tài khoản thật; quyết định hiện tại vẫn là một tài khoản operator + reviewer. Chưa tự gán system_admin.
 - UI workflow chưa kết nối RPC; trước khi migration được phép chạy, phải hoàn tất tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC.
 - `contact` hiện là cột đọc được bởi người dùng có quyền xem hồ sơ; trước khi mở rộng nhiều tài khoản, cần quyết định có giới hạn riêng thông tin liên hệ theo vai trò hay không.
@@ -250,7 +250,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 - [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
 - [x] Supabase local Security/Performance Advisors: `No issues found`.
 - [ ] Peer-review độc lập bởi một reviewer khác chưa được thực hiện; không tự coi CI là peer-review.
-- [ ] Tạo và commit migration chính thức trong `supabase/migrations` bằng Supabase CLI; hiện CI tạo migration tạm để kiểm thử, candidate chính vẫn ở `docs/technical`.
+- [x] File migration định dạng Supabase `20261223105214_report_workflow_v1_1.sql` đã được commit; CI kiểm thử chính file này trong Supabase local cô lập.
 - [ ] Xác minh Auth UUID của tài khoản điều hành và bootstrap vai trò theo phê duyệt riêng; chưa tự gán `system_admin`.
 - [ ] Tích hợp RPC vào UI Preview, thay các thao tác ghi trạng thái legacy bằng RPC và kiểm thử end-to-end.
 - [ ] Anh duyệt riêng bản migration cuối và thời điểm triển khai lên Supabase dùng chung.
