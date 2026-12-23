@@ -2197,3 +2197,7 @@ footer{font-size:12px}
 .case-overdue-item strong{font-size:12px}.case-overdue-item span,.case-overdue-item small{font-size:11px;color:#815b2f}
 @media(max-width:900px){.case-workspace{grid-template-columns:1fr}.case-list{max-height:300px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.case-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.case-list{grid-template-columns:1fr}.case-detail-column{padding:12px}.case-form-grid{grid-template-columns:1fr}.case-form-grid .wide{grid-column:auto}.case-inline-form{align-items:stretch}.case-staff-list{grid-template-columns:1fr}.case-detail-head{flex-direction:column}.case-review-actions button{flex:1 1 100%}}
+
+
+.case-response-form{display:grid;gap:7px;margin-top:8px}
+.case-response-form textarea{width:100%;padding:9px 10px;border:1px solid #dce3ef;border-radius:9px;font:inherit;font-size:12px;resize:vertical}
