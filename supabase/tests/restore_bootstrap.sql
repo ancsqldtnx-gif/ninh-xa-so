@@ -1,8 +1,7 @@
 -- Minimal per-database Supabase Auth/pgcrypto bootstrap for isolated restore targets.
 -- Roles are cluster-wide and are created by the CI database bootstrap, not here.
--- Storage is managed by the Supabase platform and intentionally excluded from
--- these application/Auth restore snapshots. A minimal relation is needed so
--- pg_restore --clean can remove storage.objects policies recorded as dependencies.
+-- Storage is platform-managed and excluded from the restore scope. Keep only a
+-- minimal relation for legacy helper-function definitions; this is not a Storage backup.
 create schema if not exists storage;
 create table if not exists storage.objects (
   id uuid,
@@ -33,3 +32,9 @@ as $fn$
 $fn$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
+
+-- Restore the extension namespace used by workflow RPCs, without restoring
+-- platform-managed schemas or their data from the snapshot.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
