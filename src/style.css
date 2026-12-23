@@ -1633,77 +1633,46 @@ footer{font-size:12px}
 }
 
 
-/* Soft gold backlight: smaller halo sits behind the original circle border.
-   The static circle remains the foreground layer; all other artwork is untouched. */
+/* Warm backlight behind the smallest circle.
+   Keep the circle border in front; use a soft radial cast, never a rotating ring. */
 .hero.hero-slogan-clean .nx-orbit{
   z-index:-1;
   top:50%;
-  right:calc(6% - 12px);
-  width:414px;
-  height:414px;
+  right:5%;
+  width:350px;
+  height:350px;
   border-radius:50%;
-  background:conic-gradient(
-    from 0deg,
-    transparent 0deg 92deg,
-    #f5c65c06 108deg,
-    #f5c65c10 126deg,
-    #ffd36b20 145deg,
-    #ffe7a032 165deg,
-    #fff0bd3c 180deg,
-    #ffe7a032 195deg,
-    #ffd36b20 215deg,
-    #f5c65c10 234deg,
-    #f5c65c06 252deg,
-    transparent 268deg 360deg
-  );
-  -webkit-mask:radial-gradient(
-    farthest-side,
-    transparent 95%,
-    #000 96%,
-    #000 98%,
-    transparent 99%
-  );
-  mask:radial-gradient(
-    farthest-side,
-    transparent 95%,
-    #000 96%,
-    #000 98%,
-    transparent 99%
-  );
-  opacity:.48;
-  filter:
-    blur(5px)
-    drop-shadow(0 3px 7px #ffd36b30)
-    drop-shadow(0 6px 14px #f5c65c20);
-  transform:translateY(-50%) rotate(0deg);
-  transform-origin:center;
-  animation:nx-gold-ring-orbit 18s linear infinite;
-  will-change:transform;
+  background:
+    radial-gradient(
+      ellipse at 52% 58%,
+      #ffd36b20 0%,
+      #ffc95a14 22%,
+      #f5c65c0a 43%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 50% 88%,
+      #ffd36b1c 0%,
+      #ffc95a0d 34%,
+      transparent 72%
+    );
+  -webkit-mask:none;
+  mask:none;
+  opacity:.62;
+  filter:blur(12px);
+  transform:translateY(-50%);
+  animation:none!important;
+  will-change:auto;
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit{
-    right:-88px;
-    width:278px;
-    height:278px;
-    -webkit-mask:radial-gradient(
-      farthest-side,
-      transparent 93%,
-      #000 95%,
-      #000 98%,
-      transparent 99%
-    );
-    mask:radial-gradient(
-      farthest-side,
-      transparent 93%,
-      #000 95%,
-      #000 98%,
-      transparent 99%
-    );
+    right:-80px;
+    width:260px;
+    height:260px;
+    filter:blur(9px);
+    opacity:.56;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .hero.hero-slogan-clean .nx-orbit{
-    animation:none!important;
-    opacity:.44;
-  }
+  .hero.hero-slogan-clean .nx-orbit{animation:none!important}
 }
