@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { demoAnnouncements, demoReports, type DemoAnnouncement, type DemoReport, type DemoStatus } from './demo-fixtures'
 import './demo-workbench.css'
 
@@ -54,7 +54,7 @@ export default function DemoWorkbench() {
     setNotice('Đã thêm phản ánh giả lập trong phiên trình duyệt này.')
   }
 
-  function checkLookup(event: React.FormEvent<HTMLFormElement>) {
+  function checkLookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const found = reports.find(item => item.code === lookupCode.trim().toUpperCase())
     if (!found || lookupSecret.trim() !== 'DEMO-SECRET-001') {
