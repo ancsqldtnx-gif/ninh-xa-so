@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           for html in /tmp/ninh-xa-so-previous-index.html /tmp/ninh-xa-so-current-index.html; do
-            for asset in $(grep -oE '(/assets/[^" ]+\\.(js|css))' "$html" | sort -u); do
+            for asset in $(grep -oE '(/assets/[^" ]+\.(js|css))' "$html" | sort -u); do
               test -s "dist$asset" || { echo "::error::Missing built asset in compatibility bundle: $asset"; exit 1; }
             done
           done
@@ -118,8 +118,8 @@ jobs:
 
           # Do not publish HTML referencing the new bundle until the compatibility
           # deployment can serve every current hashed asset from the public endpoint.
-          current_js="$(grep -oE 'src="/assets/[^"]+\\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
-          current_css="$(grep -oE 'href="/assets/[^"]+\\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+          current_js="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+          current_css="$(grep -oE 'href="/assets/[^"]+\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
           ready=0
           for attempt in {1..18}; do
             js_type="$(curl --silent --show-error --location -o /tmp/compat-js -w '%{http_code} %{content_type}' "$origin$current_js" || true)"
