@@ -15,6 +15,7 @@ type Props = {
   children: ReactNode
   sessionEmail: string
   reportCount: number
+  onLogout: () => void
 }
 
 const groups: { title: string; items: { key: SectionKey; label: string; description: string }[] }[] = [
@@ -83,7 +84,7 @@ const previews: Record<Exclude<SectionKey, 'inbox'>, { eyebrow: string; title: s
   },
 }
 
-export default function WorkflowAdminPreview({ children, sessionEmail, reportCount }: Props) {
+export default function WorkflowAdminPreview({ children, sessionEmail, reportCount, onLogout }: Props) {
   const [active, setActive] = useState<SectionKey>('inbox')
   const selected = active === 'inbox' ? null : previews[active]
 
@@ -93,6 +94,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reportCou
         <div className="workflow-admin-account">
           <span className="workflow-admin-account-label">TÀI KHOẢN ĐIỀU HÀNH</span>
           <strong>{sessionEmail}</strong>
+          <button type="button" className="workflow-admin-logout" onClick={onLogout}>Đăng xuất</button>
         </div>
         {groups.map(group => (
           <div className="workflow-admin-nav-group" key={group.title}>
