@@ -89,8 +89,9 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
   }
   useEffect(() => { void loadContent() }, [])
 
-  const reportContacts = useMemo(() => content.channels.filter(item => item.group === 'report'), [content.channels])
-  const emergencyContacts = useMemo(() => content.channels.filter(item => item.group === 'emergency'), [content.channels])
+  const displayContent = isAdmin && preview ? draft : content
+  const reportContacts = useMemo(() => displayContent.channels.filter(item => item.group === 'report'), [displayContent.channels])
+  const emergencyContacts = useMemo(() => displayContent.channels.filter(item => item.group === 'emergency'), [displayContent.channels])
 
   function update<K extends keyof HubContent>(key: K, value: HubContent[K]) {
     setDraft(previous => ({ ...previous, [key]: value }))
@@ -167,16 +168,16 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
   return <section className={isAdmin ? 'contact-preview' : 'contact-public'}>
     {isAdmin && <div className="contact-preview-bar"><strong>Xem trước nội dung</strong><button className="outline" onClick={() => setPreview(false)}>Quay lại chỉnh sửa</button></div>}
     <div className="panel intro-panel">
-      <p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2><p>{content.description}</p>
-      <div className="notice-card"><strong>{content.guidanceTitle}</strong>{content.guidanceItems.map((item, index) => <p key={index}><b>{index + 1}.</b> {item}</p>)}</div>
-      <div className="notice-card"><strong>{content.emergencyTitle}</strong><p>{content.emergencyText}</p></div>
-      <div className="privacy-note"><span aria-hidden="true">•</span><p>{content.privacyText}</p></div>
+      <p className="eyebrow">{displayContent.eyebrow}</p><h2>{displayContent.title}</h2><p>{displayContent.description}</p>
+      <div className="notice-card"><strong>{displayContent.guidanceTitle}</strong>{displayContent.guidanceItems.map((item, index) => <p key={index}><b>{index + 1}.</b> {item}</p>)}</div>
+      <div className="notice-card"><strong>{displayContent.emergencyTitle}</strong><p>{displayContent.emergencyText}</p></div>
+      <div className="privacy-note"><span aria-hidden="true">•</span><p>{displayContent.privacyText}</p></div>
     </div>
     {(reportContacts.length > 0 || emergencyContacts.length > 0) && <div className="panel contact-cards-panel">
-      <p className="eyebrow">KẾT NỐI TRỰC TIẾP</p><h2>{content.channelsTitle}</h2><p className="muted">{content.channelsDescription}</p>
+      <p className="eyebrow">KẾT NỐI TRỰC TIẾP</p><h2>{displayContent.channelsTitle}</h2><p className="muted">{displayContent.channelsDescription}</p>
       {reportContacts.length > 0 && <><h3>Đầu mối tiếp nhận phản ánh</h3><div className="contact-card-list">{reportContacts.map(item => <ContactCard key={item.id} item={item} preview={isAdmin} />)}</div></>}
       {emergencyContacts.length > 0 && <><h3>Liên hệ khẩn cấp</h3><div className="contact-card-list">{emergencyContacts.map(item => <ContactCard key={item.id} item={item} preview={isAdmin} />)}</div></>}
-      <div className="contact-warning">⚠️ {content.warningText}</div>
+      <div className="contact-warning">⚠️ {displayContent.warningText}</div>
     </div>}
   </section>
 }
