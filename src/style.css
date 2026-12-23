@@ -1677,11 +1677,11 @@ footer{font-size:12px}
     from 0deg,
     transparent 0deg 314deg,
     #f5c65c08 322deg,
-    #ffd36b30 332deg,
-    #ffe7a078 339deg,
-    #fff0bd9a 343deg,
-    #ffd36b55 348deg,
-    #f5c65c16 355deg,
+    #ffd36b24 332deg,
+    #ffe7a052 339deg,
+    #ffe7a06a 343deg,
+    #ffd36b38 348deg,
+    #f5c65c12 355deg,
     transparent 360deg
   );
   -webkit-mask:radial-gradient(
@@ -1698,16 +1698,39 @@ footer{font-size:12px}
     #000 calc(100% - 2px),
     transparent 100%
   );
-  filter:blur(2px);
-  opacity:.82;
+  filter:
+    blur(2px)
+    drop-shadow(0 0 7px #ffd36b50)
+    drop-shadow(0 0 18px #ffc95a38)
+    drop-shadow(0 0 34px #f5c65c20);
+  opacity:.58;
   transform-origin:center;
-  /* This element fills the already-positioned orbit; rotate only.
-     Do not reuse the parent keyframes, which translate it by half its height. */
-  animation:nx-gold-highlight-spin 16s linear infinite;
+  /* Keep the existing 16s orbit; pulse only the diffuse light, like the NX halo. */
+  animation:
+    nx-gold-highlight-spin 16s linear infinite,
+    nx-gold-highlight-gentle-pulse 3.8s ease-in-out infinite;
 }
 @keyframes nx-gold-highlight-spin{
   from{transform:rotate(0deg)}
   to{transform:rotate(360deg)}
+}
+@keyframes nx-gold-highlight-gentle-pulse{
+  0%,100%{
+    opacity:.48;
+    filter:
+      blur(2.2px)
+      drop-shadow(0 0 6px #ffd36b45)
+      drop-shadow(0 0 15px #ffc95a30)
+      drop-shadow(0 0 28px #f5c65c18);
+  }
+  50%{
+    opacity:.68;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffe7a068)
+      drop-shadow(0 0 20px #ffd36b48)
+      drop-shadow(0 0 36px #ffc95a28);
+  }
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit{
