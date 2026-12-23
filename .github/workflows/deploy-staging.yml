@@ -47,9 +47,15 @@ jobs:
         run: |
           set -euo pipefail
           origin="https://ninh-xa-so-staging.ancsqldtnx.workers.dev"
-          status="$(curl --silent --show-error --output /tmp/staging.html --write-out '%{http_code}' "$origin/?smoke=$(date +%s)" || true)"
+          status="000"
+          for attempt in {1..10}; do
+            status="$(curl --silent --show-error --output /tmp/staging.html --write-out '%{http_code}' "$origin/?smoke=$(date +%s)" || true)"
+            if [ "$status" = "200" ] && grep -qi '<html' /tmp/staging.html; then break; fi
+            sleep 3
+          done
           if [ "$status" != "200" ] || ! grep -qi '<html' /tmp/staging.html; then
-            echo "::error::Staging Worker did not return HTML (HTTP ${status:-no-response})"
+            echo "::error::Staging Worker did not return HTML after retries (HTTP ${status:-no-response})"
+            head -c 2000 /tmp/staging.html || true
             exit 1
           fi
           js_path="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/staging.html | head -1 | cut -d '"' -f2 || true)"
