@@ -109,8 +109,8 @@ fi
 # Cancellation after dispatch returns the case to active processing, not awaiting agency.
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$COORDINATOR',false); select public.workflow_update_transfer('$transfer_id','cancelled','');"
 transfer_state="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "select t.status || ':' || r.workflow_status from public.report_transfers t join public.reports r on r.id=t.report_id where t.id='$transfer_id'")"
-if [[ "$transfer_state" != "cancelled:in_progress" ]]; then
-  echo "STATE-TRANSFER-01 failed: cancellation did not return case to in_progress: $transfer_state"
+if [[ "$transfer_state" != "cancelled:new" ]]; then
+  echo "STATE-TRANSFER-01 failed: cancellation did not restore the pre-transfer state: $transfer_state"
   exit 1
 fi
 
