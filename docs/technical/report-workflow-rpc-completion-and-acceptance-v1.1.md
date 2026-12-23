@@ -142,47 +142,55 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 - The original reports.status, report code, contact and lookup secret hash remain unchanged.
 
 ## 6. Cổng nghiệm thu trước khi xin duyệt migration
-- [ ] RPC bổ sung được implement và peer-review.
-- [ ] Migration chạy được trên DB biệt lập sạch.
-- [ ] Migration chạy được trên snapshot đã ẩn danh của schema/dữ liệu tương đương.
-- [ ] Tất cả test AUTH/STATE/AUDIT/PRIV/DATA/CONC/RESTORE pass.
-- [ ] Supabase security và performance advisors được chạy; không còn finding nghiêm trọng/cao chưa xử lý.
-- [ ] Xác minh role, function owner, grants, exposed schemas, extensions, RLS policies.
-- [ ] Có backup và bằng chứng restore thành công.
-- [ ] Xác minh đúng UUID tài khoản điều hành; chưa gán role nếu chưa có phê duyệt riêng.
-- [ ] Có phương án rollout/rollback, downtime/lock impact và kế hoạch giám sát.
-- [ ] A duyệt riêng bản migration cuối và thời điểm triển khai.
 
-## 7. Kết quả CI hiện tại — cần diễn giải đúng
-Commit tài liệu trước đó 877236a39b7c06588b567698336daf572905643c:
-- Build/typecheck: success.
-- Deploy Preview: success (chỉ deploy nội dung nhánh; không có app feature workflow mới).
-- Job database-migration-test: success với MVP schema và feature migrations đang có trong repository.
-- Không chạy draft SQL trong docs/technical/report-workflow-sql-rls-rpc-draft-v1.1.md, vì file nằm trong docs chứ không phải migration và chưa được đưa vào test harness.
-- Không có thay đổi schema hoặc dữ liệu trên Supabase project dùng chung.
+- [x] SQL RPC bổ sung đã được implement trong candidate; vẫn cần peer-review độc lập.
+- [x] Candidate tổng hợp chạy trong một transaction trên PostgreSQL 17 CI biệt lập.
+- [x] Toàn bộ ma trận acceptance 38 tình huống pass tại commit e9ac6bd48923473881c3f107d6f8093f4e1f58e4.
+- [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng trong CI pass.
+- [ ] Chạy candidate trên Supabase branch/project biệt lập và snapshot dữ liệu đã ẩn danh.
+- [ ] Supabase Security/Performance Advisors trên môi trường biệt lập; xử lý từng finding.
+- [ ] Peer-review function owner, SECURITY DEFINER, search_path, grants, exposed schemas, RLS, triggers và lock order.
+- [ ] Xác minh Auth UUID tài khoản điều hành; chưa gán role khi chưa được phê duyệt.
+- [ ] Tích hợp RPC vào UI Preview và kiểm thử end-to-end.
+- [ ] A duyệt riêng bản migration cuối và thời điểm triển khai Supabase dùng chung.
 
+### 6.1. Kết quả kiểm thử đã xác minh
 
-### 6.1 Kết quả kiểm thử workflow draft mới nhất
-Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
-- Build/typecheck, dependency audit và Cloudflare Worker dry-run: success.
-- PostgreSQL 17 biệt lập: apply MVP schema, feature migration, workflow base SQL draft và supplementary RPC SQL: success.
-- Workflow smoke tests: success cho quyền gọi RPC, phân công, chống gửi kết quả chéo hồ sơ, task transition, review/closure cùng một tài khoản, public update/secret lookup, quản lý deadline policy và append-only trigger.
-- Concurrency tests: success cho hai phân công đồng thời trên cùng hồ sơ (chỉ còn một primary assignment active) và hai yêu cầu đóng đồng thời (chỉ một closure thành công).
-- Đây là test harness PostgreSQL tương thích Supabase tối thiểu, không phải Supabase project biệt lập đầy đủ. Chưa thay thế kiểm thử restore backup, kiểm thử trên snapshot dữ liệu đã ẩn danh, Supabase Security/Performance Advisors hoặc peer-review độc lập.
+Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
+- Build/typecheck và dependency audit: success.
+- Áp dụng candidate tổng hợp một transaction trên PostgreSQL 17 CI: success.
+- Smoke tests và ma trận acceptance 38 tình huống: success.
+- Concurrency tests: success cho phân công, đóng hồ sơ, dispatch chuyển cơ quan và gửi outcome đồng thời.
+- Restore tests: backup trước workflow và sau workflow được restore vào hai database riêng; xác minh legacy fields, workflow schema và audit history: success.
+- Đây là PostgreSQL CI tương thích Supabase tối thiểu, không phải Supabase project biệt lập hoàn chỉnh; không thay thế Supabase Advisors hoặc kiểm thử trên snapshot ẩn danh.
 
-### 6.2 Trạng thái implement
-- [x] SQL bổ sung: role management (chỉ sau bootstrap system_admin), task, deadline policy, public update, public lookup whitelist và RPC phân loại hồ sơ legacy có kiểm soát.
-- [x] SQL hardening: report-first lock order cho cập nhật transfer; không cho transfer làm sống lại hồ sơ đã đóng; kiểm tra trạng thái khi tạo transfer; kiểm tra thời hạn tương lai và tương thích category.
-- [x] CI tự động chạy SQL draft trên PostgreSQL 17 và kiểm thử concurrency.
-- [x] `workflow_create_related_report`: server-side code/secret generation, secret một lần, hash SHA-256, không copy contact, audit không chứa secret plaintext.
-- [ ] Chưa có test full matrix 38 ca; đã có smoke + concurrency + rollback audit + related report + reopen/reclose; vừa bổ sung SECURITY-01/02 để kiểm tra ACL PUBLIC và tách quyền system_admin/operator, đồng thời khóa điều kiện không gửi kết quả khi đang chờ cơ quan phản hồi. Còn thiếu restore, ma trận role/scope đầy đủ, transfer race và thay đổi policy trong lúc áp dụng.
-- [ ] Chưa chạy Supabase advisors trên môi trường biệt lập.
-- [ ] Chưa có backup/restore evidence hoặc snapshot dữ liệu đã ẩn danh.
+### 6.2. Trạng thái implement
 
+- [x] SQL bổ sung: role management sau bootstrap, task, deadline policy, public update, lookup whitelist, related report và legacy classification.
+- [x] SECURITY-01/02: kiểm tra ACL PUBLIC và tách quyền system_admin/operator.
+- [x] Legacy mapping: received → new; verifying → checking; processing → in_progress; resolved/transferred giữ NULL và cần operator phân loại có lý do/audit.
+- [x] Null-state fail-closed: assignment, task, transfer, deadline và các hành động trạng thái từ chối hồ sơ legacy chưa phân loại.
+- [x] Lock order report-first cho task/transfer/public update; transfer draft không đổi trạng thái case; cancel khôi phục trạng thái trước chuyển.
+- [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
+- [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
+- [x] Test matrix 38 tình huống và backup/restore CI pass.
+- [ ] Supabase Advisors, Supabase branch test và peer-review độc lập chưa thực hiện.
+- [ ] UI workflow chưa tích hợp; không có app source/UI changes trong các commit hiện tại.
+- [ ] Chưa tạo file migration trong supabase/migrations bằng Supabase CLI; candidate đang ở docs/technical/report-workflow-v1.1-migration-candidate.sql.
 
-### Cập nhật bổ sung sau kiểm thử 23/12/2026
-- Phát hiện và sửa lỗi thiết kế: bản cũ cấm đóng lại hồ sơ nếu đã từng có bất kỳ closure row nào. Bản mới chỉ cấm tái sử dụng cùng review/outcome để đóng lặp; cho phép mở lại và đóng lần nữa với kết quả/review mới, vẫn giữ lịch sử đóng cũ.
-- `workflow_reopen_report` yêu cầu lý do 3..1000 ký tự.
-- `workflow_approve_closure` yêu cầu lý do đóng 3..5000 ký tự.
-- `workflow_update_task` chuẩn hóa lock order report -> task để giảm nguy cơ deadlock khi mở rộng các luồng nghiệp vụ.
-- `workflow_create_related_report` không nhận source contact hoặc lookup secret để sao chép; người điều hành nhập thông tin mới, secret sinh ngẫu nhiên phía server và chỉ trả trong response của lần gọi.
+### 6.3. Rollback
+
+File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá hủy: revert UI trước, revoke quyền gọi RPC workflow, giữ nguyên bảng và lịch sử để tránh mất audit. Không DROP bảng/cột workflow trong incident rollback.
+
+### 6.4. Bảo vệ hồ sơ cũ
+
+- Existing resolved/transferred không tự động trở thành closed hoặc awaiting_agency.
+- workflow_classify_legacy_report chỉ cho operator, bắt buộc lý do và audit event; chỉ cho checking, awaiting_assignment, in_progress hoặc paused.
+- Hồ sơ legacy có workflow record sẵn cần reconciliation riêng, không ghi đè lịch sử.
+
+### 6.5. Trạng thái môi trường
+
+- Supabase dùng chung: chưa thay đổi schema, dữ liệu hoặc role.
+- Production: không thay đổi.
+- Preview: các commit hiện tại chỉ cập nhật SQL candidate, tests, tài liệu và CI workflow; không sửa giao diện hay app source.
+- Build và database CI đã pass tại commit nêu trên; deployment Preview ở commit mới nhất vẫn cần xác nhận riêng.
