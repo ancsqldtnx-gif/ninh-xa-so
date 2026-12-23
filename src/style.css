@@ -83,6 +83,7 @@ main{padding-bottom:8px}
 .form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:17px}
 .form-heading h2{margin:0}
 .form-heading span,.small-muted{color:#8791a3;font-size:11px;line-height:1.6}
+.field-help{margin:5px 0 8px;color:#8791a3;font-size:11px;font-weight:400;line-height:1.55;text-align:left}
 label{display:block;margin:16px 0 7px;color:#35445f;font-size:12px;font-weight:700;line-height:1.5}
 input,select,textarea{display:block;width:100%;min-width:0;max-width:100%;padding:13px 14px;border:1px solid #dbe2ed;border-radius:10px;background:#fbfcfe;color:#24324d;font-size:13px;line-height:1.55;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
 input::placeholder,textarea::placeholder{color:#a0a9b8}
