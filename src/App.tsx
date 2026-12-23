@@ -535,9 +535,18 @@ export default function App() {
       {notice && <div className="alert">{notice}</div>}
 
       {tab === 'public' ? <><nav className="tabs section-tabs" aria-label="Mục dành cho người dân" role="tablist">
-        <button role="tab" aria-selected={publicSection === 'submit'} className={publicSection === 'submit' ? 'active' : ''} onClick={() => setPublicSection('submit')}>Gửi phản ánh</button>
-        <button role="tab" aria-selected={publicSection === 'lookup'} className={publicSection === 'lookup' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('lookup') }}>Tra cứu</button>
-        <button role="tab" aria-selected={publicSection === 'news'} className={publicSection === 'news' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('news') }}>Bảng tin</button>
+        <button role="tab" aria-selected={publicSection === 'submit'} className={publicSection === 'submit' ? 'active' : ''} onClick={() => setPublicSection('submit')}>
+          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/><path d="M14 6l4 4"/></svg>
+          <span>Gửi phản ánh</span>
+        </button>
+        <button role="tab" aria-selected={publicSection === 'lookup'} className={publicSection === 'lookup' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('lookup') }}>
+          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8 10.8h5.6M10.8 8v5.6"/></svg>
+          <span>Tra cứu</span>
+        </button>
+        <button role="tab" aria-selected={publicSection === 'news'} className={publicSection === 'news' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('news') }}>
+          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>
+          <span>Bảng tin</span>
+        </button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <ContactHub />
         <div className="panel form-panel">
