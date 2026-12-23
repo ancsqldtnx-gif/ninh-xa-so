@@ -66,3 +66,14 @@
 .workflow-subtabs button:hover{background:var(--surface-muted,#f3f4f6)}
 .workflow-subtabs button.active{background:var(--accent-soft,#eaf2ff);color:var(--accent-strong,#174ea6);font-weight:800}
 @media(max-width:560px){.workflow-subtabs{grid-template-columns:1fr;gap:4px}.workflow-subtabs button{text-align:left;min-height:42px}}
+
+/* Compact tab navigation for the approved management information architecture. */
+.workflow-admin-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:var(--surface,#fff);min-width:0}
+.workflow-admin-header .workflow-admin-account{padding:0;border:0;min-width:0}
+.workflow-admin-header .workflow-admin-account strong{overflow-wrap:anywhere}
+.workflow-primary-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:5px;border:1px solid var(--line,#e5e7eb);border-radius:13px;background:var(--surface,#fff)}
+.workflow-primary-tabs button{min-width:0;min-height:44px;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--muted,#64748b);font:inherit;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}
+.workflow-primary-tabs button:hover{background:var(--surface-muted,#f3f4f6)}
+.workflow-primary-tabs button.active{background:var(--accent-soft,#eaf2ff);color:var(--accent-strong,#174ea6);font-weight:800}
+.workflow-system-tabs{margin-bottom:16px}
+@media(max-width:560px){.workflow-primary-tabs{grid-template-columns:1fr;gap:4px}.workflow-primary-tabs button{text-align:left;min-height:42px}.workflow-admin-header{align-items:flex-start}}
