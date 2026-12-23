@@ -434,4 +434,58 @@ select 1 / (
       and due_at > now())::int
 ) as state10_assertion;
 
+-- PRIV-06: a user who can see only the source report must not learn that a related
+-- report exists through report_events or report_relations.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_assign_report(
+  '99999999-9999-4999-8999-999999999999',
+  '22222222-2222-4222-8222-222222222222',
+  'Scope test: processor may see source only'
+);
+select report_id as related_case_id
+from public.workflow_create_related_report(
+  '99999999-9999-4999-8999-999999999999',
+  'Khác',
+  'Hồ sơ liên quan dùng kiểm thử chống rò rỉ metadata.',
+  'Khu vực kiểm thử quan hệ',
+  null
+) \gset
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $priv06$
+declare
+  v_visible_relation_count integer;
+  v_relation_event_count integer;
+  v_leaked_id_count integer;
+begin
+  select count(*) into v_visible_relation_count
+  from public.report_relations
+  where report_id='99999999-9999-4999-8999-999999999999'
+     or related_report_id='99999999-9999-4999-8999-999999999999';
+  if v_visible_relation_count <> 0 then
+    raise exception 'PRIV-06 failed: one-sided viewer can see report_relations';
+  end if;
+
+  select count(*) into v_relation_event_count
+  from public.report_events
+  where report_id='99999999-9999-4999-8999-999999999999'
+    and event_type in ('related_report_created','related_report_linked');
+  if v_relation_event_count <> 0 then
+    raise exception 'PRIV-06 failed: one-sided viewer can see relation-existence event';
+  end if;
+
+  select count(*) into v_leaked_id_count
+  from public.report_events
+  where report_id='99999999-9999-4999-8999-999999999999'
+    and (details ? 'source_report_id' or details ? 'related_report_id');
+  if v_leaked_id_count <> 0 then
+    raise exception 'PRIV-06 failed: one-sided viewer can read other report ID from event details';
+  end if;
+end
+$priv06$;
+reset role;
+
 select 'workflow V1.1 extended acceptance tests passed' as result;
