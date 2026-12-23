@@ -488,6 +488,27 @@ select public.workflow_apply_deadline(
   '99999999-9999-4999-8999-999999999999', :'policy_id',
   now()+interval '24 hours','Initial policy application'
 ) as deadline_id \gset
+-- STATE-12: a closed report cannot receive a new deadline.
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $state12$
+declare v_before integer;
+begin
+  select count(*) into v_before from public.report_deadlines
+  where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  begin
+    perform public.workflow_apply_deadline(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', :'policy_id',
+      now()+interval '24 hours','Must not add a deadline to a closed case'
+    );
+    raise exception 'STATE-12 failed: deadline applied to closed report';
+  exception when invalid_parameter_value then null;
+  end;
+  if (select count(*) from public.report_deadlines
+      where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> v_before then
+    raise exception 'STATE-12 failed: closed report gained a deadline row';
+  end if;
+end
+$state12$;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
 select public.workflow_admin_deactivate_deadline_policy(:'policy_id','Policy changed after application');
 reset role;
@@ -765,4 +786,4 @@ end
 $priv10_direct_update$;
 reset role;
 
-select 'workflow V1.1 extended 46-case acceptance tests passed' as result;
+select 'workflow V1.1 extended 47-case acceptance tests passed' as result;
