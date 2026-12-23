@@ -111,7 +111,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | STATE-05 | approve hai lần | Lần hai bị từ chối |
 | STATE-06 | reopen report đang mở | Bị từ chối |
 | STATE-07 | reopen report đã đóng | Thành công, closure cũ được giữ |
-| STATE-08 | transfer responded tự động đóng report | Không xảy ra |
+| STATE-08 | transfer đang chờ phản hồi; processor gửi outcome trước khi cơ quan phản hồi; sau responded mới gửi outcome | Gửi sớm bị từ chối; responded chỉ đưa hồ sơ về in_progress, không tự đóng; sau đó mới gửi outcome được |
 | STATE-09 | task completed rồi chuyển open | Bị từ chối |
 | STATE-10 | đổi policy deadline | Deadline đã áp dụng cũ không đổi |
 | AUDIT-01 | event insert bị ép lỗi | Transaction nghiệp vụ rollback |
@@ -165,7 +165,7 @@ Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
 - [x] SQL hardening: report-first lock order cho cập nhật transfer; không cho transfer làm sống lại hồ sơ đã đóng; kiểm tra trạng thái khi tạo transfer; kiểm tra thời hạn tương lai và tương thích category.
 - [x] CI tự động chạy SQL draft trên PostgreSQL 17 và kiểm thử concurrency.
 - [x] `workflow_create_related_report`: server-side code/secret generation, secret một lần, hash SHA-256, không copy contact, audit không chứa secret plaintext.
-- [ ] Chưa có test full matrix 38 ca; đã có smoke + concurrency + rollback audit + related report + reopen/reclose; vừa bổ sung SECURITY-01/02 để kiểm tra ACL PUBLIC và tách quyền system_admin/operator. Còn thiếu restore, ma trận role/scope đầy đủ, transfer race và thay đổi policy trong lúc áp dụng.
+- [ ] Chưa có test full matrix 38 ca; đã có smoke + concurrency + rollback audit + related report + reopen/reclose; vừa bổ sung SECURITY-01/02 để kiểm tra ACL PUBLIC và tách quyền system_admin/operator, đồng thời khóa điều kiện không gửi kết quả khi đang chờ cơ quan phản hồi. Còn thiếu restore, ma trận role/scope đầy đủ, transfer race và thay đổi policy trong lúc áp dụng.
 - [ ] Chưa chạy Supabase advisors trên môi trường biệt lập.
 - [ ] Chưa có backup/restore evidence hoặc snapshot dữ liệu đã ẩn danh.
 
