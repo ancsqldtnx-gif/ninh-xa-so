@@ -283,12 +283,15 @@ as $fn$
     );
 $fn$;
 
-create or replace function ninh_xa_internal.can_view_assignment(p_assignee_id uuid)
+create or replace function ninh_xa_internal.can_view_assignment(
+  p_assignee_id uuid, p_is_active boolean
+)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
     or (ninh_xa_internal.has_workflow_role('processor')
-      and p_assignee_id = (select auth.uid()));
+      and p_assignee_id = (select auth.uid())
+      and p_is_active);
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_task(p_assignee_id uuid, p_task_type text)
@@ -407,7 +410,7 @@ revoke all on function ninh_xa_internal.can_view_workflow_report(uuid) from publ
 grant usage on schema ninh_xa_internal to authenticated;
 grant execute on function ninh_xa_internal.has_workflow_role(text) to authenticated;
 grant execute on function ninh_xa_internal.can_view_workflow_report(uuid) to authenticated;
-revoke all on function ninh_xa_internal.can_view_assignment(uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_assignment(uuid,boolean) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_task(uuid,text) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_transfer(uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_outcome(uuid,uuid) from public, anon, authenticated;
@@ -416,7 +419,7 @@ revoke all on function ninh_xa_internal.can_view_closure(uuid,uuid,uuid) from pu
 revoke all on function ninh_xa_internal.can_view_deadline(uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_event(uuid,uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_public_update(uuid,uuid) from public, anon, authenticated;
-grant execute on function ninh_xa_internal.can_view_assignment(uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_assignment(uuid,boolean) to authenticated;
 grant execute on function ninh_xa_internal.can_view_task(uuid,text) to authenticated;
 grant execute on function ninh_xa_internal.can_view_transfer(uuid) to authenticated;
 grant execute on function ninh_xa_internal.can_view_outcome(uuid,uuid) to authenticated;
@@ -516,7 +519,7 @@ with check (
 
 create policy workflow_assignments_read_scope on public.report_assignments
 for select to authenticated
-using (ninh_xa_internal.can_view_assignment(assignee_id));
+using (ninh_xa_internal.can_view_assignment(assignee_id, is_active));
 
 create policy workflow_tasks_read_scope on public.report_tasks
 for select to authenticated
