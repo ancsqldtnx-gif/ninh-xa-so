@@ -1,4 +1,5 @@
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
