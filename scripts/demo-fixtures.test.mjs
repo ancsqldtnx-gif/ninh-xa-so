@@ -14,3 +14,11 @@ test('demo announcements include draft and published examples only', () => {
   assert.deepEqual(new Set(demoAnnouncements.map(item => item.status)), new Set(['draft', 'published']))
   assert.ok(demoAnnouncements.every(item => item.title.toLowerCase().includes('giả lập')))
 })
+
+test('demo workbench remains disconnected from remote persistence and APIs', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const source = await readFile(new URL('../src/DemoWorkbench.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /supabase|fetch\s*\(|localStorage|sessionStorage|indexedDB|XMLHttpRequest/i)
+  assert.match(source, /MÔ PHỎNG ĐỘC LẬP/)
+  assert.match(source, /CHẾ ĐỘ DEMO/)
+})
