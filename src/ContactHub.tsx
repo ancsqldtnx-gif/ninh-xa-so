@@ -186,7 +186,7 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
   return <section className={isAdmin ? 'contact-preview' : 'contact-public'}>
     {isAdmin && <div className="contact-preview-bar"><strong>Xem trước nội dung</strong><button className="outline" onClick={() => setPreview(false)}>Quay lại chỉnh sửa</button></div>}
     <div className="panel intro-panel">
-      <p className="eyebrow">{displayContent.eyebrow}</p><h2>{displayContent.title.replace(/xây\\s+dựng/gi, match => match.replace(/\\s+/, '\\u00a0'))}</h2><p>{displayContent.description}</p>
+      <p className="eyebrow">{displayContent.eyebrow}</p><h2>{displayContent.title.replace(/xây\s+dựng/gi, match => match.replace(/\s+/, '\u00a0'))}</h2><p>{displayContent.description}</p>
       <div className="notice-card"><strong>{displayContent.guidanceTitle}</strong>{displayContent.guidanceItems.map((item, index) => <p key={index}><b>{index + 1}.</b> {item}</p>)}</div>
       <div className="notice-card"><strong>{displayContent.emergencyTitle}</strong><p>{displayContent.emergencyText}</p></div>
       <div className="privacy-note"><span aria-hidden="true">•</span><p>{displayContent.privacyText}</p></div>
