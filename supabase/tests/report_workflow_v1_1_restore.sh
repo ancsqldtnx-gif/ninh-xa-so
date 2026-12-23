@@ -23,13 +23,11 @@ pg_restore --exit-on-error --no-owner --no-privileges --dbname="$AFTER_URL" "$AF
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
-  select case when to_regclass('public.reports') is not null
-    and to_regclass('public.user_roles') is null
-    then 'RESTORE-01 passed' else
-      pg_catalog.raise_exception('RESTORE-01 failed: pre-migration snapshot schema mismatch')
-  end
-" 2>/dev/null || {
-  psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "select to_regclass('public.reports') is not null and to_regclass('public.user_roles') is null" | grep -qx t
+  select to_regclass('public.reports') is not null
+     and to_regclass('public.user_roles') is null
+" | grep -qx t || {
+  echo "RESTORE-01 failed: pre-workflow snapshot schema mismatch"
+  exit 1
 }
 
 # RESTORE-02: post-workflow snapshot restores workflow schema and seeded workflow records.
