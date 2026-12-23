@@ -26,3 +26,36 @@
 .workflow-admin-preview-grid article p{font-size:12px;color:var(--muted,#64748b);line-height:1.5;margin:7px 0 0}
 @media(max-width:820px){.workflow-admin-preview{grid-template-columns:1fr}.workflow-admin-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.workflow-admin-account{grid-column:1/-1}.workflow-admin-nav-group button{font-size:12px;padding:9px}}
 @media(max-width:520px){.workflow-admin-sidebar{grid-template-columns:1fr}.workflow-admin-placeholder-head{flex-direction:column}.workflow-admin-count{width:100%;box-sizing:border-box}.workflow-admin-preview-grid{grid-template-columns:1fr}}
+
+.workflow-screen{padding:clamp(18px,3vw,28px);border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff);min-height:420px;min-width:0}
+.workflow-screen-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.workflow-screen-heading h2{margin:4px 0 8px;font-size:clamp(21px,2vw,27px)}
+.workflow-screen-heading .muted{max-width:680px;line-height:1.6}
+.workflow-preview-tag{flex:none;padding:7px 10px;border:1px solid var(--line,#e5e7eb);border-radius:999px;color:var(--muted,#64748b);font-size:10px;font-weight:800;letter-spacing:.06em}
+.workflow-preview-note{display:flex;flex-direction:column;gap:5px;padding:14px 16px;margin:18px 0 20px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--surface-muted,#f8fafc);font-size:13px;line-height:1.55}
+.workflow-preview-note span{color:var(--muted,#64748b)}
+.workflow-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:18px 0}
+.workflow-stat-grid article{display:flex;flex-direction:column;gap:7px;padding:15px;border:1px solid var(--line,#e5e7eb);border-radius:13px;min-width:0}
+.workflow-stat-grid article span{font-size:12px;color:var(--muted,#64748b);line-height:1.4}
+.workflow-stat-grid article strong{font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
+.workflow-stat-grid article small{font-size:11px;color:var(--muted,#64748b);line-height:1.4}
+.workflow-panel{margin-top:18px;padding:17px;border:1px solid var(--line,#e5e7eb);border-radius:14px;min-width:0}
+.workflow-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.workflow-panel-heading h3,.workflow-account-panel h3{font-size:15px;margin:0 0 5px}
+.workflow-panel-heading p{font-size:12px;color:var(--muted,#64748b);margin:0}
+.workflow-text-action{border:0;background:transparent;color:var(--accent-strong,#174ea6);font:inherit;font-size:12px;font-weight:750;cursor:pointer;padding:8px}
+.workflow-disabled-action{border:1px solid var(--line,#e5e7eb);background:var(--surface-muted,#f8fafc);color:var(--muted,#64748b);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px}
+.workflow-table-wrap{width:100%;overflow-x:auto}
+.workflow-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:540px}
+.workflow-table th{font-size:10px;letter-spacing:.04em;color:var(--muted,#64748b);font-weight:800;background:var(--surface-muted,#f8fafc)}
+.workflow-table th,.workflow-table td{padding:11px 10px;border-bottom:1px solid var(--line,#e5e7eb);vertical-align:top}
+.workflow-table td strong{font-variant-numeric:tabular-nums}
+.workflow-empty{padding:24px 12px;text-align:center;color:var(--muted,#64748b);font-size:13px}
+.workflow-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.workflow-feature-grid article{display:flex;flex-direction:column;gap:8px;padding:15px;border:1px solid var(--line,#e5e7eb);border-radius:12px;min-width:0}
+.workflow-feature-grid article>span{font-size:10px;color:var(--muted,#64748b);font-weight:800}
+.workflow-feature-grid article strong{font-size:13px;line-height:1.45}
+.workflow-feature-grid article small,.workflow-account-panel small{font-size:11px;color:var(--muted,#64748b);line-height:1.45}
+.workflow-account-panel p{font-size:13px;margin:8px 0}
+@media(max-width:820px){.workflow-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.workflow-screen-heading{flex-direction:column}.workflow-preview-tag{align-self:flex-start}.workflow-stat-grid,.workflow-feature-grid{grid-template-columns:1fr}.workflow-panel{padding:13px}.workflow-panel-heading{align-items:flex-start}.workflow-disabled-action{white-space:nowrap}}
