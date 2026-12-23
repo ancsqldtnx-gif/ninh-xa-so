@@ -465,12 +465,12 @@ begin
     raise exception 'Contact must be at most 120 characters' using errcode = '22023';
   end if;
 
-  v_secret := encode(public.gen_random_bytes(24), 'hex');
-  v_hash := encode(public.digest(convert_to(v_secret, 'UTF8'), 'sha256'), 'hex');
+  v_secret := encode(extensions.gen_random_bytes(24), 'hex');
+  v_hash := encode(extensions.digest(convert_to(v_secret, 'UTF8'), 'sha256'), 'hex');
 
   -- Retry report-code collisions; the unique constraint remains the final concurrency guard.
   for v_attempt in 1..5 loop
-    v_code := 'NXS-' || upper(encode(public.gen_random_bytes(5), 'hex'));
+    v_code := 'NXS-' || upper(encode(extensions.gen_random_bytes(5), 'hex'));
     begin
       insert into public.reports(
         report_code, lookup_secret_hash, category, description, location_text, contact, status
