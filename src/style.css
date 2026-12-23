@@ -2058,3 +2058,14 @@ footer{font-size:12px}
     width:calc(100% - 158px);
   }
 }
+
+
+/* Reduce only the NX glyph; leave the separate gold glow layer and its animation untouched. */
+.hero.hero-slogan-clean::after{
+  font-size:clamp(182px,22.8vw,299px);
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    font-size:138px;
+  }
+}
