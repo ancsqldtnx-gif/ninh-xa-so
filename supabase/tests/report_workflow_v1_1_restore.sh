@@ -25,8 +25,16 @@ pg_restore --exit-on-error --no-owner --no-privileges --dbname="$AFTER_URL" "$AF
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
   select to_regclass('public.reports') is not null
      and to_regclass('public.user_roles') is null
+     and exists (
+       select 1 from public.reports
+       where id='77777777-7777-4777-8777-777777777777'
+         and report_code='NXS-7777777777'
+         and status='resolved'
+         and contact='CONTACT-SENTINEL-7'
+         and lookup_secret_hash=repeat('7',64)
+     )
 " | grep -qx t || {
-  echo "RESTORE-01 failed: pre-workflow snapshot schema mismatch"
+  echo "RESTORE-01 failed: pre-workflow schema or legacy data mismatch"
   exit 1
 }
 
@@ -35,6 +43,19 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
   select to_regclass('public.reports') is not null
      and to_regclass('public.user_roles') is not null
      and to_regclass('public.report_events') is not null
-" | grep -qx t
+     and exists (
+       select 1 from public.reports
+       where id='77777777-7777-4777-8777-777777777777'
+         and status='resolved' and workflow_status='in_progress'
+     )
+     and exists (
+       select 1 from public.report_events
+       where report_id='77777777-7777-4777-8777-777777777777'
+         and event_type='legacy_report_classified'
+     )
+" | grep -qx t || {
+  echo "RESTORE-02 failed: post-workflow schema, state or audit data mismatch"
+  exit 1
+}
 
 echo "workflow V1.1 backup/restore tests passed"
