@@ -7,7 +7,7 @@ on:
     branches: [main, "dev/**"]
 
 concurrency:
-  group: ninh-xa-so-${{ github.ref }}-ci-v2
+  group: ninh-xa-so-ci-v2-${{ github.ref }}-ci-v2
   cancel-in-progress: true
 
 permissions:
@@ -40,6 +40,7 @@ jobs:
 
   supabase-local-integration:
     if: github.event_name == 'push'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +148,7 @@ jobs:
 
   database-migration-test:
     if: github.event_name == 'push'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     services:
       postgres:
