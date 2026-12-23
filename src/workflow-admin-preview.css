@@ -59,3 +59,10 @@
 .workflow-account-panel p{font-size:13px;margin:8px 0}
 @media(max-width:820px){.workflow-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.workflow-screen-heading{flex-direction:column}.workflow-preview-tag{align-self:flex-start}.workflow-stat-grid,.workflow-feature-grid{grid-template-columns:1fr}.workflow-panel{padding:13px}.workflow-panel-heading{align-items:flex-start}.workflow-disabled-action{white-space:nowrap}}
+
+/* Three clear workflow stages; system administration remains in its own sidebar group. */
+.workflow-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px;padding:5px;border:1px solid var(--line,#e5e7eb);border-radius:13px;background:var(--surface,#fff)}
+.workflow-subtabs button{min-width:0;min-height:44px;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--muted,#64748b);font:inherit;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer;white-space:normal}
+.workflow-subtabs button:hover{background:var(--surface-muted,#f3f4f6)}
+.workflow-subtabs button.active{background:var(--accent-soft,#eaf2ff);color:var(--accent-strong,#174ea6);font-weight:800}
+@media(max-width:560px){.workflow-subtabs{grid-template-columns:1fr;gap:4px}.workflow-subtabs button{text-align:left;min-height:42px}}
