@@ -2058,16 +2058,3 @@ footer{font-size:12px}
     width:calc(100% - 158px);
   }
 }
-
-
-/* Slightly reduce the NX watermark as requested; keep its glow in sync. */
-.hero.hero-slogan-clean::after{
-  font-size:clamp(156px,20.2vw,262px);
-}
-.hero.hero-slogan-clean .nx-watermark-glow{
-  font-size:clamp(176px,22vw,290px);
-}
-@media(max-width:760px){
-  .hero.hero-slogan-clean::after{font-size:143px}
-  .hero.hero-slogan-clean .nx-watermark-glow{font-size:133px}
-}
