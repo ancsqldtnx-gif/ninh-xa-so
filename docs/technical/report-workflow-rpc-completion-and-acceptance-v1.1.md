@@ -1,17 +1,24 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
-## Kết quả CI mới nhất — 23/12/2026, 10:31 UTC
+## Kết quả CI mới nhất — 23/12/2026, 10:46 UTC
 
-Run `51309807671`, commit `c32bb6b8d68a747fc0700adf679b60378b277564`: cả ba job đều thành công:
+Run `51312547325`, commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 43-case acceptance, concurrency, backup và restore hai snapshot đều success.
-- Supabase local integration: success; migration, smoke, Data API checks và Advisors hoàn tất. Advisors trả về `No issues found`.
+- PostgreSQL migration test: success; 45-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- Supabase local integration: success; CLI v3, migration, smoke, Data API isolation, 45-case acceptance, concurrency, backup/restore và Security/Performance Advisors đều hoàn tất. Advisors trả về `No issues found`.
+- Preview deployment: success ở run `51312547234`. Đây là deployment nhánh Preview; chưa có thay đổi giao diện workflow.
 
-Đây là kiểm thử trên PostgreSQL/Supabase local cô lập trong CI, không phải migration hay kiểm thử ghi trên Supabase dùng chung. Không có thay đổi Production hoặc dữ liệu công dân thật.
+Các hardening mới đã được kiểm thử:
+- Thu hồi quyền SELECT toàn bảng và chỉ cấp SELECT cho các cột nghiệp vụ an toàn; browser roles không đọc được `lookup_secret_hash`.
+- Thu hồi UPDATE trực tiếp; mọi thay đổi trạng thái hồ sơ phải đi qua RPC có audit.
+- Citizen INSERT chỉ được cấp quyền theo cột cần thiết; RLS buộc trạng thái ban đầu `received/new`, không cho client tự đặt ID/trạng thái hệ thống.
+- RESTORE-02 xác minh quyền theo cột thay vì đòi SELECT toàn bảng.
+
+Tất cả kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập của CI. Không có migration hoặc ghi dữ liệu lên Supabase dùng chung, không thay đổi Production hay dữ liệu công dân thật.
 
 Rà soát quyền tra cứu công dân:
-- Combined migration candidate đã cấp `EXECUTE` cho `anon` trên `ninh_xa_internal.lookup_report_public_updates(text,text)` và public wrapper; smoke test xác nhận quyền gọi bằng secret hợp lệ và secret sai không trả nội dung.
-- Phát hiện duy nhất là file supplementary SQL độc lập bị lệch grant (chỉ ghi `authenticated`); đã đồng bộ lại file này để cấp quyền `anon` cho đúng hàm tra cứu bí mật, không cấp quyền đọc bảng.
+- Combined migration candidate cấp `EXECUTE` cho `anon` trên hàm nội bộ tra cứu có secret gate và public wrapper; smoke test xác nhận secret đúng trả nội dung đã publish, secret sai không trả nội dung.
+- File supplementary SQL độc lập từng lệch grant; đã đồng bộ để phản ánh đúng quyền tối thiểu của hàm tra cứu, không cấp quyền đọc bảng.
 - Không thay đổi quyền hay schema trên Supabase dùng chung.
 
 ## Cập nhật cổng bảo mật RLS và Advisors — 23/12/2026
@@ -50,18 +57,15 @@ Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, 
 
 ### Kiểm thử mới và trạng thái
 
-- Acceptance ban đầu: 38 kiểm tra.
-- Bổ sung trước đó: PRIV-06 và AUDIT-04.
-- Bổ sung hiện tại: RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake).
-- Tổng dự kiến: 43 kiểm tra có nhãn.
+- Acceptance nền: 38 kiểm tra.
+- Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp).
+- Tổng hiện tại: 45 kiểm tra có nhãn; tất cả đều đạt trên run `51312547325`.
 
-Run `51307299041` đã xác nhận candidate SQL áp dụng được và các kiểm tra trước PRIV-07 đi qua. Acceptance dừng tại một assertion PRIV-07 quá chặt vì tài khoản fixture `666...` đồng thời có vai trò reviewer và transfer_coordinator; điều này làm reviewer nhìn thấy hàng thuộc hàng đợi kiểm tra. Assertion đã được sửa để tôn trọng cả hai vai trò, và PRIV-08 được thêm sau đó. Run này không được tính là pass; Supabase local Advisors bị skip do dependency acceptance thất bại.
-
-**Cần chạy lại toàn bộ CI trên commit mới nhất** để xác nhận:
-1. 43 kiểm tra acceptance đều đạt.
-2. Backup/restore tiếp tục đạt.
-3. Supabase local stack hoàn tất migration, smoke, Data API check và Advisors.
-4. Sáu cảnh báo CI contamination biến mất; nếu còn cảnh báo khác, phải phân loại theo policy thực tế.
+Các lỗi trước đây đã được xử lý:
+- PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
+- RESTORE-02: kiểm tra đúng quyền SELECT theo cột sau khi thu hồi SELECT toàn bảng, không còn kỳ vọng quyền cũ.
+- Migration candidate và các bản SQL tham chiếu đã được phục hồi về cấu trúc sạch; không còn đoạn SQL lặp hoặc policy bị cắt dở.
+- Supabase local Advisors: `No issues found`; không còn 6 cảnh báo do policy CI-only bị sót.
 
 ### Giới hạn môi trường
 
