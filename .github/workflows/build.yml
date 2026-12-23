@@ -86,7 +86,6 @@ jobs:
           mv /tmp/nx-migrations/*.sql supabase/migrations/
           MIGRATION_FILE="docs/technical/report-workflow-v1.1-migration-candidate.sql"
           test -s "$MIGRATION_FILE"
-          cmp -s docs/technical/report-workflow-v1.1-migration-candidate.sql "$MIGRATION_FILE"
           grep -q '^begin;' "$MIGRATION_FILE"
           grep -q '^commit;' "$MIGRATION_FILE"
           echo "WORKFLOW_MIGRATION_FILE=$MIGRATION_FILE" >> "$GITHUB_ENV"
