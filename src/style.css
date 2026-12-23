@@ -1077,3 +1077,16 @@ footer{font-size:12px}
     right:0;
   }
 }
+
+
+/* Refine only the NX watermark: slightly smaller and shifted right while keeping it fully visible. */
+.hero.hero-slogan-clean::after{
+  font-size:clamp(145px,19.8vw,257px);
+  right:2%;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    font-size:140px;
+    right:-8px;
+  }
+}
