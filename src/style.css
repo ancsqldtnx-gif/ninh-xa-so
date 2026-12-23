@@ -1631,3 +1631,65 @@ footer{font-size:12px}
     opacity:.58;
   }
 }
+
+
+/* Backlit sunset effect: diffuse gold stays BEHIND the smallest circle.
+   The original circle border remains in front and keeps its exact geometry. */
+.hero.hero-slogan-clean .nx-orbit{
+  z-index:-1;
+  top:50%;
+  right:5%;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 92deg,
+    #f5c65c08 108deg,
+    #f5c65c18 126deg,
+    #ffd36b32 145deg,
+    #ffe7a04d 165deg,
+    #fff0bd5c 180deg,
+    #ffe7a04d 195deg,
+    #ffd36b32 215deg,
+    #f5c65c18 234deg,
+    #f5c65c08 252deg,
+    transparent 268deg 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 30px),
+    #000 calc(100% - 23px),
+    #000 calc(100% - 8px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 30px),
+    #000 calc(100% - 23px),
+    #000 calc(100% - 8px),
+    transparent 100%
+  );
+  opacity:.78;
+  filter:
+    blur(12px)
+    drop-shadow(0 5px 12px #ffd36b55)
+    drop-shadow(0 9px 25px #f5c65c35);
+  transform:translateY(-50%) rotate(0deg);
+  transform-origin:center;
+  animation:nx-gold-ring-orbit 18s linear infinite;
+  will-change:transform;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit{
+    right:-80px;
+    width:260px;
+    height:260px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit{
+    animation:none!important;
+    opacity:.72;
+  }
+}
