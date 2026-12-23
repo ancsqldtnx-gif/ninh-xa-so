@@ -704,7 +704,8 @@ begin
   end if;
   if v_transfer.coordinator_id <> v_actor
     and not ninh_xa_internal.has_workflow_role('operator') then
-    raise exception 'Transfer is not assigned to current coordinator' using errcode='42501';
+    -- Do not disclose whether another coordinator's transfer ID exists.
+    raise exception 'Transfer not found' using errcode='P0002';
   end if;
   if p_status not in ('sent','acknowledged','responded','overdue','cancelled') then
     raise exception 'Invalid transfer status' using errcode='22023';
