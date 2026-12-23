@@ -138,7 +138,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reportCou
                 <article key={item}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
                   <strong>{item}</strong>
-                  <p>{selected.description}</p>
+                  <p>{selected.summary}</p>
                 </article>
               ))}
             </div>
