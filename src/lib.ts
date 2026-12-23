@@ -6,7 +6,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const isConfigured = Boolean(url && key && !url.includes('YOUR-PROJECT') && !key.includes('YOUR_'))
 export const supabase = isConfigured ? createClient(url!, key!) : null
 
-export type ReportStatus = 'received' | 'verifying' | 'processing' | 'resolved' | 'transferred'
+export type ReportStatus = 'received' | 'verifying' | 'assigned' | 'processing' | 'resolved' | 'transferred' | 'awaiting_authority' | 'result_received' | 'review_pending' | 'completed' | 'paused' | 'out_of_scope' | 'insufficient_info'
 export type Report = {
   id: string
   report_code: string
@@ -22,9 +22,17 @@ export type Report = {
 export const statusLabels: Record<ReportStatus, string> = {
   received: 'Đã tiếp nhận',
   verifying: 'Đang xác minh',
-  processing: 'Đang xử lý',
-  resolved: 'Đã xử lý',
-  transferred: 'Đã chuyển cơ quan có thẩm quyền'
+  assigned: 'Đã phân công',
+  processing: 'Đang xử lý tại TDP',
+  resolved: 'Đã xử lý (trạng thái cũ)',
+  transferred: 'Đã chuyển cơ quan có thẩm quyền',
+  awaiting_authority: 'Chờ cơ quan phản hồi',
+  result_received: 'Đã nhận kết quả',
+  review_pending: 'Chờ lãnh đạo duyệt',
+  completed: 'Hoàn tất theo dõi',
+  paused: 'Tạm dừng',
+  out_of_scope: 'Không thuộc phạm vi',
+  insufficient_info: 'Thiếu thông tin'
 }
 
 export function makeReportCode() {
