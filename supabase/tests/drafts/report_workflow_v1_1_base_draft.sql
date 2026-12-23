@@ -404,7 +404,7 @@ begin
     raise exception 'Report is not assigned to current processor' using errcode='42501';
   end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
-  if v_from not in ('in_progress','awaiting_agency','awaiting_citizen') then
+  if v_from not in ('in_progress','awaiting_citizen') then
     raise exception 'Report is not ready for an outcome' using errcode='22023';
   end if;
   insert into public.report_outcomes(report_id,submitted_by,outcome_text,evidence_note)
