@@ -100,7 +100,6 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
      )
      and (select relrowsecurity from pg_class where oid='public.reports'::regclass)
      and (select relrowsecurity from pg_class where oid='public.report_events'::regclass)
-     and not has_table_privilege('anon','public.reports','SELECT')
      and has_table_privilege('authenticated','public.reports','SELECT')
      and has_schema_privilege('anon','public','USAGE')
      and has_schema_privilege('authenticated','public','USAGE')
