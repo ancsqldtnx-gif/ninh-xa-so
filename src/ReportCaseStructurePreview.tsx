@@ -54,6 +54,9 @@ const transferStates = [
 
 export default function ReportCaseStructurePreview() {
   const [tab, setTab] = useState<PreviewTab>('overview')
+  const [assignmentView, setAssignmentView] = useState<'assignments' | 'tasks' | 'results'>('assignments')
+  const [transferView, setTransferView] = useState<'active' | 'history' | 'overdue'>('active')
+  const [auditView, setAuditView] = useState<'internal' | 'citizen'>('internal')
 
   return <section className="panel workflow-preview">
     <div className="dash-head workflow-preview-heading">
@@ -108,26 +111,29 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'assignment' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Phân công và xử lý</h3><p>Quản lý trách nhiệm, nhiệm vụ, thời hạn và đầu ra trên cùng một hồ sơ.</p></div></div>
-      <div className="workflow-assignment-grid">
-        <article className="workflow-module-card">
-          <span className="workflow-module-step">01 · PHÂN CÔNG</span>
-          <h4>Người phụ trách chính</h4>
-          <ul><li>Người điều hành chọn người có vai trò xử lý đang hoạt động.</li><li>Lưu người giao, người nhận, thời điểm và ghi chú giao việc.</li><li>Phân công mới kết thúc phân công chính cũ nhưng không xóa lịch sử.</li></ul>
-          <div className="workflow-empty-state">Danh sách người được phân công sẽ hiển thị khi kết nối dữ liệu.</div>
-        </article>
-        <article className="workflow-module-card">
-          <span className="workflow-module-step">02 · NHIỆM VỤ</span>
-          <h4>Theo dõi công việc</h4>
-          <ul><li>Giao nhiệm vụ, người thực hiện và hạn hoàn thành.</li><li>Trạng thái: mới giao, đang làm, chờ bổ sung, hoàn thành hoặc hủy.</li><li>Không cho người xử lý tự giao việc cho người khác.</li></ul>
-          <div className="workflow-empty-state">Chưa có nhiệm vụ vì Preview chưa kết nối backend.</div>
-        </article>
-        <article className="workflow-module-card">
-          <span className="workflow-module-step">03 · KẾT QUẢ</span>
-          <h4>Nộp kết quả và kiểm tra</h4>
-          <ul><li>Người xử lý nộp kết quả và tài liệu cần thiết.</li><li>Người kiểm tra chấp thuận hoặc trả lại để bổ sung.</li><li>Người điều hành duyệt kết thúc sau khi kết quả được chấp thuận.</li></ul>
-          <div className="workflow-empty-state">Kết quả và quyết định sẽ được lưu thành lịch sử riêng.</div>
-        </article>
-      </div>
+      <nav className="workflow-subtabs" role="tablist" aria-label="Phân hệ phân công và xử lý">
+        <button type="button" role="tab" aria-selected={assignmentView === 'assignments'} className={assignmentView === 'assignments' ? 'active' : ''} onClick={() => setAssignmentView('assignments')}>Phân công</button>
+        <button type="button" role="tab" aria-selected={assignmentView === 'tasks'} className={assignmentView === 'tasks' ? 'active' : ''} onClick={() => setAssignmentView('tasks')}>Nhiệm vụ</button>
+        <button type="button" role="tab" aria-selected={assignmentView === 'results'} className={assignmentView === 'results' ? 'active' : ''} onClick={() => setAssignmentView('results')}>Kết quả & kiểm tra</button>
+      </nav>
+      {assignmentView === 'assignments' && <article className="workflow-module-card workflow-detail-panel">
+        <span className="workflow-module-step">01 · PHÂN CÔNG</span>
+        <h4>Người phụ trách chính</h4>
+        <ul><li>Người điều hành chọn người có vai trò xử lý đang hoạt động.</li><li>Lưu người giao, người nhận, thời điểm và ghi chú giao việc.</li><li>Phân công mới kết thúc phân công chính cũ nhưng không xóa lịch sử.</li><li>Chỉ người điều hành mới được tạo hoặc thay đổi phân công.</li></ul>
+        <div className="workflow-empty-state">Danh sách hồ sơ chờ phân công sẽ hiển thị khi kết nối dữ liệu thật.</div>
+      </article>}
+      {assignmentView === 'tasks' && <article className="workflow-module-card workflow-detail-panel">
+        <span className="workflow-module-step">02 · NHIỆM VỤ</span>
+        <h4>Theo dõi công việc được giao</h4>
+        <ul><li>Giao nhiệm vụ, người thực hiện, yêu cầu đầu ra và hạn hoàn thành.</li><li>Trạng thái: mới giao, đang làm, chờ bổ sung, hoàn thành hoặc hủy.</li><li>Người xử lý chỉ cập nhật nhiệm vụ thuộc phạm vi được giao.</li><li>Không cho người xử lý tự giao việc cho người khác.</li></ul>
+        <div className="workflow-empty-state">Chưa có nhiệm vụ hiển thị. Preview không tạo dữ liệu minh họa.</div>
+      </article>}
+      {assignmentView === 'results' && <article className="workflow-module-card workflow-detail-panel">
+        <span className="workflow-module-step">03 · KẾT QUẢ & KIỂM TRA</span>
+        <h4>Nộp kết quả, kiểm tra và duyệt kết thúc</h4>
+        <ul><li>Người xử lý nộp kết quả và tài liệu cần thiết.</li><li>Người kiểm tra chấp thuận hoặc trả lại để bổ sung, nêu rõ lý do.</li><li>Người điều hành duyệt kết thúc sau khi kết quả được chấp thuận.</li><li>Cùng một tài khoản được giữ đồng thời vai trò operator và reviewer theo quyết định giai đoạn đầu.</li></ul>
+        <div className="workflow-empty-state">Kết quả và quyết định sẽ được lưu thành lịch sử riêng khi backend được phê duyệt kết nối.</div>
+      </article>}
       <div className="workflow-preview-rule"><strong>Không tự động hoàn tất</strong><p>Không đóng hồ sơ chỉ vì đã chuyển cơ quan, đã nhận phản hồi hoặc đã có người nộp kết quả. Mỗi bước phải có người chịu trách nhiệm và nhật ký tương ứng.</p></div>
     </div>}
 
@@ -138,10 +144,15 @@ export default function ReportCaseStructurePreview() {
           <span>{String(index + 1).padStart(2, '0')}</span><strong>{state.label}</strong><small>{state.key}</small>
         </div>)}
       </div>
+      <nav className="workflow-subtabs" role="tablist" aria-label="Theo dõi chuyển cơ quan">
+        <button type="button" role="tab" aria-selected={transferView === 'active'} className={transferView === 'active' ? 'active' : ''} onClick={() => setTransferView('active')}>Đang theo dõi</button>
+        <button type="button" role="tab" aria-selected={transferView === 'history'} className={transferView === 'history' ? 'active' : ''} onClick={() => setTransferView('history')}>Lịch sử chuyển</button>
+        <button type="button" role="tab" aria-selected={transferView === 'overdue'} className={transferView === 'overdue' ? 'active' : ''} onClick={() => setTransferView('overdue')}>Chờ phản hồi / quá hạn</button>
+      </nav>
       <div className="workflow-transfer-table-wrap">
         <table className="workflow-transfer-table">
           <thead><tr><th>Hồ sơ</th><th>Cơ quan tiếp nhận</th><th>Người điều phối</th><th>Ngày chuyển</th><th>Hạn phản hồi</th><th>Trạng thái</th></tr></thead>
-          <tbody><tr><td colSpan={6}><div className="workflow-empty-state">Chưa có dữ liệu chuyển cơ quan trong bản xem trước.</div></td></tr></tbody>
+          <tbody><tr><td colSpan={6}><div className="workflow-empty-state">{transferView === 'active' ? 'Chưa có hồ sơ đang theo dõi chuyển cơ quan.' : transferView === 'history' ? 'Lịch sử chuyển cơ quan sẽ hiển thị đầy đủ, không ghi đè lần chuyển trước.' : 'Chưa có dữ liệu chờ phản hồi hoặc quá hạn.'} Dữ liệu chỉ xuất hiện sau khi kết nối backend được phê duyệt.</div></td></tr></tbody>
         </table>
       </div>
       <div className="workflow-preview-rule"><strong>Điểm kiểm soát</strong><p>Phải ghi nhận cơ quan nhận, số tham chiếu, ngày gửi, người điều phối và hạn đề nghị phản hồi. Quá hạn chỉ là trạng thái theo dõi, không phải kết luận hồ sơ.</p></div>
@@ -149,7 +160,11 @@ export default function ReportCaseStructurePreview() {
 
     {tab === 'audit' && <div className="workflow-preview-body" role="tabpanel">
       <div className="workflow-preview-section-title"><div><h3>Nhật ký và kiểm tra</h3><p>Tách nhật ký nội bộ khỏi các mốc tiến độ được phép công khai cho người phản ánh.</p></div></div>
-      <div className="workflow-tracking-grid">
+      <nav className="workflow-subtabs" role="tablist" aria-label="Phân loại nhật ký">
+        <button type="button" role="tab" aria-selected={auditView === 'internal'} className={auditView === 'internal' ? 'active' : ''} onClick={() => setAuditView('internal')}>Nhật ký nội bộ</button>
+        <button type="button" role="tab" aria-selected={auditView === 'citizen'} className={auditView === 'citizen' ? 'active' : ''} onClick={() => setAuditView('citizen')}>Tiến độ công khai</button>
+      </nav>
+      {auditView === 'internal' ? <div className="workflow-tracking-grid">
         <article className="workflow-tracking-card">
           <span className="workflow-tracking-label internal">NỘI BỘ TDP</span>
           <h4>Nhật ký nghiệp vụ</h4>
@@ -157,12 +172,25 @@ export default function ReportCaseStructurePreview() {
           <p>Chỉ người có quyền phù hợp mới được xem; không cho sửa/xóa lịch sử nghiệp vụ qua giao diện.</p>
         </article>
         <article className="workflow-tracking-card">
+          <span className="workflow-tracking-label internal">KIỂM SOÁT</span>
+          <h4>Đối chiếu và truy vết</h4>
+          <ul><li>Đối chiếu người thực hiện với vai trò tại thời điểm thao tác.</li><li>Kiểm tra chuỗi tiếp nhận, phân công, xử lý, kiểm tra và đóng hồ sơ.</li><li>Ghi nhận sự kiện bất thường và lỗi thao tác.</li></ul>
+          <p>Nhật ký là dữ liệu kiểm soát, không phải nội dung để biên tập hoặc xóa thủ công.</p>
+        </article>
+      </div> : <div className="workflow-tracking-grid">
+        <article className="workflow-tracking-card">
           <span className="workflow-tracking-label citizen">NGƯỜI PHẢN ÁNH</span>
           <h4>Mốc tiến độ công khai</h4>
           <ul><li>Đã tiếp nhận và đang xem xét.</li><li>Đang xử lý hoặc đã chuyển cơ quan có thẩm quyền.</li><li>Đã có thông tin phản hồi hoặc hoàn tất theo dõi.</li></ul>
-          <p>Không công khai ghi chú nội bộ, danh tính cán bộ, số điện thoại, địa chỉ chi tiết hoặc tài liệu riêng tư.</p>
+          <p>Chỉ nội dung đã được duyệt công khai mới được trả về qua mã hồ sơ và mã bí mật.</p>
         </article>
-      </div>
+        <article className="workflow-tracking-card">
+          <span className="workflow-tracking-label citizen">GIỚI HẠN CÔNG KHAI</span>
+          <h4>Dữ liệu không được hiển thị</h4>
+          <ul><li>Ghi chú nội bộ và nhận xét kiểm tra.</li><li>Danh tính cán bộ, số điện thoại và địa chỉ chi tiết.</li><li>Tài liệu riêng tư hoặc thông tin của hồ sơ khác.</li></ul>
+          <p>Không tự động biến nhật ký nội bộ thành mốc tiến độ công khai.</p>
+        </article>
+      </div>}
       <div className="workflow-preview-rule"><strong>Kiểm soát hai bước</strong><p>Người kiểm tra ghi nhận quyết định kiểm tra; người điều hành duyệt kết thúc. Giai đoạn hiện tại cho phép cùng một tài khoản mang hai vai trò theo quyết định đã thống nhất.</p></div>
     </div>}
 
