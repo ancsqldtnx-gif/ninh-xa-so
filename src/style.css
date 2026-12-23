@@ -1864,3 +1864,71 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
 }
+
+
+/* Inner Glow: replace the travelling trail with a stationary, soft gold
+   illumination along the inner edge of the smallest circle only. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 34px),
+    #f5c65c08 calc(100% - 30px),
+    #ffd36b20 calc(100% - 24px),
+    #ffe7a03b calc(100% - 17px),
+    #ffd36b24 calc(100% - 10px),
+    transparent calc(100% - 3px)
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 36px),
+    #000 calc(100% - 31px),
+    #000 calc(100% - 8px),
+    transparent calc(100% - 3px)
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 36px),
+    #000 calc(100% - 31px),
+    #000 calc(100% - 8px),
+    transparent calc(100% - 3px)
+  );
+  filter:blur(5px)
+    drop-shadow(0 0 5px #ffd36b42)
+    drop-shadow(0 0 13px #ffc95a28);
+  opacity:.58;
+  transform:none;
+  animation:nx-inner-glow-pulse 3.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes nx-inner-glow-pulse{
+  0%,100%{
+    opacity:.42;
+    filter:blur(5.5px)
+      drop-shadow(0 0 4px #ffd36b30)
+      drop-shadow(0 0 11px #ffc95a20);
+  }
+  50%{
+    opacity:.68;
+    filter:blur(4.5px)
+      drop-shadow(0 0 7px #ffe7a052)
+      drop-shadow(0 0 16px #ffd36b35);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(5px)
+      drop-shadow(0 0 4px #ffd36b30)
+      drop-shadow(0 0 10px #ffc95a20);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    animation:none!important;
+    opacity:.55;
+  }
+}
