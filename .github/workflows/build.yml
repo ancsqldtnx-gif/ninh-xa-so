@@ -36,6 +36,8 @@ jobs:
           python3 scripts/generate-app-icons.py
       - name: Fail on moderate or higher dependency advisories
         run: npm audit --audit-level=moderate
+      - name: Test isolated demo fixtures
+        run: npm run test:demo
       - name: Typecheck and build
         run: npm run build
       - name: Validate Cloudflare Worker config (dry run)
