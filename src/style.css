@@ -1743,3 +1743,30 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
 }
+
+/* Correct the orbit treatment: diffuse layered back-glow, not a sharp travelling streak. */
+
+/* Correct the orbit treatment: diffuse layered back-glow, not a sharp travelling streak. */
+.hero.hero-slogan-clean .nx-orbit{
+  background:
+    radial-gradient(ellipse at 52% 58%,#ffe7a018 0%,#ffd36b14 24%,#ffc95a0b 46%,transparent 74%),
+    radial-gradient(ellipse at 50% 88%,#ffd36b18 0%,#ffc95a0b 38%,transparent 74%);
+}
+.hero.hero-slogan-clean .nx-orbit::after{
+  background:
+    conic-gradient(from 0deg,transparent 0deg 238deg,#f5c65c05 250deg,#f5c65c0a 266deg,#ffd36b12 284deg,#ffe7a01b 304deg,#ffd36b16 324deg,#f5c65c0a 344deg,transparent 360deg),
+    radial-gradient(farthest-side,transparent calc(100% - 18px),#ffd36b0b calc(100% - 14px),#ffe7a018 calc(100% - 9px),#ffd36b0b calc(100% - 4px),transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 9px),#000 calc(100% - 3px),transparent 100%);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 9px),#000 calc(100% - 3px),transparent 100%);
+  filter:blur(6px) drop-shadow(0 0 8px #ffd36b38) drop-shadow(0 0 18px #ffc95a28) drop-shadow(0 0 32px #f5c65c18) drop-shadow(0 0 48px #f5c65c0d);
+  opacity:.62;
+  transform-origin:center;
+  animation:nx-gold-highlight-spin 16s linear infinite,nx-gold-highlight-gentle-pulse 3.8s ease-in-out infinite;
+}
+@keyframes nx-gold-highlight-gentle-pulse{
+  0%,100%{opacity:.42;filter:blur(6.5px) drop-shadow(0 0 7px #ffd36b30) drop-shadow(0 0 17px #ffc95a22) drop-shadow(0 0 30px #f5c65c14) drop-shadow(0 0 44px #f5c65c09)}
+  50%{opacity:.64;filter:blur(5.5px) drop-shadow(0 0 9px #ffe7a048) drop-shadow(0 0 21px #ffd36b30) drop-shadow(0 0 36px #ffc95a1d) drop-shadow(0 0 52px #f5c65c0d)}
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{filter:blur(5.5px) drop-shadow(0 0 7px #ffd36b30) drop-shadow(0 0 16px #ffc95a20) drop-shadow(0 0 28px #f5c65c12)}
+}
