@@ -1,5 +1,19 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
+## Kết quả CI mới nhất — 23/12/2026, 10:31 UTC
+
+Run `51309807671`, commit `c32bb6b8d68a747fc0700adf679b60378b277564`: cả ba job đều thành công:
+- Build/typecheck/Cloudflare dry-run: success.
+- PostgreSQL migration test: success; 43-case acceptance, concurrency, backup và restore hai snapshot đều success.
+- Supabase local integration: success; migration, smoke, Data API checks và Advisors hoàn tất. Advisors trả về `No issues found`.
+
+Đây là kiểm thử trên PostgreSQL/Supabase local cô lập trong CI, không phải migration hay kiểm thử ghi trên Supabase dùng chung. Không có thay đổi Production hoặc dữ liệu công dân thật.
+
+Rà soát quyền tra cứu công dân:
+- Combined migration candidate đã cấp `EXECUTE` cho `anon` trên `ninh_xa_internal.lookup_report_public_updates(text,text)` và public wrapper; smoke test xác nhận quyền gọi bằng secret hợp lệ và secret sai không trả nội dung.
+- Phát hiện duy nhất là file supplementary SQL độc lập bị lệch grant (chỉ ghi `authenticated`); đã đồng bộ lại file này để cấp quyền `anon` cho đúng hàm tra cứu bí mật, không cấp quyền đọc bảng.
+- Không thay đổi quyền hay schema trên Supabase dùng chung.
+
 ## Cập nhật cổng bảo mật RLS và Advisors — 23/12/2026
 
 Phần này là trạng thái mới nhất, thay thế các dòng trạng thái cũ nếu có mâu thuẫn.
