@@ -2153,3 +2153,47 @@ footer{font-size:12px}
   .contact-editor-tabs button{padding:9px 12px;font-size:11px}
   .contact-editor-tab-panel{padding:14px;min-height:200px}
 }
+
+
+/* Report case management workspace: scoped to the new admin section. */
+.case-manager{display:grid;gap:18px;min-width:0}
+.case-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.case-kpis>div{display:grid;gap:4px;padding:14px;border:1px solid #e3e9f2;border-radius:13px;background:#f8faff}
+.case-kpis strong{font-size:23px;color:#203d78}
+.case-kpis span,.case-list-item small,.case-detail-head span,.case-transfer-row span,.case-transfer-row small{font-size:11px;color:#738099}
+.case-workspace{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.7fr);gap:16px;align-items:start}
+.case-list-column,.case-detail-column{min-width:0}
+.case-list{display:grid;gap:7px;max-height:760px;overflow:auto}
+.case-list-item{display:grid;gap:5px;width:100%;padding:12px;text-align:left;border:1px solid #e1e7f0;border-radius:11px;background:#fff;color:#273650;cursor:pointer}
+.case-list-item.active{border-color:#6e91d5;background:#f2f6ff;box-shadow:0 0 0 2px #6e91d51a}
+.case-list-item strong{font-size:12px}.case-list-item span{font-size:12px}.case-list-item small{line-height:1.4}
+.case-detail-column{padding:16px;border:1px solid #e2e8f1;border-radius:14px;background:#fff}
+.case-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #e8edf4}
+.case-detail-head h3{margin:4px 0;font-size:17px}.case-detail-head .eyebrow{margin:0}
+.case-status-chip{padding:6px 9px;border-radius:999px;background:#eef3ff;color:#3155a0;font-size:11px;font-weight:700;white-space:nowrap}
+.case-description{white-space:pre-wrap;line-height:1.65}
+.case-action-block{display:grid;gap:10px;margin-top:17px;padding-top:15px;border-top:1px solid #e8edf4}
+.case-action-block h4,.case-staff-panel h3{margin:0;font-size:14px;color:#293a59}
+.case-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.case-form-grid .wide{grid-column:1/-1}
+.case-form-grid input,.case-form-grid select,.case-form-grid textarea,.case-inline-form input,.case-inline-form select,.case-action-block>textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #dce3ef;border-radius:9px;background:#fff;color:#293750;font:inherit;font-size:12px}
+.case-form-grid textarea,.case-action-block>textarea{resize:vertical;line-height:1.5}
+.case-form-grid button{justify-self:start}
+.case-inline-form{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.case-inline-form>*{flex:1;min-width:130px}
+.case-transfer-row{display:grid;gap:4px;padding:10px;border:1px solid #e3e9f2;border-radius:10px;background:#f9fbff}
+.case-timeline{display:grid;gap:0;padding-left:6px}
+.case-timeline>div{position:relative;display:grid;gap:4px;padding:0 0 14px 18px;border-left:1px solid #d8e1ef}
+.case-timeline-dot{position:absolute;left:-5px;top:2px;width:9px;height:9px;border-radius:50%;background:#5478bd}
+.case-timeline strong{font-size:12px}.case-timeline small{font-size:10px;color:#75839a}.case-timeline p{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.case-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+.case-review-actions button{font-size:11px}
+.case-staff-panel{display:grid;gap:14px}
+.case-staff-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.case-staff-list>div{display:grid;gap:4px;padding:12px;border:1px solid #e1e7f0;border-radius:10px}
+.case-staff-list strong{font-size:13px}.case-staff-list span,.case-staff-list small{font-size:11px;color:#718099}
+.case-overdue-list{display:grid;gap:8px}
+.case-overdue-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #efd6bc;border-radius:10px;background:#fffaf4;text-align:left}
+.case-overdue-item strong{font-size:12px}.case-overdue-item span,.case-overdue-item small{font-size:11px;color:#815b2f}
+@media(max-width:900px){.case-workspace{grid-template-columns:1fr}.case-list{max-height:300px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.case-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.case-list{grid-template-columns:1fr}.case-detail-column{padding:12px}.case-form-grid{grid-template-columns:1fr}.case-form-grid .wide{grid-column:auto}.case-inline-form{align-items:stretch}.case-staff-list{grid-template-columns:1fr}.case-detail-head{flex-direction:column}.case-review-actions button{flex:1 1 100%}}
