@@ -1069,3 +1069,11 @@ footer{font-size:12px}
     text-shadow:none;
   }
 }
+
+
+/* Fix NX watermark clipping on narrow screens; leave all other slogan styling unchanged. */
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    right:0;
+  }
+}
