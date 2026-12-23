@@ -467,24 +467,24 @@ end $$;
 insert into public.reports(
   id,report_code,category,description,location_text,status,lookup_secret_hash,workflow_status
 ) values
- ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','NXS-EEEE000005','Khác',
+ ('15151515-1515-4151-8151-151515151515','NXS-1515151515','Khác',
   'Hồ sơ kiểm thử ánh xạ trạng thái công khai.','Khu vực kiểm thử E',
-  'received',repeat('e',64),'closed'),
- ('ffffffff-ffff-4fff-8fff-ffffffffffff','NXS-FFFF000006','Khác',
+  'received',repeat('1',64),'closed'),
+ ('16161616-1616-4161-8161-161616161616','NXS-1616161616','Khác',
   'Hồ sơ kiểm thử trạng thái bị từ chối.','Khu vực kiểm thử F',
-  'processing',repeat('f',64),'rejected')
+  'processing',repeat('6',64),'rejected')
 on conflict (id) do update set workflow_status=excluded.workflow_status;
 
 do $public_status$
 begin
-  if (select status from public.lookup_report_status('NXS-EEEE000005',repeat('e',64))) <> 'resolved' then
+  if (select status from public.lookup_report_status('NXS-1515151515',repeat('1',64))) <> 'resolved' then
     raise exception 'PUBLIC-STATUS-01 failed: closed workflow was not mapped to resolved';
   end if;
-  if (select status from public.lookup_report_status('NXS-FFFF000006',repeat('f',64))) <> 'rejected' then
+  if (select status from public.lookup_report_status('NXS-1616161616',repeat('6',64))) <> 'rejected' then
     raise exception 'PUBLIC-STATUS-02 failed: rejected workflow was not disclosed accurately';
   end if;
   if exists (
-    select 1 from public.lookup_report_status('NXS-EEEE000005',repeat('0',64))
+    select 1 from public.lookup_report_status('NXS-1515151515',repeat('0',64))
   ) then
     raise exception 'PUBLIC-STATUS-03 failed: lookup returned data for an incorrect secret';
   end if;
