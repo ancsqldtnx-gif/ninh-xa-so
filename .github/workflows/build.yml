@@ -91,7 +91,7 @@ jobs:
       - name: Seed synthetic legacy workflow sentinels
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_pre_migration_seed.sql
       - name: Create pre-workflow backup
-        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-before.dump
       - name: Apply CLI-generated workflow migration to local Supabase
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$WORKFLOW_MIGRATION_FILE"
       - name: Verify internal schema is not exposed through the Data API
@@ -121,7 +121,7 @@ jobs:
         run: bash supabase/tests/report_workflow_v1_1_concurrency.sh
       - name: Create post-workflow backup and verify restore
         run: |
-          pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-after.dump
+          pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-after.dump
           bash supabase/tests/report_workflow_v1_1_restore.sh
       - name: Run Supabase local Security and Performance Advisors
         run: supabase db advisors
