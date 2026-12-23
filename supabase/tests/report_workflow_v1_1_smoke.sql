@@ -360,6 +360,46 @@ end
 $related$;
 reset role;
 
+-- A reopened case retains its prior closure history and can be closed again on a new outcome.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_reopen_report(
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'Có thông tin mới cần kiểm tra lại kết quả xử lý.'
+);
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_submit_outcome(
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'Kết quả cập nhật sau khi mở lại hồ sơ, có căn cứ bổ sung.',
+  'Bằng chứng bổ sung trong kiểm thử.'
+);
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_review_outcome(
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  (select id from public.report_outcomes where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by created_at desc,id desc limit 1),
+  'approved','Review after reopening'
+);
+select public.workflow_approve_closure(
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  (select id from public.report_reviews where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by reviewed_at desc,id desc limit 1),
+  'Phê duyệt đóng lại sau khi đã xử lý thông tin bổ sung.'
+);
+do $reclose$
+begin
+  if (select count(*) from public.report_closures
+      where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 2 then
+    raise exception 'STATE-REOPEN-01 failed: expected two immutable closure records after reclosure';
+  end if;
+  if (select workflow_status from public.reports
+      where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'closed' then
+    raise exception 'STATE-REOPEN-02 failed: report did not return to closed';
+  end if;
+end
+$reclose$;
+reset role;
+
 -- system_admin fixture can manage deadline policy, but cannot be confused with operator.
 set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
