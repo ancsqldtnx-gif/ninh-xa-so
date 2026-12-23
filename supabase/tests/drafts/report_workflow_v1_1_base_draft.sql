@@ -428,7 +428,8 @@ begin
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   if not exists (select 1 from public.report_outcomes o where o.id=p_outcome_id and o.report_id=p_report_id
-    and o.id=(select o2.id from public.report_outcomes o2 where o2.report_id=p_report_id order by o2.created_at desc limit 1)) then
+    and o.id=(select o2.id from public.report_outcomes o2 where o2.report_id=p_report_id
+      order by o2.created_at desc, o2.id desc limit 1)) then
     raise exception 'Outcome is not the latest outcome for this report' using errcode='22023';
   end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
@@ -461,7 +462,7 @@ begin
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select * into v_review from public.report_reviews
     where id=p_review_id and report_id=p_report_id and decision='approved'
-    order by reviewed_at desc limit 1;
+    order by reviewed_at desc, id desc limit 1;
   if not found then raise exception 'A positive review is required before closure' using errcode='42501'; end if;
   if (select workflow_status from public.reports where id=p_report_id) <> 'awaiting_closure' then
     raise exception 'Report is not awaiting closure or is already closed' using errcode='22023';
@@ -531,13 +532,23 @@ as $fn$
 declare v_actor uuid; v_transfer uuid; v_from text;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
-  if not exists(select 1 from public.user_roles where user_id=p_coordinator_id
-    and role_key='transfer_coordinator' and is_active) then
-    raise exception 'Coordinator must have active transfer_coordinator role' using errcode='22023';
-  end if;
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
+  if v_from not in ('new','checking','awaiting_assignment','in_progress') then
+    raise exception 'Report cannot be transferred in its current state' using errcode='22023';
+  end if;
+  if p_expected_response_at is not null and p_expected_response_at <= now() then
+    raise exception 'Expected response time must be in the future' using errcode='22023';
+  end if;
+  if p_coordinator_id is null or not exists(select 1 from public.user_roles where user_id=p_coordinator_id
+    and role_key='transfer_coordinator' and is_active) then
+    raise exception 'Coordinator must have active transfer_coordinator role' using errcode='22023';
+  end if;
+  if exists(select 1 from public.report_transfers
+    where report_id=p_report_id and status in ('draft','sent','acknowledged','overdue')) then
+    raise exception 'An active agency transfer already exists for this report' using errcode='23505';
+  end if;
   insert into public.report_transfers(report_id,coordinator_id,agency_name,transfer_reference,expected_response_at)
     values(p_report_id,p_coordinator_id,btrim(p_agency_name),nullif(btrim(p_reference),''),p_expected_response_at)
     returning id into v_transfer;
@@ -555,7 +566,11 @@ create or replace function public.workflow_update_transfer(
 language plpgsql security definer
 set search_path = ''
 as $fn$
-declare v_actor uuid; v_transfer public.report_transfers%rowtype;
+declare
+  v_actor uuid;
+  v_report_id uuid;
+  v_report_status text;
+  v_transfer public.report_transfers%rowtype;
 begin
   v_actor := (select auth.uid());
   if v_actor is null then raise exception 'Authentication required' using errcode='28000'; end if;
@@ -563,8 +578,20 @@ begin
     and not ninh_xa_internal.has_workflow_role('operator') then
     raise exception 'Insufficient workflow permission' using errcode='42501';
   end if;
-  select * into v_transfer from public.report_transfers where id=p_transfer_id for update;
+
+  -- Lock order is always report -> transfer, matching the other workflow RPCs.
+  select report_id into v_report_id from public.report_transfers where id=p_transfer_id;
   if not found then raise exception 'Transfer not found' using errcode='P0002'; end if;
+  perform 1 from public.reports where id=v_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
+  select workflow_status into v_report_status from public.reports where id=v_report_id;
+  if v_report_status in ('closed','rejected') then
+    raise exception 'Cannot update transfer for a closed or rejected report' using errcode='22023';
+  end if;
+  select * into v_transfer from public.report_transfers where id=p_transfer_id for update;
+  if not found or v_transfer.report_id <> v_report_id then
+    raise exception 'Transfer not found or changed' using errcode='P0002';
+  end if;
   if v_transfer.coordinator_id <> v_actor
     and not ninh_xa_internal.has_workflow_role('operator') then
     raise exception 'Transfer is not assigned to current coordinator' using errcode='42501';
@@ -578,6 +605,13 @@ begin
     (v_transfer.status='acknowledged' and p_status in ('responded','overdue','cancelled')) or
     (v_transfer.status='overdue' and p_status in ('acknowledged','responded','cancelled'))
   ) then raise exception 'Invalid transfer state transition' using errcode='22023'; end if;
+  if p_status='overdue' and
+     (v_transfer.expected_response_at is null or v_transfer.expected_response_at > now()) then
+    raise exception 'Transfer cannot be marked overdue before its expected response time' using errcode='22023';
+  end if;
+  if p_status='responded' and v_report_status <> 'awaiting_agency' then
+    raise exception 'Report is not waiting for an agency response' using errcode='22023';
+  end if;
   update public.report_transfers set status=p_status,
     sent_at=case when p_status='sent' then coalesce(sent_at,now()) else sent_at end,
     acknowledged_at=case when p_status='acknowledged' then coalesce(acknowledged_at,now()) else acknowledged_at end,
@@ -585,10 +619,10 @@ begin
     response_summary=coalesce(nullif(btrim(p_response_summary),''),response_summary)
     where id=p_transfer_id;
   if p_status='responded' then
-    update public.reports set workflow_status='in_progress',updated_at=now() where id=v_transfer.report_id;
+    update public.reports set workflow_status='in_progress',updated_at=now() where id=v_report_id;
   end if;
   insert into public.report_events(report_id,actor_id,event_type,details)
-    values(v_transfer.report_id,v_actor,'transfer_status_changed',
+    values(v_report_id,v_actor,'transfer_status_changed',
       jsonb_build_object('transfer_id',p_transfer_id,'from',v_transfer.status,'to',p_status));
 end;
 $fn$;
