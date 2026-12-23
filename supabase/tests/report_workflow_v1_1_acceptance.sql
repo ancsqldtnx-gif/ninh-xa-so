@@ -92,6 +92,52 @@ end
 $legacy_guard$;
 reset role;
 
+-- DATA-02: operator must explicitly classify legacy resolved/transferred reports with a reason.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $legacy_classification_guard$
+begin
+  begin
+    perform public.workflow_classify_legacy_report(
+      '77777777-7777-4777-8777-777777777777','closed',
+      'Không được tự động kết luận hồ sơ cũ đã đủ điều kiện đóng.'
+    );
+    raise exception 'DATA-02 failed: legacy report classified directly as closed';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$legacy_classification_guard$;
+select public.workflow_classify_legacy_report(
+  '77777777-7777-4777-8777-777777777777','in_progress',
+  'Đã kiểm tra hồ sơ cũ và xác định cần tiếp tục xử lý.'
+);
+select public.workflow_classify_legacy_report(
+  '88888888-8888-4888-8888-888888888888','checking',
+  'Đã rà soát hồ sơ chuyển cơ quan cũ, cần xác minh lại.'
+);
+reset role;
+do $legacy_classification_audit$
+begin
+  if not exists(select 1 from public.reports
+    where id='77777777-7777-4777-8777-777777777777'
+      and status='resolved' and workflow_status='in_progress') then
+    raise exception 'DATA-02 failed: legacy resolved status not preserved or classification missing';
+  end if;
+  if not exists(select 1 from public.reports
+    where id='88888888-8888-4888-8888-888888888888'
+      and status='transferred' and workflow_status='checking') then
+    raise exception 'DATA-02 failed: legacy transferred status not preserved or classification missing';
+  end if;
+  if not exists(select 1 from public.report_events
+    where report_id='77777777-7777-4777-8777-777777777777'
+      and event_type='legacy_report_classified'
+      and details->>'legacy_status'='resolved'
+      and details->>'reason'='Đã kiểm tra hồ sơ cũ và xác định cần tiếp tục xử lý.') then
+    raise exception 'DATA-02 failed: classification audit event missing';
+  end if;
+end
+$legacy_classification_audit$;
+
 -- DATA-03: new report receives workflow_status=new while legacy status remains received.
 insert into public.reports(
   id,report_code,category,description,location_text,lookup_secret_hash
