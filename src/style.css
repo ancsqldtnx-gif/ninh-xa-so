@@ -16,7 +16,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app-shell{width:min(100% - 64px,1280px);margin:0 auto}
 .topbar{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #e1e6ef}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
-.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#4269e2,#2447b4);color:#fff;font-size:17px;font-weight:900;letter-spacing:-1px;box-shadow:0 8px 20px #315bd632}
+.brand-mark{width:48px;height:48px;flex:0 0 48px;display:block;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none}
 .brand-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 .brand-copy strong{font-size:20px;line-height:1.15;letter-spacing:.3px;font-weight:900;color:#1d2c4a}
 .brand-copy span{font-size:10px;line-height:1.4;letter-spacing:.8px;font-weight:700;color:#72809a}
@@ -174,7 +174,7 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
  .app-shell{width:calc(100% - 28px)}
  .topbar{min-height:0;padding:12px 0;align-items:center;gap:9px}
  .brand{gap:9px}
- .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:14px}
+ .brand-mark{width:40px;height:40px;flex-basis:40px}
  .brand-copy{gap:3px}
  .brand-copy strong{font-size:15px;letter-spacing:.1px}
  .brand-copy span{max-width:190px;font-size:8px;letter-spacing:.15px;line-height:1.35}
