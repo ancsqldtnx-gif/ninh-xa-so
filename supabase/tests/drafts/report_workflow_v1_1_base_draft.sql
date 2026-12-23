@@ -609,7 +609,7 @@ begin
   perform 1 from public.reports where id=v_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_report_status from public.reports where id=v_report_id;
-  if v_report_status in ('closed','rejected') then
+  if v_report_status is null or v_report_status in ('closed','rejected') then
     raise exception 'Cannot update transfer for a closed or rejected report' using errcode='22023';
   end if;
   select * into v_transfer from public.report_transfers where id=p_transfer_id for update;
