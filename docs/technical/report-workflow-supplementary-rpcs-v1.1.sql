@@ -401,8 +401,88 @@ as $fn$
   order by u.published_at desc;
 $fn$;
 
+-- Create a genuinely new, linked case. Never copy the source contact or lookup secret.
+-- The new citizen lookup secret is generated server-side, returned once, and stored only as SHA-256.
+create or replace function public.workflow_create_related_report(
+  p_source_report_id uuid,
+  p_category text,
+  p_description text,
+  p_location_text text,
+  p_contact text default null
+) returns table(report_id uuid, report_code text, lookup_secret text)
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+declare
+  v_actor uuid;
+  v_report_id uuid;
+  v_code text;
+  v_secret text;
+  v_hash text;
+  v_attempt integer;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+
+  perform 1 from public.reports where id = p_source_report_id for update;
+  if not found then raise exception 'Source report not found' using errcode = 'P0002'; end if;
+
+  if p_category not in (
+    'An ninh, trật tự','Phòng cháy, chữa cháy','Vệ sinh môi trường',
+    'Trật tự đô thị','Giao thông','Đường, điện, thoát nước','Khác'
+  ) then
+    raise exception 'Invalid report category' using errcode = '22023';
+  end if;
+  if p_description is null or char_length(btrim(p_description)) not between 15 and 3000 then
+    raise exception 'Description must be 15..3000 characters' using errcode = '22023';
+  end if;
+  if p_location_text is null or char_length(btrim(p_location_text)) not between 3 and 500 then
+    raise exception 'Location must be 3..500 characters' using errcode = '22023';
+  end if;
+  if p_contact is not null and char_length(btrim(p_contact)) > 120 then
+    raise exception 'Contact must be at most 120 characters' using errcode = '22023';
+  end if;
+
+  v_secret := encode(public.gen_random_bytes(24), 'hex');
+  v_hash := encode(public.digest(convert_to(v_secret, 'UTF8'), 'sha256'), 'hex');
+
+  -- Retry report-code collisions; the unique constraint remains the final concurrency guard.
+  for v_attempt in 1..5 loop
+    v_code := 'NXS-' || upper(encode(public.gen_random_bytes(5), 'hex'));
+    begin
+      insert into public.reports(
+        report_code, lookup_secret_hash, category, description, location_text, contact, status
+      ) values (
+        v_code, v_hash, p_category, btrim(p_description), btrim(p_location_text),
+        nullif(btrim(p_contact), ''), 'received'
+      ) returning id into v_report_id;
+      exit;
+    exception when unique_violation then
+      if v_attempt = 5 then
+        raise exception 'Could not allocate a unique report code; retry the operation'
+          using errcode = '23505';
+      end if;
+    end;
+  end loop;
+
+  insert into public.report_relations(report_id, related_report_id, relation_type, created_by)
+  values (v_report_id, p_source_report_id, 'related_to', v_actor);
+
+  insert into public.report_events(report_id, actor_id, event_type, details)
+  values (v_report_id, v_actor, 'related_report_created',
+    jsonb_build_object('source_report_id', p_source_report_id, 'relation_type', 'related_to'));
+
+  insert into public.report_events(report_id, actor_id, event_type, details)
+  values (p_source_report_id, v_actor, 'related_report_linked',
+    jsonb_build_object('related_report_id', v_report_id, 'relation_type', 'related_to'));
+
+  return query select v_report_id, v_code, v_secret;
+end;
+$fn$;
+
 -- RPC ACLs: no implicit PUBLIC/anon execution. All SECURITY DEFINER entry points
 -- still verify auth.uid() and roles in their bodies.
+revoke all on function public.workflow_create_related_report(uuid,text,text,text,text) from public, anon, authenticated;
 revoke all on function public.workflow_admin_set_user_role(uuid,text,boolean,text) from public, anon;
 revoke all on function public.workflow_create_task(uuid,uuid,text,text,text,timestamptz) from public, anon;
 revoke all on function public.workflow_update_task(uuid,text,text) from public, anon;
@@ -414,6 +494,7 @@ revoke all on function public.workflow_publish_public_update(uuid) from public, 
 revoke all on function public.workflow_unpublish_public_update(uuid,text) from public, anon;
 revoke all on function public.lookup_report_public_updates(text,text) from public, anon, authenticated;
 
+grant execute on function public.workflow_create_related_report(uuid,text,text,text,text) to authenticated;
 grant execute on function public.workflow_admin_set_user_role(uuid,text,boolean,text) to authenticated;
 grant execute on function public.workflow_create_task(uuid,uuid,text,text,text,timestamptz) to authenticated;
 grant execute on function public.workflow_update_task(uuid,text,text) to authenticated;
