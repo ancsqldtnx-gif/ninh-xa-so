@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import ReportLookup from './ReportLookup'
 import Announcements from './Announcements'
-import ReportImages from './ReportImages'\nimport ReportCaseManager from './ReportCaseManager'
+import ReportImages from './ReportImages'
+import ReportCaseManager from './ReportCaseManager'
 import ContactHub from './ContactHub'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
@@ -586,7 +587,8 @@ export default function App() {
         !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
         <><nav className="tabs section-tabs" aria-label="Mục quản trị" role="tablist">
           <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
-          <button role="tab" aria-selected={adminSection === 'workflow'} className={adminSection === 'workflow' ? 'active' : ''} onClick={() => setAdminSection('workflow')}>Quản lý xử lý</button>\n          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
+          <button role="tab" aria-selected={adminSection === 'workflow'} className={adminSection === 'workflow' ? 'active' : ''} onClick={() => setAdminSection('workflow')}>Quản lý xử lý</button>
+          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
           <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
         </nav>{adminSection === 'inbox' ? <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
