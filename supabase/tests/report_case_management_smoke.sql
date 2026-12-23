@@ -49,6 +49,21 @@ select public.transition_report_case(
   'Chuyển lãnh đạo kiểm tra',
   'Đã có phản hồi giả lập'
 );
+do $close_guard$
+begin
+  begin
+    perform public.transition_report_case(
+      (select report_id from case_test_ids),
+      'completed',
+      'Thử đóng trực tiếp',
+      'Không được phép bỏ qua bước duyệt.'
+    );
+    raise exception 'direct completion must be blocked';
+  exception when others then
+    if sqlerrm = 'direct completion must be blocked' then raise; end if;
+  end;
+end
+$close_guard$;
 select public.review_report_case(
   (select report_id from case_test_ids),
   'approve_close',
