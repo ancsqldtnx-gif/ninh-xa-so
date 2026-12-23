@@ -25,7 +25,7 @@ Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: cả ba jo
 - Đóng hồ sơ bị chặn nếu còn task open/in_progress/blocked; task phải completed hoặc cancelled trước khi đóng.
 - Áp dụng deadline bị chặn cho hồ sơ closed/rejected.
 - Task assignee phải còn đúng vai trò theo task_type; không thể dùng vai trò task khác để cập nhật.
-- Rà soát tĩnh: 14/14 bảng workflow có RLS; 32 hàm SECURITY DEFINER đều đặt `search_path = ''`; 34 hàm nội bộ đều có `REVOKE ALL`; 21 public wrappers đều SECURITY INVOKER; không phát hiện policy `USING (true)` trong candidate.
+- Rà soát tĩnh: 14/14 bảng workflow có RLS; 32 hàm SECURITY DEFINER đều đặt `search_path = ''`; 34 hàm nội bộ đều có `REVOKE ALL`; 21 public wrappers đều SECURITY INVOKER; không phát hiện policy `USING (true)` trong candidate. RPC cập nhật task đã đối chiếu vai trò đang hoạt động với `task_type`; deadline không thể áp dụng cho hồ sơ đã đóng.
 - CI xác nhận schema nội bộ không được expose qua Supabase Data API.
 
 Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập của CI. Không có migration hoặc ghi dữ liệu lên Supabase dùng chung, không thay đổi Production hay dữ liệu công dân thật.
@@ -85,6 +85,8 @@ Các lỗi trước đây đã được xử lý:
 - PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
 - RESTORE-02: kiểm tra đúng quyền SELECT theo cột sau khi thu hồi SELECT toàn bảng, không còn kỳ vọng quyền cũ.
 - Migration candidate và các bản SQL tham chiếu đã được phục hồi về cấu trúc sạch; không còn đoạn SQL lặp hoặc policy bị cắt dở.
+- AUTH-11: task update bắt buộc role khớp loại nhiệm vụ; kiểm thử cả hai chiều sau khi thu hồi role, dùng user fixture riêng `777…`.
+- STATE-12: chặn áp dụng deadline cho hồ sơ đã đóng.
 - Supabase local Advisors: `No issues found`; không còn 6 cảnh báo do policy CI-only bị sót.
 
 ### Giới hạn môi trường
@@ -290,6 +292,8 @@ Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`:
 - [x] Lock order report-first cho task/transfer/public update; transfer draft không đổi trạng thái case; cancel khôi phục trạng thái trước chuyển.
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
+- [x] AUTH-11: task update kiểm tra role đúng với `processing`/`agency_followup`; STATE-12: không áp dụng deadline cho hồ sơ đã đóng.
+- [ ] Thu hồi role hiện chặn thao tác ghi theo role, nhưng một số policy đọc child tables vẫn dựa vào assignee/actor history mà chưa kiểm tra role còn active. Trước khi mở nhiều tài khoản phải rà soát và khóa quyền đọc tương ứng khi role bị thu hồi; không coi AUTH-11 là bằng chứng đã giải quyết toàn bộ thu hồi quyền đọc.
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
 - [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
@@ -311,5 +315,5 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
 - Preview: nhánh `dev/ninh-xa-so-next`; gồm candidate SQL, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
-- Preview deployment ở commit `a07feac89c622589e77b1f6c8a7110a25081adb7`: success.
+- Preview deployment ở commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: success.
 - Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
