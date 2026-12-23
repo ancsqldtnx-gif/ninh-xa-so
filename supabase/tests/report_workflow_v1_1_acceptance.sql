@@ -194,8 +194,11 @@ select public.workflow_review_outcome(
   (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at desc,id desc limit 1),
   'approved','Latest outcome approved'
 );
+reset role;
 update public.workflow_settings set setting_value='true'::jsonb,updated_at=now()
 where setting_key='require_distinct_closure_actors';
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 do $auth08$
 declare v_review uuid;
 begin
@@ -211,8 +214,11 @@ begin
   end;
 end
 $auth08$;
+reset role;
 update public.workflow_settings set setting_value='false'::jsonb,updated_at=now()
 where setting_key='require_distinct_closure_actors';
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select public.workflow_approve_closure(
   'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   (select id from public.report_reviews where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by reviewed_at desc,id desc limit 1),
