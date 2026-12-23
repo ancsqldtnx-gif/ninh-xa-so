@@ -311,14 +311,10 @@ select public.workflow_apply_deadline(
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
 select public.workflow_admin_deactivate_deadline_policy(:'policy_id','Policy changed after application');
 reset role;
-do $state10$
-begin
-  if not exists(select 1 from public.report_deadlines
+select 1 / (
+  exists(select 1 from public.report_deadlines
     where id=:'deadline_id'::uuid and policy_id=:'policy_id'::uuid
-      and due_at > now()) then
-    raise exception 'STATE-10 failed: historical deadline was modified';
-  end if;
-end
-$state10$;
+      and due_at > now())::int
+) as state10_assertion;
 
 select 'workflow V1.1 extended acceptance tests passed' as result;
