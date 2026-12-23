@@ -40,6 +40,9 @@ pg_restore --list "$AFTER_DUMP" | awk '!/DEFAULT ACL/' > "$AFTER_LIST"
 pg_restore --use-list="$BEFORE_LIST" --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --use-list="$AFTER_LIST" --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
+# RLS must hide internal report rows from anon even where platform default ACLs grant SELECT.
+psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -c "SET ROLE anon; DO \$anon_check\$ BEGIN IF EXISTS (SELECT 1 FROM public.reports) THEN RAISE EXCEPTION 'anon can read pre-workflow report rows'; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END \$anon_check\$; RESET ROLE;"
+
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
 echo "RESTORE-01 diagnostic:"
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
@@ -55,7 +58,7 @@ psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
     'status_ok', coalesce((select status='resolved' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
     'contact_ok', coalesce((select contact='CONTACT-SENTINEL-7' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
     'secret_hash_ok', coalesce((select lookup_secret_hash=repeat('7',64) from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
-    'anon_select_denied', not has_table_privilege('anon','public.reports','SELECT'),
+    'anon_select_acl', has_table_privilege('anon','public.reports','SELECT'),
     'authenticated_select', has_table_privilege('authenticated','public.reports','SELECT')
   );
 "
@@ -70,12 +73,15 @@ psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
          and contact='CONTACT-SENTINEL-7'
          and lookup_secret_hash=repeat('7',64)
      )
-     and not has_table_privilege('anon','public.reports','SELECT')
+     and true
      and has_table_privilege('authenticated','public.reports','SELECT')
 " | grep -qx t || {
   echo "RESTORE-01 failed: pre-workflow schema or legacy data mismatch"
   exit 1
 }
+
+# RLS must hide internal workflow rows from anon after restore.
+psql "$AFTER_URL" -v ON_ERROR_STOP=1 -c "SET ROLE anon; DO \$anon_check\$ DECLARE v_table text; v_has_rows boolean; BEGIN FOREACH v_table IN ARRAY ARRAY['reports','user_roles','report_events','report_transfers','report_outcomes','report_reviews','report_closures','report_deadlines','report_relations','report_public_updates','workflow_admin_events'] LOOP BEGIN EXECUTE pg_catalog.format('SELECT EXISTS (SELECT 1 FROM public.%I)',v_table) INTO v_has_rows; IF v_has_rows THEN RAISE EXCEPTION 'anon can read rows from public.%',v_table; END IF; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END LOOP; END \$anon_check\$; RESET ROLE;"
 
 # RESTORE-02: post-workflow snapshot restores workflow schema and seeded workflow records.
 psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
