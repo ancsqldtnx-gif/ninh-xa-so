@@ -1145,19 +1145,23 @@ footer{font-size:12px}
 }
 
 
-/* Isolated effects only: a soft halo behind NX and a moving gold streak on the outermost ring. */
+/* Precisely scoped gold effects: preserve the existing rings, their geometry and NX typography. */
 @keyframes nx-gold-nx-halo{
   0%,100%{
-    filter:
-      drop-shadow(0 0 4px #ffd36b45)
-      drop-shadow(0 0 10px #ffc95a30)
-      drop-shadow(0 0 19px #ffc24720);
+    text-shadow:
+      0 0 3px #ffd36b55,
+      0 0 9px #ffc95a42,
+      0 0 18px #ffc2472b,
+      0 0 28px #f5c65c18;
+    filter:drop-shadow(0 0 2px #ffd36b30);
   }
   50%{
-    filter:
-      drop-shadow(0 0 6px #ffe7a080)
-      drop-shadow(0 0 15px #ffd36b65)
-      drop-shadow(0 0 27px #ffc24740);
+    text-shadow:
+      0 0 5px #ffe7a0b0,
+      0 0 13px #ffd36b98,
+      0 0 25px #ffc24770,
+      0 0 42px #f5c65c42;
+    filter:drop-shadow(0 0 5px #ffd36b65);
   }
 }
 .nx-orbit{
@@ -1171,19 +1175,25 @@ footer{font-size:12px}
   pointer-events:none;
   background:conic-gradient(
     from 0deg,
-    transparent 0deg 320deg,
-    #f3c85c45 328deg,
-    #ffe7a0 334deg,
-    #fff8d9 337deg,
+    transparent 0deg 255deg,
+    #f2c45d08 265deg,
+    #f2c45d18 280deg,
+    #f3c85c30 300deg,
+    #f5ce6b58 315deg,
+    #ffd36b9c 328deg,
+    #fff0b8 334deg,
+    #fffdf0 337deg,
     #eab84c 341deg,
-    transparent 346deg 360deg
+    #f0bd4f88 346deg,
+    #f3c85c38 353deg,
+    transparent 360deg
   );
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
-  filter:drop-shadow(0 0 4px #f5c65c40) drop-shadow(0 0 8px #f5c65c20);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  filter:drop-shadow(0 0 5px #f5c65c70) drop-shadow(0 0 12px #f5c65c38);
   transform:translateY(-50%) rotate(0deg);
   transform-origin:center;
-  animation:nx-gold-ring-orbit 9s linear infinite;
+  animation:nx-gold-ring-orbit 8s linear infinite;
   will-change:transform;
 }
 @keyframes nx-gold-ring-orbit{
