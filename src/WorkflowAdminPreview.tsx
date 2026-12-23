@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { statusLabels, type Report, type ReportStatus } from './lib'
 import './workflow-admin-preview.css'
 
-type SectionKey = 'overview' | 'inbox' | 'assignment' | 'transfer' | 'audit' | 'staff' | 'reports' | 'catalog'
+type SectionKey = 'overview' | 'intake' | 'coordination' | 'followup' | 'staff' | 'reports' | 'catalog'
 
 type Props = {
   children: ReactNode
@@ -13,14 +13,8 @@ type Props = {
 
 const groups: { title: string; items: { key: SectionKey; label: string }[] }[] = [
   {
-    title: 'ĐIỀU HÀNH NGHIỆP VỤ',
-    items: [
-      { key: 'overview', label: 'Tổng quan điều hành' },
-      { key: 'inbox', label: 'Hộp thư phản ánh' },
-      { key: 'assignment', label: 'Phân công & xử lý' },
-      { key: 'transfer', label: 'Chuyển cơ quan & theo dõi' },
-      { key: 'audit', label: 'Nhật ký & kiểm tra' },
-    ],
+    title: 'TỔNG QUAN',
+    items: [{ key: 'overview', label: 'Tổng quan điều hành' }],
   },
   {
     title: 'QUẢN TRỊ HỆ THỐNG',
@@ -32,27 +26,20 @@ const groups: { title: string; items: { key: SectionKey; label: string }[] }[] =
   },
 ]
 
-const sections: Record<Exclude<SectionKey, 'inbox' | 'overview'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
-  assignment: {
-    eyebrow: 'ĐIỀU HÀNH NGHIỆP VỤ',
-    title: 'Phân công & xử lý',
-    summary: 'Giao người phụ trách, xác định nhiệm vụ, thời hạn và theo dõi tiến độ trên từng hồ sơ.',
-    notice: 'Chưa có dữ liệu phân công để hiển thị. Backend workflow V1.1 chưa được áp dụng vào cơ sở dữ liệu dùng chung.',
-    features: ['Danh sách hồ sơ chờ phân công', 'Người phụ trách và đơn vị xử lý', 'Nhiệm vụ, thời hạn và mức độ ưu tiên', 'Kết quả xử lý và yêu cầu bổ sung'],
+const sections: Record<Exclude<SectionKey, 'intake' | 'overview'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
+  coordination: {
+    eyebrow: 'ĐIỀU PHỐI NGHIỆP VỤ',
+    title: 'Điều phối xử lý',
+    summary: 'Phân công người phụ trách, giao nhiệm vụ, theo dõi tiến độ và phối hợp với cơ quan có thẩm quyền.',
+    notice: 'Chưa có dữ liệu phân công và chuyển cơ quan để hiển thị. Backend workflow V1.1 chưa được áp dụng vào cơ sở dữ liệu dùng chung.',
+    features: ['Danh sách hồ sơ chờ phân công và người phụ trách', 'Nhiệm vụ, đơn vị xử lý, thời hạn và mức độ ưu tiên', 'Cơ quan nhận, căn cứ chuyển và đầu mối theo dõi', 'Ngày gửi, ngày tiếp nhận và hạn phản hồi của cơ quan phối hợp', 'Yêu cầu bổ sung thông tin và cập nhật tiến độ xử lý'],
   },
-  transfer: {
-    eyebrow: 'PHỐI HỢP LIÊN CƠ QUAN',
-    title: 'Chuyển cơ quan & theo dõi',
-    summary: 'Theo dõi hồ sơ chuyển đến cơ quan có thẩm quyền, đầu mối phối hợp và phản hồi.',
-    notice: 'Chưa có dữ liệu chuyển cơ quan trong mô hình workflow mới. Không suy diễn trạng thái từ trường trạng thái cũ.',
-    features: ['Cơ quan nhận và căn cứ chuyển', 'Đầu mối được giao theo dõi', 'Ngày gửi, ngày tiếp nhận và hạn phản hồi', 'Kết quả phối hợp và tài liệu liên quan'],
-  },
-  audit: {
-    eyebrow: 'KIỂM SOÁT NGHIỆP VỤ',
-    title: 'Nhật ký & kiểm tra',
-    summary: 'Theo dõi dấu vết thao tác, kiểm tra kết quả và quyết định phê duyệt kết thúc hồ sơ.',
-    notice: 'Nhật ký workflow chưa được kết nối. Lịch sử cũ không được tự động coi là bằng chứng kiểm tra hoặc phê duyệt.',
-    features: ['Dòng thời gian thao tác theo hồ sơ', 'Kết quả kiểm tra và nội dung yêu cầu sửa', 'Quyết định phê duyệt hoặc trả lại', 'Dấu vết người thực hiện và thời điểm'],
+  followup: {
+    eyebrow: 'THEO DÕI VÀ KIỂM SOÁT',
+    title: 'Theo dõi kết quả',
+    summary: 'Theo dõi kết quả xử lý, phản hồi, kiểm tra và phê duyệt trước khi kết thúc hồ sơ.',
+    notice: 'Nhật ký, kết quả và quy trình kiểm tra workflow chưa được kết nối. Trạng thái cũ không được tự động coi là bằng chứng đã kiểm tra hoặc phê duyệt kết thúc.',
+    features: ['Dòng thời gian tiến độ và các mốc xử lý theo hồ sơ', 'Kết quả xử lý, tài liệu và phản hồi của cơ quan phối hợp', 'Kết quả kiểm tra và nội dung yêu cầu chỉnh sửa, bổ sung', 'Quyết định phê duyệt hoặc trả lại hồ sơ', 'Xác nhận kết thúc hồ sơ và dấu vết người thực hiện'],
   },
   staff: {
     eyebrow: 'QUẢN TRỊ HỆ THỐNG',
@@ -85,8 +72,8 @@ function formatDate(value: string) {
 }
 
 export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout }: Props) {
-  const [active, setActive] = useState<SectionKey>('inbox')
-  const selected = active === 'inbox' || active === 'overview' ? null : sections[active]
+  const [active, setActive] = useState<SectionKey>('intake')
+  const selected = active === 'intake' || active === 'overview' ? null : sections[active]
   const counts = statusOrder.map(status => ({ status, count: reports.filter(report => report.status === status).length }))
   const latest = [...reports].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5)
 
@@ -117,7 +104,14 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
       </aside>
 
       <div className="workflow-admin-main">
-        {active === 'inbox' ? children : active === 'overview' ? (
+        {['intake', 'coordination', 'followup'].includes(active) && (
+          <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
+            <button type="button" role="tab" aria-selected={active === 'intake'} className={active === 'intake' ? 'active' : ''} onClick={() => setActive('intake')}>Tiếp nhận</button>
+            <button type="button" role="tab" aria-selected={active === 'coordination'} className={active === 'coordination' ? 'active' : ''} onClick={() => setActive('coordination')}>Điều phối xử lý</button>
+            <button type="button" role="tab" aria-selected={active === 'followup'} className={active === 'followup' ? 'active' : ''} onClick={() => setActive('followup')}>Theo dõi kết quả</button>
+          </nav>
+        )}
+        {active === 'intake' ? children : active === 'overview' ? (
           <section className="workflow-screen">
             <div className="workflow-screen-heading">
               <div><p className="eyebrow">ĐIỀU HÀNH NGHIỆP VỤ</p><h2>Tổng quan điều hành</h2><p className="muted">Tổng hợp nhanh tình hình từ danh sách hồ sơ hiện đang tải trong màn hình quản trị.</p></div>
