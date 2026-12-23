@@ -20,7 +20,8 @@ insert into auth.users(id) values
  ('33333333-3333-4333-8333-333333333333'),
  ('44444444-4444-4444-8444-444444444444'),
  ('55555555-5555-4555-8555-555555555555'),
- ('66666666-6666-4666-8666-666666666666')
+ ('66666666-6666-4666-8666-666666666666'),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')
 on conflict (id) do nothing;
 create or replace function auth.uid()
 returns uuid
