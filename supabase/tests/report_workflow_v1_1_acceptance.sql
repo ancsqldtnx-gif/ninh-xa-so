@@ -391,17 +391,21 @@ reset role;
 
 -- PRIV-01/05: public lookup return type is an explicit whitelist; no underlying internal table reads.
 do $priv01_05$
-declare v_result text;
+declare
+  v_result text;
+  v_privileged_tables text;
 begin
   v_result := pg_get_function_result('public.lookup_report_public_updates(text,text)'::regprocedure);
   if v_result <> 'TABLE(report_code text, public_status text, content text, published_at timestamp with time zone)' then
     raise exception 'PRIV-01 failed: unexpected public lookup return signature: %',v_result;
   end if;
-  if has_table_privilege('anon','public.reports','SELECT')
-     or has_table_privilege('anon','public.report_public_updates','SELECT')
-     or has_table_privilege('anon','public.report_events','SELECT')
-     or has_table_privilege('anon','public.report_outcomes','SELECT') then
-    raise exception 'PRIV-05 failed: anon can read internal source tables';
+  select string_agg(t.table_name, ', ' order by t.table_name)
+  into v_privileged_tables
+  from (values ('public.reports'),('public.report_public_updates'),
+               ('public.report_events'),('public.report_outcomes')) as t(table_name)
+  where has_table_privilege('anon',t.table_name,'SELECT');
+  if v_privileged_tables is not null then
+    raise exception 'PRIV-05 failed: anon has direct SELECT privilege on: %',v_privileged_tables;
   end if;
 end
 $priv01_05$;
