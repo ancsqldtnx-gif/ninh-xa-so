@@ -31,7 +31,7 @@ async function openAndCheck(width, height, mobile, screenshotPath) {
       'STAGING E2E SYNTHETIC ONLY. Nội dung giả lập để kiểm tra luồng tiếp nhận, cấp mã và tra cứu tiến trình; không phải phản ánh thực tế.'
     )
     page.once('dialog', dialog => dialog.accept())
-    await page.getByRole('button', { name: 'Gửi phản ánh' }).click()
+    await page.locator('form').getByRole('button', { name: 'Gửi phản ánh' }).click()
     await page.locator('.success-state').waitFor({ state: 'visible', timeout: 30000 })
     const codes = await page.locator('.code-box').allInnerTexts()
     if (codes.length < 2 || !codes[0].startsWith('NXS-') || !codes[1]) {
