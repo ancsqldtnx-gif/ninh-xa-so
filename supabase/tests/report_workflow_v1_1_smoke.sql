@@ -181,7 +181,7 @@ do $$
 begin
   begin
     perform public.workflow_submit_outcome(
-      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Cross-case outcome must be rejected',null
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd','Cross-case outcome must be rejected',null
     );
     raise exception 'AUTH-05 failed: cross-report outcome submission succeeded';
   exception when insufficient_privilege then null;
