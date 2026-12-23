@@ -1143,3 +1143,55 @@ footer{font-size:12px}
     letter-spacing:-.08em;
   }
 }
+
+
+/* Gold halo behind NX and a moving highlight along the outer circular ring only. */
+@keyframes nx-gold-ring-orbit{
+  from{transform:translateY(-50%) rotate(0deg)}
+  to{transform:translateY(-50%) rotate(360deg)}
+}
+@keyframes nx-gold-nx-halo{
+  0%,100%{
+    text-shadow:
+      0 0 5px #ffd36b55,
+      0 0 13px #ffc95a48,
+      0 0 25px #ffc24730;
+  }
+  50%{
+    text-shadow:
+      0 0 8px #fff0b0b8,
+      0 0 19px #ffe080a0,
+      0 0 34px #ffc24770,
+      0 0 48px #f5c65c40;
+  }
+}
+.hero.hero-slogan-clean::before{
+  border:0;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg 292deg,
+      #f3c85c55 310deg,
+      #ffe7a0 326deg,
+      #fff8d9 333deg,
+      #eab84c 340deg,
+      transparent 356deg 360deg
+    );
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  filter:drop-shadow(0 0 5px #f5c65c30);
+  animation:nx-gold-ring-orbit 9s linear infinite;
+  will-change:transform;
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-gold-nx-halo 3.8s ease-in-out infinite;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    animation:nx-gold-ring-orbit 9s linear infinite;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean::before,
+  .hero.hero-slogan-clean::after{animation:none!important}
+}
