@@ -1,0 +1,151 @@
+# NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
+> Trạng thái: tài liệu thiết kế bổ sung, chưa phải migration SQL được phép chạy.
+> Branch: dev/ninh-xa-so-next
+> Quyết định tài khoản: một tài khoản điều hành chính ở giai đoạn hiện tại; tài khoản đó được mang operator + reviewer. Không bắt buộc tách người review/approve cho đến khi có quyết định thay đổi.
+
+## 1. Phạm vi hoàn thiện
+Tài liệu SQL/RLS/RPC draft hiện đã phác thảo RPC phân công hồ sơ, gửi kết quả, thẩm định, phê duyệt đóng, mở lại, chuyển cơ quan và áp dụng hạn. Các chức năng dưới đây còn thiếu và phải được thiết kế trước khi viết migration cuối:
+- quản lý vai trò có kiểm soát và bootstrap tài khoản điều hành;
+- tạo/giao/hoàn thành/hủy nhiệm vụ;
+- công bố thông tin tiến độ cho công dân;
+- tạo hồ sơ mới liên quan hồ sơ cũ;
+- thiết lập và quản lý chính sách thời hạn;
+- kiểm soát append-only và bảo vệ nhật ký;
+- test tự động các điều kiện quyền và state transition.
+
+## 2. RPC bổ sung — hợp đồng nghiệp vụ
+
+### 2.1 Quản trị vai trò
+**Bootstrap lần đầu (ngoài RPC, chạy riêng chỉ sau phê duyệt):**
+- Đối chiếu chính xác UUID trong auth.users và public.admin_members.
+- Chỉ gán operator và reviewer cho đúng tài khoản điều hành chính.
+- Không tự gán vai trò cho toàn bộ admin_members.
+- Không ghi UUID giả định, email suy đoán hay dùng user_metadata để quyết định quyền.
+- Nếu cần quản trị kỹ thuật độc lập, phải có quyết định riêng về người mang system_admin; không tự suy ra rằng operator đồng nghĩa system_admin.
+
+**RPC dự kiến:**
+- workflow_admin_set_user_role(p_user_id uuid, p_role_key text, p_is_active boolean, p_reason text) returns uuid
+  - Chỉ system_admin được gọi.
+  - Không cho phép người gọi tự cấp system_admin cho chính mình.
+  - Không cho phép thu hồi vai trò cuối cùng còn hiệu lực của system_admin nếu tổ chức đã quyết định bắt buộc phải có vai trò này.
+  - Ghi event quản trị riêng, actor, subject, role trước/sau và lý do; không ghi token hoặc thông tin xác thực.
+  - Nếu chưa có bootstrap system_admin, thao tác cấp vai trò ban đầu phải qua quy trình triển khai có kiểm soát, không mở RPC cho anon/authenticated.
+
+### 2.2 Nhiệm vụ
+- workflow_create_task(p_report_id uuid, p_assignee_id uuid, p_title text, p_description text, p_due_at timestamptz) returns uuid
+  - Chỉ operator được tạo/giao nhiệm vụ.
+  - Người nhận phải có role đang hoạt động phù hợp (processor hoặc transfer_coordinator theo loại nhiệm vụ).
+  - Khóa report trước khi ghi; chỉ tạo task cho report chưa closed/rejected.
+  - Ghi event task_created.
+- workflow_update_task(p_task_id uuid, p_status text, p_note text) returns void
+  - Người được giao được chuyển open → in_progress → completed/blocked; operator có thể điều chỉnh/hủy.
+  - Không cho chuyển từ completed/cancelled ngược về open; muốn làm lại thì tạo task mới.
+  - Mọi chuyển trạng thái ghi event; không xóa task.
+  - Không được dùng task completion để tự động đóng report.
+
+### 2.3 Chính sách thời hạn
+- workflow_admin_create_deadline_policy(p_name text, p_category text, p_duration_hours int) returns uuid
+  - Chỉ system_admin; duration 1..8760 giờ.
+- workflow_admin_deactivate_deadline_policy(p_policy_id uuid, p_reason text) returns void
+  - Chỉ system_admin; không xóa policy đã áp dụng.
+- workflow_apply_deadline đang có cần kiểm tra due_at > now() (trừ khi có nghiệp vụ gia hạn/ghi nhận quá hạn riêng) và policy category phải tương thích với category hồ sơ.
+- Mỗi lần đổi hạn tạo bản ghi mới; không sửa/xóa hạn cũ. Truy vấn hiện hành chọn bản ghi mới nhất theo created_at, id.
+
+### 2.4 Cập nhật công khai cho công dân
+- workflow_create_public_update(p_report_id uuid, p_content text) returns uuid
+  - Chỉ operator; nội dung 3..5000 ký tự; không cho đính kèm ghi chú nội bộ.
+  - Bản ghi mặc định is_published=false.
+- workflow_publish_public_update(p_update_id uuid) returns void
+  - Chỉ operator; kiểm tra report tồn tại và không chứa trường nội bộ.
+  - Ghi published_at, actor, event.
+- workflow_unpublish_public_update(p_update_id uuid, p_reason text) returns void
+  - Chỉ operator; giữ nguyên bản ghi và lịch sử, ghi event unpublish; không xóa.
+- Public read phải qua RPC riêng chỉ trả đúng whitelist: report_code, public-safe status, published content, published_at. Không expose report UUID, contact, lookup hash, internal event, assignment, outcome, review, closure hoặc transfer notes.
+- Không tạo view public nếu chưa xác nhận PostgreSQL version và security_invoker=true; ưu tiên RPC với return columns được khai báo rõ. Không trả nguyên row reports.
+
+### 2.5 Hồ sơ liên quan
+- workflow_create_related_report(p_source_report_id uuid, p_category text, p_description text, p_location_text text, p_relation_type text) returns uuid
+  - Chỉ operator; loại quan hệ cho phép related_to, duplicate_of, reopened_from.
+  - Tạo report mới qua luồng server-side đã kiểm tra quyền, sinh report_code và lookup secret theo đúng cơ chế hiện hữu; không copy contact, lookup secret hoặc dữ liệu cá nhân từ hồ sơ cũ.
+  - reopened_from chỉ dùng khi tạo hồ sơ mới phát sinh từ hồ sơ đã đóng; mở lại cùng report là RPC workflow_reopen_report.
+  - Kiểm tra source report và ghi relation/event trong cùng transaction.
+  - Chưa được triển khai cho đến khi rà soát chính xác cách sinh report_code, lookup_secret_hash, grants và trigger của bảng reports hiện tại.
+
+## 3. Quy tắc nhật ký bất biến
+- Với client API, không cấp INSERT/UPDATE/DELETE trên report_events, report_reviews, report_closures; chỉ RPC được ghi.
+- Tạo trigger từ chối UPDATE/DELETE đối với report_events, report_reviews, report_closures trong luồng ứng dụng; ngoại lệ bảo trì chỉ DB owner/service role theo quy trình vận hành có audit.
+- Cần hiểu giới hạn: DB owner/superuser có thể vô hiệu trigger hoặc sửa bảng. “Bất biến” ở đây là bất biến với tài khoản ứng dụng, không phải chống được chủ DB độc hại.
+- Không ghi dữ liệu nhạy cảm không cần thiết trong details; JSON phải theo whitelist event schema, không chứa secret/hash/token/password.
+- Event insert nằm trong cùng transaction với thay đổi nghiệp vụ. Nếu event insert thất bại, toàn bộ transaction phải rollback.
+
+## 4. Yêu cầu bảo mật trước migration cuối
+1. Rà soát mọi function mới: owner, SECURITY INVOKER/DEFINER, search_path, EXECUTE mặc định của PUBLIC, role grants.
+2. Ưu tiên SECURITY INVOKER. Chỉ dùng SECURITY DEFINER ở private schema hoặc RPC public cần thiết; cố định search_path, xác thực auth.uid(), kiểm tra role ở trong function, thu hồi EXECUTE từ PUBLIC/anon.
+3. Lưu ý function SECURITY DEFINER chạy bằng quyền owner và có thể bypass RLS. Không coi RLS là lớp bảo vệ bên trong function definer; mỗi RPC phải tự kiểm tra authorization và scope.
+4. RLS policy gọi helper phải có EXECUTE grant tối thiểu cho authenticated; helper không được expose cho anon.
+5. Không cấp quyền ghi trực tiếp vào bảng role, setting, assignment, task, transfer, outcome, review, closure, deadline, event, relation, public update.
+6. system_admin là quản trị cấu hình/quyền kỹ thuật; không tự động có quyền đọc toàn bộ nội dung phản ánh hoặc thay thế operator.
+7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
+8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
+
+## 5. Bộ kiểm thử chấp nhận mở rộng
+Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
+
+| ID | Tình huống | Kết quả mong đợi |
+|---|---|---|
+| AUTH-01 | anon đọc workflow tables | Bị từ chối |
+| AUTH-02 | authenticated không có role gọi RPC phân công | Bị từ chối |
+| AUTH-03 | operator tạo assignment | Thành công |
+| AUTH-04 | processor cố phân công | Bị từ chối |
+| AUTH-05 | processor gửi kết quả hồ sơ không được giao | Bị từ chối |
+| AUTH-06 | coordinator sửa transfer không được giao | Bị từ chối |
+| AUTH-07 | operator + reviewer cùng user thẩm định và phê duyệt | Thành công trong giai đoạn hiện tại |
+| AUTH-08 | bật require_distinct_closure_actors, cùng user review/approve | Bị từ chối |
+| AUTH-09 | user cố ghi trực tiếp user_roles | Bị từ chối |
+| AUTH-10 | user cố gọi private helper qua PostgREST | Bị từ chối |
+| STATE-01 | phân công report đã closed | Bị từ chối |
+| STATE-02 | review outcome cũ khi đã có outcome mới | Bị từ chối |
+| STATE-03 | approve không có positive review | Bị từ chối |
+| STATE-04 | approve khi report không awaiting_closure | Bị từ chối |
+| STATE-05 | approve hai lần | Lần hai bị từ chối |
+| STATE-06 | reopen report đang mở | Bị từ chối |
+| STATE-07 | reopen report đã đóng | Thành công, closure cũ được giữ |
+| STATE-08 | transfer responded tự động đóng report | Không xảy ra |
+| STATE-09 | task completed rồi chuyển open | Bị từ chối |
+| STATE-10 | đổi policy deadline | Deadline đã áp dụng cũ không đổi |
+| AUDIT-01 | event insert bị ép lỗi | Transaction nghiệp vụ rollback |
+| AUDIT-02 | client sửa/xóa event | Bị từ chối |
+| AUDIT-03 | review/closure bị client sửa/xóa | Bị từ chối |
+| PRIV-01 | public lookup | Chỉ trả fields whitelist |
+| PRIV-02 | public lookup thử secret sai | Không trả thông tin hồ sơ |
+| PRIV-03 | public update chưa publish | Công dân không đọc được |
+| PRIV-04 | public update đã publish | Công dân chỉ đọc đúng nội dung công khai |
+| PRIV-05 | public response | Không có contact, secret, internal note, assignment |
+| DATA-01 | migration trên snapshot dữ liệu cũ | Không đổi report id/code/status/contact/hash |
+| DATA-02 | hồ sơ cũ resolved/transferred | Không tự map thành closed |
+| DATA-03 | hồ sơ mới | workflow_status new; legacy status behavior unchanged |
+| CONC-01 | hai operator phân công cùng report đồng thời | Chỉ một primary assignment active |
+| CONC-02 | hai approve cùng report đồng thời | Chỉ một closure thành công |
+| CONC-03 | hai outcome submit đồng thời | Mỗi outcome/audit nhất quán, status cuối không sai |
+| RESTORE-01 | restore backup trước migration | Khôi phục được |
+| RESTORE-02 | restore backup sau migration test | Khôi phục được cả workflow |
+
+## 6. Cổng nghiệm thu trước khi xin duyệt migration
+- [ ] RPC bổ sung được implement và peer-review.
+- [ ] Migration chạy được trên DB biệt lập sạch.
+- [ ] Migration chạy được trên snapshot đã ẩn danh của schema/dữ liệu tương đương.
+- [ ] Tất cả test AUTH/STATE/AUDIT/PRIV/DATA/CONC/RESTORE pass.
+- [ ] Supabase security và performance advisors được chạy; không còn finding nghiêm trọng/cao chưa xử lý.
+- [ ] Xác minh role, function owner, grants, exposed schemas, extensions, RLS policies.
+- [ ] Có backup và bằng chứng restore thành công.
+- [ ] Xác minh đúng UUID tài khoản điều hành; chưa gán role nếu chưa có phê duyệt riêng.
+- [ ] Có phương án rollout/rollback, downtime/lock impact và kế hoạch giám sát.
+- [ ] A duyệt riêng bản migration cuối và thời điểm triển khai.
+
+## 7. Kết quả CI hiện tại — cần diễn giải đúng
+Commit tài liệu trước đó 877236a39b7c06588b567698336daf572905643c:
+- Build/typecheck: success.
+- Deploy Preview: success (chỉ deploy nội dung nhánh; không có app feature workflow mới).
+- Job database-migration-test: success với MVP schema và feature migrations đang có trong repository.
+- Không chạy draft SQL trong docs/technical/report-workflow-sql-rls-rpc-draft-v1.1.md, vì file nằm trong docs chứ không phải migration và chưa được đưa vào test harness.
+- Không có thay đổi schema hoặc dữ liệu trên Supabase project dùng chung.
