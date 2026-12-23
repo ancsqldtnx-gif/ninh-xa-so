@@ -18,7 +18,7 @@ test -s "$AFTER_DUMP"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $BEFORE_DB"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $AFTER_DB"
 
-pg_restore --exit-on-error --no-owner --no-privileges --dbname="$BEFORE_URL" "$BEFORE_DUMP"
+pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --exit-on-error --no-owner --no-privileges --dbname="$AFTER_URL" "$AFTER_DUMP"
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
