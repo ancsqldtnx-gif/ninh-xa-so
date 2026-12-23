@@ -14,7 +14,7 @@ type Props = {
   contactsNode: ReactNode
 }
 
-const sections: Record<Exclude<SectionKey, 'intake' | 'overview'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
+const sections: Record<Exclude<SectionKey, 'intake' | 'overview' | 'announcements' | 'contacts'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
   coordination: {
     eyebrow: 'ĐIỀU PHỐI NGHIỆP VỤ',
     title: 'Điều phối xử lý',
