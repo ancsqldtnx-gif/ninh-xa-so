@@ -2,13 +2,16 @@ import { useState, type ReactNode } from 'react'
 import { statusLabels, type Report, type ReportStatus } from './lib'
 import './workflow-admin-preview.css'
 
-type SectionKey = 'overview' | 'intake' | 'coordination' | 'followup' | 'staff' | 'reports' | 'catalog'
+type SectionKey = 'overview' | 'intake' | 'coordination' | 'followup' | 'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts'
+type PrimaryKey = 'overview' | 'inbox' | 'system'
 
 type Props = {
   children: ReactNode
   sessionEmail: string
   reports: Report[]
   onLogout: () => void
+  announcementsNode: ReactNode
+  contactsNode: ReactNode
 }
 
 const sections: Record<Exclude<SectionKey, 'intake' | 'overview'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
@@ -56,9 +59,10 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? 'Chưa xác định' : date.toLocaleString('vi-VN')
 }
 
-export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout }: Props) {
-  const [active, setActive] = useState<SectionKey>('intake')
-  const selected = active === 'intake' || active === 'overview' ? null : sections[active]
+export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode }: Props) {
+  const [primary, setPrimary] = useState<PrimaryKey>('overview')
+  const [active, setActive] = useState<SectionKey>('overview')
+  const selected = active === 'intake' || active === 'overview' || active === 'announcements' || active === 'contacts' ? null : sections[active]
   const counts = statusOrder.map(status => ({ status, count: reports.filter(report => report.status === status).length }))
   const latest = [...reports].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5)
 
@@ -74,25 +78,32 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
 
       <div className="workflow-admin-main">
         <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
-          <button type="button" role="tab" aria-selected={active === 'overview'} className={active === 'overview' ? 'active' : ''} onClick={() => setActive('overview')}>Tổng quan điều hành</button>
-          <button type="button" role="tab" aria-selected={['intake', 'coordination', 'followup'].includes(active)} className={['intake', 'coordination', 'followup'].includes(active) ? 'active' : ''} onClick={() => setActive('intake')}>Hộp thư phản ánh</button>
-          <button type="button" role="tab" aria-selected={['staff', 'reports', 'catalog'].includes(active)} className={['staff', 'reports', 'catalog'].includes(active) ? 'active' : ''} onClick={() => setActive('staff')}>Quản trị hệ thống</button>
+          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => { setPrimary('overview'); setActive('overview') }}>Tổng quan điều hành</button>
+          <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => { setPrimary('inbox'); setActive('intake') }}>Hộp thư phản ánh</button>
+          <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => { setPrimary('system'); setActive('staff') }}>Quản trị hệ thống</button>
         </nav>
-        {['staff', 'reports', 'catalog'].includes(active) && (
-          <nav className="workflow-subtabs workflow-system-tabs" aria-label="Các mục quản trị hệ thống" role="tablist">
-            <button type="button" role="tab" aria-selected={active === 'staff'} className={active === 'staff' ? 'active' : ''} onClick={() => setActive('staff')}>Nhân sự &amp; phân quyền</button>
-            <button type="button" role="tab" aria-selected={active === 'reports'} className={active === 'reports' ? 'active' : ''} onClick={() => setActive('reports')}>Báo cáo &amp; thống kê</button>
-            <button type="button" role="tab" aria-selected={active === 'catalog'} className={active === 'catalog' ? 'active' : ''} onClick={() => setActive('catalog')}>Danh mục &amp; cấu hình</button>
-          </nav>
-        )}
-        {['intake', 'coordination', 'followup'].includes(active) && (
+        {primary === 'inbox' && (
           <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
             <button type="button" role="tab" aria-selected={active === 'intake'} className={active === 'intake' ? 'active' : ''} onClick={() => setActive('intake')}>Tiếp nhận</button>
             <button type="button" role="tab" aria-selected={active === 'coordination'} className={active === 'coordination' ? 'active' : ''} onClick={() => setActive('coordination')}>Điều phối xử lý</button>
             <button type="button" role="tab" aria-selected={active === 'followup'} className={active === 'followup' ? 'active' : ''} onClick={() => setActive('followup')}>Theo dõi kết quả</button>
           </nav>
         )}
-        {active === 'intake' ? children : active === 'overview' ? (
+        {primary === 'system' && (
+          <nav className="workflow-subtabs workflow-system-tabs" aria-label="Các mục quản trị hệ thống" role="tablist">
+            <button type="button" role="tab" aria-selected={active === 'staff'} className={active === 'staff' ? 'active' : ''} onClick={() => setActive('staff')}>Nhân sự &amp; phân quyền</button>
+            <button type="button" role="tab" aria-selected={active === 'reports'} className={active === 'reports' ? 'active' : ''} onClick={() => setActive('reports')}>Báo cáo &amp; thống kê</button>
+            <button type="button" role="tab" aria-selected={active === 'catalog'} className={active === 'catalog' ? 'active' : ''} onClick={() => setActive('catalog')}>Danh mục &amp; cấu hình</button>
+            <button type="button" role="tab" aria-selected={active === 'announcements'} className={active === 'announcements' ? 'active' : ''} onClick={() => setActive('announcements')}>Quản trị bảng tin</button>
+            <button type="button" role="tab" aria-selected={active === 'contacts'} className={active === 'contacts' ? 'active' : ''} onClick={() => setActive('contacts')}>Kênh liên hệ</button>
+          </nav>
+        )}
+        <div className="workflow-module-content">
+          <div className="workflow-module-panel" hidden={active !== 'intake'}>{children}</div>
+          <div className="workflow-module-panel" hidden={active !== 'announcements'}>{announcementsNode}</div>
+          <div className="workflow-module-panel" hidden={active !== 'contacts'}>{contactsNode}</div>
+        </div>
+        {active === 'overview' ? (
           <section className="workflow-screen">
             <div className="workflow-screen-heading">
               <div><p className="eyebrow">ĐIỀU HÀNH NGHIỆP VỤ</p><h2>Tổng quan điều hành</h2><p className="muted">Tổng hợp nhanh tình hình từ danh sách hồ sơ hiện đang tải trong màn hình quản trị.</p></div>
@@ -104,7 +115,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               {counts.map(item => <article key={item.status}><span>{statusLabels[item.status]}</span><strong>{item.count}</strong><small>Trong danh sách đang tải</small></article>)}
             </div>
             <div className="workflow-panel">
-              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => setActive('intake')}>Mở tiếp nhận</button></div>
+              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setActive('intake') }}>Mở tiếp nhận</button></div>
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
