@@ -1701,7 +1701,13 @@ footer{font-size:12px}
   filter:blur(2px);
   opacity:.82;
   transform-origin:center;
-  animation:nx-gold-ring-orbit 16s linear infinite;
+  /* This element fills the already-positioned orbit; rotate only.
+     Do not reuse the parent keyframes, which translate it by half its height. */
+  animation:nx-gold-highlight-spin 16s linear infinite;
+}
+@keyframes nx-gold-highlight-spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit{
