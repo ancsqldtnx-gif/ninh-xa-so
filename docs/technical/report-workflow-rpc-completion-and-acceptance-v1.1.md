@@ -167,3 +167,11 @@ Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
 - [ ] Chưa có test full matrix 38 ca; các ca còn thiếu gồm restore, lỗi event để xác nhận rollback mọi loại RPC, đầy đủ ma trận role/scope, transfer race và thay đổi policy trong lúc áp dụng.
 - [ ] Chưa chạy Supabase advisors trên môi trường biệt lập.
 - [ ] Chưa có backup/restore evidence hoặc snapshot dữ liệu đã ẩn danh.
+
+
+### Cập nhật bổ sung sau kiểm thử 23/12/2026
+- Phát hiện và sửa lỗi thiết kế: bản cũ cấm đóng lại hồ sơ nếu đã từng có bất kỳ closure row nào. Bản mới chỉ cấm tái sử dụng cùng review/outcome để đóng lặp; cho phép mở lại và đóng lần nữa với kết quả/review mới, vẫn giữ lịch sử đóng cũ.
+- `workflow_reopen_report` yêu cầu lý do 3..1000 ký tự.
+- `workflow_approve_closure` yêu cầu lý do đóng 3..5000 ký tự.
+- `workflow_update_task` chuẩn hóa lock order report -> task để giảm nguy cơ deadlock khi mở rộng các luồng nghiệp vụ.
+- `workflow_create_related_report` không nhận source contact hoặc lookup secret để sao chép; người điều hành nhập thông tin mới, secret sinh ngẫu nhiên phía server và chỉ trả trong response của lần gọi.
