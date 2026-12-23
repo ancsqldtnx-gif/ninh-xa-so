@@ -189,7 +189,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
           <option>Thông báo</option><option>An ninh, trật tự</option><option>Đô thị, môi trường</option><option>Lịch sinh hoạt</option>
         </select>
         <label>Tiêu đề</label><input value={title} onChange={e => setTitle(e.target.value)} required minLength={3} maxLength={180}/>
-        <label>Nội dung đã rà soát, không chứa dữ liệu cá nhân hoặc cáo buộc chưa kiểm chứng</label>
+        <label className="field-help">Nội dung đã rà soát, không chứa dữ liệu cá nhân hoặc cáo buộc chưa kiểm chứng</label>
         <DescriptionTextarea value={content} onChange={e => setContent(e.target.value)} required minLength={3} maxLength={5000} rows={5}/>
         <p className="field-help">Bản lưu là bản nháp; cần duyệt trước khi đăng công khai.</p>
         <div className="editor-actions">
