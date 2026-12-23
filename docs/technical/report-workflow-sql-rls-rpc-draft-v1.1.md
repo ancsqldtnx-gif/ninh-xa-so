@@ -279,49 +279,101 @@ as $fn$
           and r.workflow_status in ('new','checking','awaiting_assignment')
       )
     )
-    or exists (
-      select 1 from public.report_assignments a
-      where a.report_id = p_report_id and a.assignee_id = (select auth.uid()) and a.is_active
+    or (
+      ninh_xa_internal.has_workflow_role('reviewer')
+      and (
+        exists (
+          select 1 from public.reports r
+          where r.id = p_report_id
+            and r.workflow_status in ('awaiting_review','awaiting_closure')
+        )
+        or exists (
+          select 1 from public.report_reviews v
+          where v.report_id = p_report_id and v.reviewer_id = (select auth.uid())
+        )
+      )
     )
-    or exists (
-      select 1 from public.report_transfers t
-      where t.report_id = p_report_id and t.coordinator_id = (select auth.uid())
+    or (
+      ninh_xa_internal.has_workflow_role('processor')
+      and exists (
+        select 1 from public.report_assignments a
+        where a.report_id = p_report_id
+          and a.assignee_id = (select auth.uid()) and a.is_active
+      )
     )
-    or exists (
-      select 1 from public.report_reviews v
-      where v.report_id = p_report_id and v.reviewer_id = (select auth.uid())
+    or (
+      ninh_xa_internal.has_workflow_role('transfer_coordinator')
+      and exists (
+        select 1 from public.report_transfers t
+        where t.report_id = p_report_id and t.coordinator_id = (select auth.uid())
+      )
     );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_assignment(p_assignee_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $fn$ select ninh_xa_internal.has_workflow_role('operator') or p_assignee_id = (select auth.uid()); $fn$;
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or (ninh_xa_internal.has_workflow_role('processor')
+      and p_assignee_id = (select auth.uid()));
+$fn$;
 
-create or replace function ninh_xa_internal.can_view_task(p_assignee_id uuid, p_created_by uuid)
+create or replace function ninh_xa_internal.can_view_task(p_assignee_id uuid, p_task_type text)
 returns boolean language sql stable security definer set search_path = ''
-as $fn$ select ninh_xa_internal.has_workflow_role('operator')
-  or p_assignee_id = (select auth.uid()) or p_created_by = (select auth.uid()); $fn$;
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or (
+      p_assignee_id = (select auth.uid())
+      and p_task_type = 'processing'
+      and ninh_xa_internal.has_workflow_role('processor')
+    )
+    or (
+      p_assignee_id = (select auth.uid())
+      and p_task_type = 'agency_followup'
+      and ninh_xa_internal.has_workflow_role('transfer_coordinator')
+    );
+$fn$;
 
 create or replace function ninh_xa_internal.can_view_transfer(p_coordinator_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $fn$ select ninh_xa_internal.has_workflow_role('operator') or p_coordinator_id = (select auth.uid()); $fn$;
+as $fn$
+  select ninh_xa_internal.has_workflow_role('operator')
+    or (ninh_xa_internal.has_workflow_role('transfer_coordinator')
+      and p_coordinator_id = (select auth.uid()));
+$fn$;
 
 create or replace function ninh_xa_internal.can_view_outcome(p_report_id uuid, p_submitted_by uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
-    or p_submitted_by = (select auth.uid())
-    or (ninh_xa_internal.has_workflow_role('reviewer')
-      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+    or (
+      ninh_xa_internal.has_workflow_role('reviewer')
+      and ninh_xa_internal.can_view_workflow_report(p_report_id)
+    )
+    or (
+      ninh_xa_internal.has_workflow_role('processor')
+      and p_submitted_by = (select auth.uid())
+      and ninh_xa_internal.can_view_workflow_report(p_report_id)
+    );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_review(p_reviewer_id uuid, p_outcome_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
-    or p_reviewer_id = (select auth.uid())
-    or exists (select 1 from public.report_outcomes o
-      where o.id=p_outcome_id and o.submitted_by=(select auth.uid()));
+    or (
+      ninh_xa_internal.has_workflow_role('reviewer')
+      and p_reviewer_id = (select auth.uid())
+    )
+    or (
+      ninh_xa_internal.has_workflow_role('processor')
+      and exists (
+        select 1 from public.report_outcomes o
+        where o.id = p_outcome_id
+          and o.submitted_by = (select auth.uid())
+          and ninh_xa_internal.can_view_workflow_report(o.report_id)
+      )
+    );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_closure(
@@ -329,17 +381,25 @@ create or replace function ninh_xa_internal.can_view_closure(
 ) returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
-    or p_requested_by=(select auth.uid()) or p_approved_by=(select auth.uid())
-    or (ninh_xa_internal.has_workflow_role('reviewer')
-      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+    or (
+      ninh_xa_internal.has_workflow_role('reviewer')
+      and p_requested_by = (select auth.uid())
+      and ninh_xa_internal.can_view_workflow_report(p_report_id)
+    );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_deadline(p_report_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
-    or exists (select 1 from public.report_assignments a
-      where a.report_id=p_report_id and a.assignee_id=(select auth.uid()) and a.is_active);
+    or (
+      ninh_xa_internal.has_workflow_role('processor')
+      and exists (
+        select 1 from public.report_assignments a
+        where a.report_id = p_report_id
+          and a.assignee_id = (select auth.uid()) and a.is_active
+      )
+    );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_event(p_report_id uuid, p_actor_id uuid)
@@ -348,20 +408,23 @@ as $fn$
   select ninh_xa_internal.can_view_workflow_report(p_report_id)
     and (
       ninh_xa_internal.has_workflow_role('operator')
-      or p_actor_id=(select auth.uid())
       or ninh_xa_internal.has_workflow_role('reviewer')
+      or (
+        p_actor_id = (select auth.uid())
+        and (
+          ninh_xa_internal.has_workflow_role('intake')
+          or ninh_xa_internal.has_workflow_role('processor')
+          or ninh_xa_internal.has_workflow_role('transfer_coordinator')
+        )
+      )
     );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_public_update(p_report_id uuid, p_author_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
-  select ninh_xa_internal.has_workflow_role('operator')
-    or p_author_id=(select auth.uid())
-    or exists (select 1 from public.report_assignments a
-      where a.report_id=p_report_id and a.assignee_id=(select auth.uid()) and a.is_active)
-    or (ninh_xa_internal.has_workflow_role('reviewer')
-      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+  -- Drafts and publication controls are operator-only; author history is not a substitute for an active role.
+  select ninh_xa_internal.has_workflow_role('operator');
 $fn$;
 
 revoke all on function ninh_xa_internal.has_workflow_role(text) from public, anon, authenticated;
@@ -371,7 +434,7 @@ grant usage on schema ninh_xa_internal to authenticated;
 grant execute on function ninh_xa_internal.has_workflow_role(text) to authenticated;
 grant execute on function ninh_xa_internal.can_view_workflow_report(uuid) to authenticated;
 revoke all on function ninh_xa_internal.can_view_assignment(uuid) from public, anon, authenticated;
-revoke all on function ninh_xa_internal.can_view_task(uuid,uuid) from public, anon, authenticated;
+revoke all on function ninh_xa_internal.can_view_task(uuid,text) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_transfer(uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_outcome(uuid,uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_review(uuid,uuid) from public, anon, authenticated;
@@ -380,7 +443,7 @@ revoke all on function ninh_xa_internal.can_view_deadline(uuid) from public, ano
 revoke all on function ninh_xa_internal.can_view_event(uuid,uuid) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_public_update(uuid,uuid) from public, anon, authenticated;
 grant execute on function ninh_xa_internal.can_view_assignment(uuid) to authenticated;
-grant execute on function ninh_xa_internal.can_view_task(uuid,uuid) to authenticated;
+grant execute on function ninh_xa_internal.can_view_task(uuid,text) to authenticated;
 grant execute on function ninh_xa_internal.can_view_transfer(uuid) to authenticated;
 grant execute on function ninh_xa_internal.can_view_outcome(uuid,uuid) to authenticated;
 grant execute on function ninh_xa_internal.can_view_review(uuid,uuid) to authenticated;
@@ -482,7 +545,7 @@ using (ninh_xa_internal.can_view_assignment(assignee_id));
 
 create policy workflow_tasks_read_scope on public.report_tasks
 for select to authenticated
-using (ninh_xa_internal.can_view_task(assignee_id, created_by));
+using (ninh_xa_internal.can_view_task(assignee_id, task_type));
 
 create policy workflow_transfers_read_scope on public.report_transfers
 for select to authenticated

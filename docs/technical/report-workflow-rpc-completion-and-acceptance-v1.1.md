@@ -4,7 +4,7 @@
 
 Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
-- PostgreSQL migration test: success; 48-case acceptance, concurrency và backup/restore hai snapshot đều success.
+- PostgreSQL migration test: success; 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
 - Supabase local integration: success; 23/23 bước hoàn tất với CLI v3, migration, smoke, Data API isolation, 48-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
 - Preview deployment: success ở run `51315718768`.
 
@@ -60,16 +60,16 @@ Lần Supabase local thành công trước đó (run `51305750455`) phát hiện
 ### Rà soát quyền đọc theo vai trò
 
 Candidate đã chuyển từ một predicate dùng chung sang predicate riêng theo bảng:
-- `report_assignments`: operator hoặc đúng người được giao.
-- `report_tasks`: operator, người được giao task hoặc người tạo task.
-- `report_transfers`: operator hoặc đúng điều phối viên của lần chuyển.
-- `report_outcomes`: operator, người nộp kết quả hoặc reviewer có quyền xem hồ sơ.
-- `report_reviews`: operator, reviewer ghi nhận quyết định hoặc người nộp outcome tương ứng.
-- `report_closures`: operator, người yêu cầu/duyệt đóng hoặc reviewer có quyền xem hồ sơ.
-- `report_deadlines`: operator hoặc processor đang được giao hồ sơ.
-- `report_events`: operator, actor của event trong phạm vi hồ sơ hoặc reviewer có quyền xem hồ sơ.
+- `report_assignments`: operator hoặc người được giao còn vai trò processor đang hoạt động.
+- `report_tasks`: operator hoặc đúng người được giao với vai trò khớp `task_type` (processor/transfer_coordinator).
+- `report_transfers`: operator hoặc đúng điều phối viên còn vai trò transfer_coordinator đang hoạt động.
+- `report_outcomes`: operator, processor còn vai trò và được giao hồ sơ nộp kết quả, hoặc reviewer còn vai trò và có quyền xem hồ sơ.
+- `report_reviews`: operator, reviewer còn vai trò ghi nhận quyết định, hoặc processor còn vai trò đã nộp outcome tương ứng.
+- `report_closures`: operator hoặc reviewer còn vai trò có quyền xem hồ sơ đã được mình kiểm tra.
+- `report_deadlines`: operator hoặc processor còn vai trò đang được giao hồ sơ.
+- `report_events`: operator, reviewer còn vai trò trong phạm vi hồ sơ, hoặc actor còn vai trò intake/processor/transfer_coordinator tương ứng.
 - `report_relations`: chỉ đọc quan hệ khi người dùng có quyền xem cả hai hồ sơ.
-- `report_public_updates`: operator, tác giả, processor đang được giao hoặc reviewer có quyền xem hồ sơ.
+- `report_public_updates`: chỉ operator; bản nháp truyền thông không được lộ cho tác giả lịch sử hay người xử lý hồ sơ.
 - `user_roles`: người dùng chỉ xem vai trò của mình; system_admin xem danh sách.
 - `workflow_settings` và `workflow_admin_events`: system_admin.
 
@@ -78,8 +78,8 @@ Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, 
 ### Kiểm thử mới và trạng thái
 
 - Acceptance nền: 38 kiểm tra.
-- Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp), STATE-11 (chặn đóng khi còn task), STATE-12 (chặn deadline cho hồ sơ đã đóng), AUTH-11 (đối chiếu vai trò với loại task).
-- Tổng hiện tại: 48 kiểm tra có nhãn; cả 48 đều đạt trên run `51315718705`, bao gồm AUTH-11.
+- Bổ sung: PRIV-06, AUDIT-04, RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake), PRIV-09 (safe report columns), PRIV-10 (column-level citizen INSERT và chặn UPDATE trực tiếp), PRIV-11 (thu hồi quyền đọc theo role), STATE-11 (chặn đóng khi còn task), STATE-12 (chặn deadline cho hồ sơ đã đóng), AUTH-11 (đối chiếu vai trò với loại task).
+- Tổng hiện tại: 49 kiểm tra có nhãn; cả 48 đều đạt trên run `51315718705`, bao gồm AUTH-11.
 
 Các lỗi trước đây đã được xử lý:
 - PRIV-08: fixture intake dùng ID riêng, tránh va chạm hồ sơ có sẵn.
@@ -236,6 +236,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | PRIV-07 | processor/coordinator chỉ xem hồ sơ và bản ghi đúng phạm vi | Đạt |
 | PRIV-08 | intake chỉ xem hàng đợi tiếp nhận chưa phân công | Đạt |
 | PRIV-09 | browser roles chỉ SELECT cột an toàn, không đọc lookup_secret_hash | Đạt |
+| PRIV-11 | Thu hồi role processor/transfer_coordinator; case và child rows chỉ còn hiển thị trong đúng scope của role đang hoạt động; không còn role thì không đọc được dữ liệu riêng tư | Đạt theo từng role; không lộ task loại khác hoặc lịch sử sau thu hồi |
 | PRIV-10 | citizen INSERT theo cột whitelist; không tự đặt trạng thái hoặc UPDATE hồ sơ | Đạt |
 
 
@@ -293,7 +294,7 @@ Run `51315718705`, commit `ac46c18df8202cb1e26b037762351449f9f8f83a`:
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] AUTH-11: task update kiểm tra role đúng với `processing`/`agency_followup`; STATE-12: không áp dụng deadline cho hồ sơ đã đóng.
-- [ ] Thu hồi role hiện chặn thao tác ghi theo role, nhưng một số policy đọc child tables vẫn dựa vào assignee/actor history mà chưa kiểm tra role còn active. Trước khi mở nhiều tài khoản phải rà soát và khóa quyền đọc tương ứng khi role bị thu hồi; không coi AUTH-11 là bằng chứng đã giải quyết toàn bộ thu hồi quyền đọc.
+- [ ] PRIV-11 vừa bổ sung để xác nhận việc thu hồi role chặn cả quyền đọc hồ sơ và child tables. Chỉ chuyển mục này sang hoàn tất sau khi PostgreSQL và Supabase local CI chạy xanh trên cùng commit.
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
 - [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.

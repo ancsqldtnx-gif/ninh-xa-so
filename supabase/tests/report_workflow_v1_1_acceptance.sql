@@ -856,4 +856,172 @@ end
 $priv10_direct_update$;
 reset role;
 
-select 'workflow V1.1 extended 48-case acceptance tests passed' as result;
+-- PRIV-11: role revocation immediately removes case and child-row read access.
+insert into auth.users(id)
+values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+on conflict do nothing;
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','processor',true,'11111111-1111-4111-8111-111111111111'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','transfer_coordinator',true,'11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+insert into public.reports(
+  id,report_code,category,description,location_text,lookup_secret_hash,workflow_status
+) values (
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1','NXS-8888888896','Khác',
+  'Hồ sơ giả lập kiểm thử thu hồi quyền đọc.','Khu vực kiểm thử PRIV-11',repeat('b',64),'in_progress'
+);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_assign_report(
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','PRIV-11 test assignment'
+);
+select public.workflow_create_transfer(
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Cơ quan kiểm thử PRIV-11'
+);
+select public.workflow_create_task(
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  'processing','Nhiệm vụ xử lý PRIV-11'
+);
+select public.workflow_create_task(
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  'agency_followup','Nhiệm vụ theo dõi cơ quan PRIV-11'
+);
+select public.workflow_create_public_update(
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'Bản tin dự thảo nội bộ PRIV-11'
+);
+reset role;
+
+with new_outcome as (
+  insert into public.report_outcomes(report_id,submitted_by,outcome_text)
+  values (
+    'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    'Kết quả giả lập để kiểm tra quyền đọc.'
+  )
+  returning id,report_id
+)
+insert into public.report_reviews(report_id,outcome_id,reviewer_id,decision,review_note)
+select report_id,id,'11111111-1111-4111-8111-111111111111','returned','Ý kiến kiểm tra giả lập.'
+from new_outcome;
+
+insert into public.report_deadlines(report_id,applied_by,due_at,reason)
+values (
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  '11111111-1111-4111-8111-111111111111',
+  now()+interval '2 days','Deadline giả lập PRIV-11'
+);
+insert into public.report_events(report_id,actor_id,event_type,details)
+values (
+  'b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1',
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  'priv11_actor_event','{}'::jsonb
+);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+do $priv11_both_roles$
+begin
+  if not exists(select 1 from public.reports where id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or not exists(select 1 from public.report_assignments where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_tasks where task_type='processing' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_tasks where task_type='agency_followup' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_reviews v join public.report_outcomes o on o.id=v.outcome_id
+      where o.submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or not exists(select 1 from public.report_events where event_type='priv11_actor_event')
+    or exists(select 1 from public.report_public_updates where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1') then
+    raise exception 'PRIV-11 failed: active task roles do not have the expected bounded visibility';
+  end if;
+end
+$priv11_both_roles$;
+reset role;
+
+update public.user_roles set is_active=false
+where user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' and role_key='transfer_coordinator';
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+do $priv11_processor_only$
+begin
+  if not exists(select 1 from public.reports where id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or not exists(select 1 from public.report_assignments where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_tasks where task_type='processing' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_tasks where task_type='agency_followup' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_reviews v join public.report_outcomes o on o.id=v.outcome_id
+      where o.submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or not exists(select 1 from public.report_events where event_type='priv11_actor_event') then
+    raise exception 'PRIV-11 failed: processor-only visibility scope is incorrect';
+  end if;
+end
+$priv11_processor_only$;
+reset role;
+
+update public.user_roles set is_active=true
+where user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' and role_key='transfer_coordinator';
+update public.user_roles set is_active=false
+where user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' and role_key='processor';
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+do $priv11_coordinator_only$
+begin
+  if not exists(select 1 from public.reports where id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or exists(select 1 from public.report_assignments where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_tasks where task_type='processing' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_tasks where task_type='agency_followup' and assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or not exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_reviews v join public.report_outcomes o on o.id=v.outcome_id
+      where o.submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or not exists(select 1 from public.report_events where event_type='priv11_actor_event') then
+    raise exception 'PRIV-11 failed: coordinator-only visibility scope is incorrect';
+  end if;
+end
+$priv11_coordinator_only$;
+reset role;
+
+update public.user_roles set is_active=false
+where user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' and role_key='transfer_coordinator';
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+do $priv11_no_active_roles$
+begin
+  if exists(select 1 from public.reports where id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or exists(select 1 from public.report_assignments where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_tasks where assignee_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_transfers where coordinator_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_outcomes where submitted_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_reviews where reviewer_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
+    or exists(select 1 from public.report_deadlines where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1')
+    or exists(select 1 from public.report_events where event_type='priv11_actor_event')
+    or exists(select 1 from public.report_public_updates where report_id='b1b1b1b1-b1b1-41b1-81b1-b1b1b1b1b1b1') then
+    raise exception 'PRIV-11 failed: a user without active workflow roles retained private case data access';
+  end if;
+end
+$priv11_no_active_roles$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $priv11_no_mutation$
+begin
+  if not exists(select 1 from public.report_tasks where title='Nhiệm vụ xử lý PRIV-11' and status='open')
+    or not exists(select 1 from public.report_tasks where title='Nhiệm vụ theo dõi cơ quan PRIV-11' and status='open') then
+    raise exception 'PRIV-11 failed: role revocation test unexpectedly mutated task state';
+  end if;
+end
+$priv11_no_mutation$;
+reset role;
+
+select 'workflow V1.1 extended 49-case acceptance tests passed' as result;
