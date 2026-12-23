@@ -1383,6 +1383,10 @@ begin
     raise exception 'Legacy report requires manual workflow classification before applying a deadline'
       using errcode = '22023';
   end if;
+  if v_workflow_status in ('closed','rejected') then
+    raise exception 'Cannot apply a deadline to a closed or rejected report'
+      using errcode = '22023';
+  end if;
   if p_due_at is null or p_due_at <= now() then
     raise exception 'Deadline must be in the future' using errcode = '22023';
   end if;
