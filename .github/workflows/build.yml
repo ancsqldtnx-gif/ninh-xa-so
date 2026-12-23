@@ -7,7 +7,7 @@ on:
     branches: [main, "dev/**"]
 
 concurrency:
-  group: ninh-xa-so-${{ github.ref }}
+  group: ninh-xa-so-${{ github.ref }}-ci-v2
   cancel-in-progress: true
 
 permissions:
