@@ -1288,3 +1288,50 @@ footer{font-size:12px}
     drop-shadow(0 0 19px #f5c65c45)
     drop-shadow(0 0 34px #f5c65c22);
 }
+
+
+/* Solar-eclipse inspired corona: restrained, diffuse gold around the smallest
+   circle, with one softly brighter arc continuing to travel around it. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      #f5c65c0b 0deg,
+      #ffe4a01a 34deg,
+      #f5c65c0c 78deg,
+      #f5c65c18 126deg,
+      #ffe5a025 168deg,
+      #f5c65c0c 214deg,
+      #f5c65c17 266deg,
+      #ffe5a02a 310deg,
+      #f5c65c0b 360deg
+    ),
+    radial-gradient(
+      farthest-side,
+      transparent calc(100% - 15px),
+      #f5c65c10 calc(100% - 12px),
+      #ffd36b24 calc(100% - 8px),
+      #f5c65c10 calc(100% - 4px),
+      transparent 100%
+    );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 8px),
+    #000 calc(100% - 3px),
+    transparent 100%
+  );
+  opacity:.72;
+  filter:
+    blur(6px)
+    drop-shadow(0 0 7px #ffd36b55)
+    drop-shadow(0 0 16px #f5c65c32)
+    drop-shadow(0 0 27px #f5c65c18);
+}
