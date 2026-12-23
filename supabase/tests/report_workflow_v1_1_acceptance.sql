@@ -274,6 +274,11 @@ select public.workflow_assign_report(
   'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   '22222222-2222-4222-8222-222222222222','Prepare outcome/review state tests'
 );
+select public.workflow_create_task(
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  '22222222-2222-4222-8222-222222222222',
+  'processing','Complete assigned field work',null,now()+interval '1 day'
+);
 reset role;
 
 -- STATE-02/03/04 and AUTH-08: stale outcome review, non-positive closure, distinct actor setting.
@@ -335,6 +340,36 @@ select public.workflow_review_outcome(
   'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   (select id from public.report_outcomes where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' order by created_at desc,id desc limit 1),
   'approved','Latest outcome approved'
+);
+do $state11$
+declare v_review uuid;
+begin
+  select id into v_review from public.report_reviews
+  where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+    and decision='approved'
+  order by reviewed_at desc,id desc limit 1;
+  begin
+    perform public.workflow_approve_closure(
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd',v_review,
+      'Cannot close while the assigned processing task is still open'
+    );
+    raise exception 'STATE-11 failed: report closed with an unfinished task';
+  exception when check_violation then null;
+  end;
+  if exists(select 1 from public.report_closures
+    where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') then
+    raise exception 'STATE-11 failed: closure row was written despite unfinished task';
+  end if;
+end
+$state11$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_update_task(
+  (select id from public.report_tasks
+   where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd' and status='open'
+   order by created_at desc,id desc limit 1),
+  'completed','Processing work completed before closure'
 );
 reset role;
 update public.workflow_settings set setting_value='true'::jsonb,updated_at=now()
@@ -730,4 +765,4 @@ end
 $priv10_direct_update$;
 reset role;
 
-select 'workflow V1.1 extended 45-case acceptance tests passed' as result;
+select 'workflow V1.1 extended 46-case acceptance tests passed' as result;
