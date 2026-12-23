@@ -299,11 +299,15 @@ create policy workflow_settings_read_admin on public.workflow_settings
 for select to authenticated
 using (ninh_xa_internal.has_workflow_role('system_admin'));
 
--- Workflow users can read the case row only within their assigned business scope.
--- Existing admin_members policy remains additive for legacy administrators.
+-- Consolidate legacy admin_members and workflow-role reads into one permissive policy.
+-- The restrictive fence above independently enforces the same upper bound.
+drop policy if exists "admins can read reports" on public.reports;
 create policy reports_workflow_read_scope on public.reports
 for select to authenticated
-using (ninh_xa_internal.can_view_workflow_report(id));
+using (
+  ninh_xa_internal.current_user_is_admin()
+  or ninh_xa_internal.can_view_workflow_report(id)
+);
 
 create policy workflow_assignments_read_scope on public.report_assignments
 for select to authenticated
