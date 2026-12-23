@@ -489,6 +489,7 @@ select public.workflow_apply_deadline(
   now()+interval '24 hours','Initial policy application'
 ) as deadline_id \gset
 -- STATE-12: a closed report cannot receive a new deadline.
+select set_config('test.workflow_policy_id', :'policy_id', false);
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 do $state12$
 declare v_before integer;
@@ -497,7 +498,7 @@ begin
   where report_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
   begin
     perform public.workflow_apply_deadline(
-      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', :'policy_id',
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', current_setting('test.workflow_policy_id')::uuid,
       now()+interval '24 hours','Must not add a deadline to a closed case'
     );
     raise exception 'STATE-12 failed: deadline applied to closed report';
