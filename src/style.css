@@ -1932,3 +1932,76 @@ footer{font-size:12px}
     opacity:.55;
   }
 }
+
+
+/* Volumetric Light: soft golden light shafts and atmospheric scattering,
+   confined to the smallest-circle overlay. Preserve circle geometry and NX. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:-3%;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      transparent 0 48%,
+      #ffd36b0b 57%,
+      #ffd36b18 68%,
+      transparent 82%),
+    conic-gradient(from 8deg,
+      transparent 0deg 12deg,
+      #ffe7a010 20deg,
+      #ffd36b22 29deg,
+      transparent 43deg 68deg,
+      #ffe7a00c 76deg,
+      #ffd36b1c 88deg,
+      transparent 104deg 151deg,
+      #ffe7a00c 160deg,
+      #ffd36b20 174deg,
+      transparent 190deg 226deg,
+      #ffe7a010 236deg,
+      #ffd36b1a 249deg,
+      transparent 266deg 309deg,
+      #ffe7a00c 319deg,
+      #ffd36b20 333deg,
+      transparent 348deg 360deg);
+  -webkit-mask:radial-gradient(ellipse at center,
+    transparent 0 37%,
+    #000 56%,
+    #000 82%,
+    transparent 100%);
+  mask:radial-gradient(ellipse at center,
+    transparent 0 37%,
+    #000 56%,
+    #000 82%,
+    transparent 100%);
+  filter:blur(11px)
+    drop-shadow(0 0 9px #ffd36b38)
+    drop-shadow(0 0 24px #ffc95a20);
+  mix-blend-mode:screen;
+  opacity:.52;
+  transform:rotate(0deg) scale(1);
+  transform-origin:center;
+  animation:nx-volumetric-light-drift 28s linear infinite,
+    nx-volumetric-light-breathe 3.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes nx-volumetric-light-drift{
+  from{transform:rotate(0deg) scale(1)}
+  to{transform:rotate(360deg) scale(1)}
+}
+@keyframes nx-volumetric-light-breathe{
+  0%,100%{opacity:.38;filter:blur(12px) drop-shadow(0 0 7px #ffd36b28) drop-shadow(0 0 19px #ffc95a18)}
+  50%{opacity:.62;filter:blur(9px) drop-shadow(0 0 11px #ffe7a050) drop-shadow(0 0 28px #ffd36b28)}
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    filter:blur(9px) drop-shadow(0 0 7px #ffd36b28) drop-shadow(0 0 18px #ffc95a18);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-orbit::after{
+    animation:none!important;
+    opacity:.48;
+  }
+}
