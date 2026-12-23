@@ -86,3 +86,12 @@
 @media(max-width:560px){.workflow-system-tabs{grid-template-columns:1fr}}
 
 /* Primary management areas reveal only their own secondary navigation. */
+
+/* Primary navigation icons and grouped module content. */
+.workflow-primary-tabs button{display:flex;align-items:center;justify-content:center;gap:8px}
+.workflow-primary-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.workflow-feature-groups{display:flex;flex-direction:column;gap:18px}
+.workflow-feature-group{min-width:0}
+.workflow-feature-group h4{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--muted,#64748b)}
+.workflow-feature-group .workflow-feature-grid{margin:0}
+@media(max-width:560px){.workflow-primary-tabs button{flex-direction:column;gap:4px;padding:7px 3px;font-size:11px;line-height:1.25}.workflow-primary-icon{width:17px;height:17px}}
