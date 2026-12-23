@@ -69,6 +69,7 @@ as $$
           when 'respond' then s.role_key in ('leader','coordinator')
           when 'staff' then s.role_key = 'leader'
           when 'read_all' then s.role_key in ('leader','intake','coordinator','reviewer')
+          when 'publish' then s.role_key in ('leader','intake','coordinator','reviewer')
           when 'update' then
             s.role_key in ('leader','intake','coordinator')
             or (s.role_key='assignee' and exists (
@@ -151,6 +152,7 @@ create policy report_events_insert_case_staff on public.report_events
 for insert to authenticated
 with check (
   ninh_xa_internal.can_manage_report('note',report_id)
+  and (visibility='internal' or ninh_xa_internal.can_manage_report('publish',report_id))
   and (actor_id is null or actor_id = (select auth.uid()))
 );
 
