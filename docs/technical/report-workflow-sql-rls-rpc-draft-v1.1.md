@@ -382,10 +382,11 @@ create or replace function ninh_xa_internal.can_view_closure(
   p_report_id uuid, p_requested_by uuid, p_approved_by uuid
 ) returns boolean language sql stable security definer set search_path = ''
 as $fn$
+  -- Reviewers who can see this case (current review queue or their own review history)
+  -- must also be able to inspect the final closure record after the operator approves it.
   select ninh_xa_internal.has_workflow_role('operator')
     or (
       ninh_xa_internal.has_workflow_role('reviewer')
-      and p_requested_by = (select auth.uid())
       and ninh_xa_internal.can_view_workflow_report(p_report_id)
     );
 $fn$;
