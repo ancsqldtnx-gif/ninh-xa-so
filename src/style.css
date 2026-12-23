@@ -1168,12 +1168,12 @@ footer{font-size:12px}
   position:absolute;
   z-index:0;
   top:50%;
-  right:calc(5% - 94px);
-  width:538px;
-  height:538px;
+  right:5%;
+  width:350px;
+  height:350px;
   border-radius:50%;
   pointer-events:none;
-  /* A narrow golden light trail: a bright head with a smoothly fading tail. */
+  /* Gold shadow trail follows the smallest, original 350px circle only. */
   background:conic-gradient(
     from 0deg,
     transparent 0deg 310deg,
@@ -1209,9 +1209,9 @@ footer{font-size:12px}
 }
 @media(max-width:760px){
   .nx-orbit{
-    right:calc(-80px - 94px);
-    width:448px;
-    height:448px;
+    right:-80px;
+    width:260px;
+    height:260px;
   }
 }
 @media(prefers-reduced-motion:reduce){
