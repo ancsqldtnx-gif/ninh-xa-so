@@ -306,6 +306,14 @@ as $fn$
   select
     ninh_xa_internal.has_workflow_role('operator')
     or ninh_xa_internal.has_workflow_role('intake')
+    or (
+      ninh_xa_internal.has_workflow_role('reviewer')
+      and exists (
+        select 1 from public.reports r
+        where r.id = p_report_id
+          and r.workflow_status in ('awaiting_review','awaiting_closure')
+      )
+    )
     or exists (
       select 1 from public.report_assignments a
       where a.report_id = p_report_id and a.assignee_id = (select auth.uid()) and a.is_active
@@ -353,6 +361,21 @@ grant select on public.user_roles, public.workflow_settings, public.report_assig
   public.report_closures, public.deadline_policies, public.report_deadlines,
   public.report_events, public.report_relations, public.report_public_updates
 to authenticated;
+
+-- Extend the existing restrictive reports policy so workflow roles can read only
+-- cases within their assignment/review scope. Legacy admin_members retain full access.
+drop policy if exists "restrict report reads to admins" on public.reports;
+create policy "restrict report reads to admins"
+on public.reports as restrictive for select
+to anon, authenticated
+using (
+  ninh_xa_internal.current_user_is_admin()
+  or ninh_xa_internal.can_view_workflow_report(id)
+);
+
+create policy workflow_reports_read_scope on public.reports
+for select to authenticated
+using (ninh_xa_internal.can_view_workflow_report(id));
 
 create policy workflow_roles_read_self_or_admin on public.user_roles
 for select to authenticated
