@@ -491,13 +491,10 @@ begin
   insert into public.report_relations(report_id, related_report_id, relation_type, created_by)
   values (v_report_id, p_source_report_id, 'related_to', v_actor);
 
+  -- Relation table is the canonical dual-scope-protected record.
+  -- Do not expose the other report ID or relation existence through a per-report event stream.
   insert into public.report_events(report_id, actor_id, event_type, details)
-  values (v_report_id, v_actor, 'related_report_created',
-    jsonb_build_object('source_report_id', p_source_report_id, 'relation_type', 'related_to'));
-
-  insert into public.report_events(report_id, actor_id, event_type, details)
-  values (p_source_report_id, v_actor, 'related_report_linked',
-    jsonb_build_object('related_report_id', v_report_id, 'relation_type', 'related_to'));
+  values (v_report_id, v_actor, 'report_created', '{}'::jsonb);
 
   return query select v_report_id, v_code, v_secret;
 end;
