@@ -83,3 +83,7 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Run workflow V1.1 concurrent assignment and closure tests
+        run: bash supabase/tests/report_workflow_v1_1_concurrency.sh
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
