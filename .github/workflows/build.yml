@@ -145,7 +145,9 @@ jobs:
       - name: Verify explicit one-time administrator bootstrap (isolated local stack)
         run: |
           BOOTSTRAP_ID="cccccccc-cccc-4ccc-8ccc-cccccccccccc"
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "insert into auth.users(id) values ('$BOOTSTRAP_ID'); insert into public.admin_members(user_id) values ('$BOOTSTRAP_ID');"
+          # The feature smoke test seeded a different synthetic legacy admin; remove that fixture
+          # so the bootstrap script exercises the intended one-and-only-admin precondition.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "delete from public.admin_members; insert into auth.users(id) values ('$BOOTSTRAP_ID'); insert into public.admin_members(user_id) values ('$BOOTSTRAP_ID');"
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
             -v bootstrap_user_id="$BOOTSTRAP_ID" \
             -v bootstrap_reason="CI synthetic first-admin bootstrap test" \
