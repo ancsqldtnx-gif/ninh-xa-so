@@ -80,7 +80,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
 
       <div className="workflow-admin-main">
         <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
-          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => setPrimary('overview')}>Tổng quan điều hành</button>
+          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => setPrimary('overview')}>Tổng quan</button>
           <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => setPrimary('inbox')}>Hộp thư phản ánh</button>
           <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => setPrimary('system')}>Quản trị hệ thống</button>
         </nav>
