@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><clipPath id="icon-shape"><rect x="0" y="0" width="1024" height="1024" rx="220" ry="220"/></clipPath></defs>
+  <g clip-path="url(#icon-shape)">
+    <image href="/images/ninh-xa-logo.JPG" x="-179" y="-179" width="1382" height="1382" preserveAspectRatio="none"/>
+  </g>
+</svg>
