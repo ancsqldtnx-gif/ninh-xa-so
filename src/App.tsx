@@ -469,6 +469,7 @@ export default function App() {
     </div>}
     <main>
       <section className="hero hero-slogan hero-slogan-clean" aria-labelledby="ninh-xa-slogan">
+        <span className="nx-watermark-glow" aria-hidden="true">NX</span>
         <span className="nx-orbit" aria-hidden="true" />
         <div className="hero-copy slogan-copy">
           <p className="eyebrow"><span className="slogan-eyebrow-dot" /> HỆ SINH THÁI CỘNG ĐỒNG SỐ</p>
