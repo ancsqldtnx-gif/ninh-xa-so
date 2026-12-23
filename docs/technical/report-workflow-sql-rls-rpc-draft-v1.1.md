@@ -1119,7 +1119,7 @@ Bản SQL ở mục 3 là implementation draft và có các điểm phải xử 
 - `workflow_submit_outcome` khóa hồ sơ trước khi kiểm tra assignment và chỉ nhận kết quả ở các trạng thái được phép.
 - Thêm RPC tạo task, hoàn thành task, thay deadline policy, tạo/công bố public update, liên kết hồ sơ mới; hiện chưa được bao phủ hết.
 - Thêm RPC system_admin quản lý role/policy và kiểm tra không thể tự nâng quyền qua bảng trực tiếp.
-- Thêm trigger hoặc RPC kiểm soát append-only đối với `report_events`, `report_reviews`, `report_closures`; quyền SELECT không đủ để chống người có DB owner sửa trực tiếp.
+- Candidate V1.1 đã thêm trigger append-only cho `report_events`, `report_reviews`, `report_closures` và `workflow_admin_events`; kiểm thử CI xác nhận không thể UPDATE/DELETE lịch sử, kể cả khi gọi trực tiếp dưới DB owner.
 - Cần rà soát kỹ sự tương thích của quyền SELECT trên `reports` cũ: migration gốc đang cấp SELECT cho authenticated và restrictive policy admin-members. Không tự ý thay chính sách đó khi chưa có kế hoạch đồng bộ giao diện.
 - Cần kiểm tra role/owner thực tế của các function, schema exposure, grants, extension `pgcrypto/gen_random_uuid`, PostgREST schema cache, và quyền EXECUTE mặc định của function mới.
 - Thiết kế `report_relations` cần phân biệt “mở lại cùng hồ sơ” (event) với “tạo hồ sơ mới liên quan hồ sơ cũ” (relation giữa hai report khác nhau).

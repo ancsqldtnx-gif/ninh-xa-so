@@ -285,6 +285,7 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 
 - [x] SQL RPC: phân loại hồ sơ legacy, phân công, gửi outcome, review, đóng, mở lại, chuyển cơ quan, task, deadline, public update, lookup whitelist, role management và hồ sơ liên quan.
 - [x] Security hardening: SECURITY DEFINER nội bộ có search_path rỗng; public wrappers SECURITY INVOKER; ACL theo whitelist; schema nội bộ không expose qua Data API.
+- [x] Nhật ký quản trị `workflow_admin_events` được bảo vệ append-only bằng trigger; kiểm thử không thể UPDATE/DELETE kể cả trong ngữ cảnh DB owner của fixture CI.
 - [x] RLS riêng theo bảng; quan hệ hồ sơ chỉ đọc khi có quyền xem cả hai đầu.
 - [x] Event payload giảm thiểu UUID của bảng con/nhân sự; actor_id vẫn giữ để bảo đảm quy trách nhiệm kiểm toán.
 - [x] reports: thu hồi SELECT toàn bảng, chỉ cấp SELECT cột an toàn; không cho browser đọc lookup_secret_hash.

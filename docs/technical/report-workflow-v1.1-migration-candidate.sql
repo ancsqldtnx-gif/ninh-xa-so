@@ -1201,6 +1201,11 @@ create trigger report_closures_no_update_delete
 before update or delete on public.report_closures
 for each row execute function ninh_xa_internal.reject_workflow_history_mutation();
 
+drop trigger if exists workflow_admin_events_no_update_delete on public.workflow_admin_events;
+create trigger workflow_admin_events_no_update_delete
+before update or delete on public.workflow_admin_events
+for each row execute function ninh_xa_internal.reject_workflow_history_mutation();
+
 -- Role changes are only available to an already bootstrapped system_admin.
 -- This function cannot bootstrap the first system_admin or let a caller self-promote.
 create or replace function ninh_xa_internal.workflow_admin_set_user_role(

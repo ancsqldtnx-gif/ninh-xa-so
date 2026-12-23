@@ -549,6 +549,40 @@ end
 $audit02_03$;
 reset role;
 
+-- AUDIT-02/03: the privileged administrative audit stream is append-only too.
+do $audit_admin_events$
+declare v_event_id uuid;
+begin
+  insert into public.workflow_admin_events(
+    actor_id,subject_user_id,event_type,role_key,reason
+  ) values (
+    '44444444-4444-4444-8444-444444444444',
+    '55555555-5555-4555-8555-555555555555',
+    'role_activated','processor','Synthetic immutable-audit test row'
+  ) returning id into v_event_id;
+
+  begin
+    update public.workflow_admin_events
+    set reason='tampered' where id=v_event_id;
+    raise exception 'AUDIT-02/03 failed: administrative audit update succeeded';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    delete from public.workflow_admin_events where id=v_event_id;
+    raise exception 'AUDIT-02/03 failed: administrative audit delete succeeded';
+  exception when insufficient_privilege then null;
+  end;
+
+  if not exists (
+    select 1 from public.workflow_admin_events
+    where id=v_event_id and reason='Synthetic immutable-audit test row'
+  ) then
+    raise exception 'AUDIT-02/03 failed: administrative audit row changed or disappeared';
+  end if;
+end
+$audit_admin_events$;
+
 -- PRIV-01/05: public lookup return type is an explicit whitelist; no underlying internal table reads.
 do $priv01_05$
 declare
