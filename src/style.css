@@ -1449,3 +1449,85 @@ footer{font-size:12px}
       drop-shadow(0 0 35px #f5c65c30);
   }
 }
+
+
+/* Dedicated blurred gold cast shadow behind the NX watermark glyph.
+   Keep the original ::after glyph, its typography and the slogan layout intact. */
+.hero.hero-slogan-clean .nx-watermark-glow{
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:2%;
+  width:max-content;
+  min-width:max-content;
+  white-space:nowrap;
+  transform:translateY(-53%);
+  color:#35577f;
+  font-size:clamp(192px,24vw,315px);
+  line-height:1;
+  font-weight:900;
+  letter-spacing:-.08em;
+  pointer-events:none;
+  user-select:none;
+  opacity:.98;
+  text-shadow:
+    0 0 9px #ffd36b9a,
+    0 0 22px #ffc95a82,
+    0 0 42px #f5c65c58,
+    0 0 66px #f5c65c30;
+  filter:
+    blur(1.5px)
+    drop-shadow(0 0 10px #ffd36b88)
+    drop-shadow(0 0 25px #ffc95a70)
+    drop-shadow(0 0 48px #f5c65c45);
+  animation:nx-gold-shadow-layer-pulse 3.8s ease-in-out infinite;
+}
+.hero.hero-slogan-clean::after{
+  z-index:2;
+  text-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.hero.hero-slogan-clean .hero-copy{z-index:3}
+@keyframes nx-gold-shadow-layer-pulse{
+  0%,100%{
+    opacity:.78;
+    text-shadow:
+      0 0 7px #ffd36b78,
+      0 0 18px #ffc95a60,
+      0 0 36px #f5c65c40,
+      0 0 56px #f5c65c22;
+    filter:
+      blur(1.8px)
+      drop-shadow(0 0 8px #ffd36b78)
+      drop-shadow(0 0 20px #ffc95a58)
+      drop-shadow(0 0 40px #f5c65c35);
+  }
+  50%{
+    opacity:1;
+    text-shadow:
+      0 0 12px #fff0b8d0,
+      0 0 28px #ffe080b8,
+      0 0 52px #ffc24788,
+      0 0 78px #f5c65c50;
+    filter:
+      blur(1.2px)
+      drop-shadow(0 0 13px #fff0b8c8)
+      drop-shadow(0 0 30px #ffd36ba8)
+      drop-shadow(0 0 58px #ffc95a70);
+  }
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    right:10px;
+    font-size:145px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hero.hero-slogan-clean .nx-watermark-glow{
+    animation:none!important;
+    opacity:.9;
+    text-shadow:0 0 9px #ffd36b90,0 0 22px #ffc95a70,0 0 42px #f5c65c48;
+    filter:blur(1.5px) drop-shadow(0 0 10px #ffd36b88) drop-shadow(0 0 24px #ffc95a68);
+  }
+}
