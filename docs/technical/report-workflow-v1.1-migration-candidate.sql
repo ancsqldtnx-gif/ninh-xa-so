@@ -900,8 +900,6 @@ grant execute on function public.workflow_apply_deadline(uuid,uuid,timestamptz,t
 -- Related-report creation is included below. The citizen's initial submit flow still uses its
 -- legacy browser-generated code/secret until a separately approved compatibility migration.
 
-begin;
-
 -- Administrative audit is separate because report_events requires a report_id.
 create table public.workflow_admin_events (
   id uuid primary key default gen_random_uuid(),
