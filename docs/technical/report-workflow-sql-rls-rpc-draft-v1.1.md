@@ -741,13 +741,18 @@ Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đo�
 - Đo truy vấn dashboard với dữ liệu mô phỏng tăng dần.
 - Lập quy trình rollback: DDL additive không đồng nghĩa rollback tự động an toàn; rollback chỉ sau khi ngừng ghi workflow và có bản backup xác nhận.
 
-## 7. Trạng thái thực hiện
+## 7. Tài liệu bổ sung và phạm vi còn lại
+
+Đặc tả RPC bổ sung, quy tắc nhật ký, yêu cầu bảo mật và ma trận nghiệm thu chi tiết được ghi tại `docs/technical/report-workflow-rpc-completion-and-acceptance-v1.1.md`. Tài liệu bổ sung là hợp đồng thiết kế, không phải SQL đã implement.
+
+## 8. Trạng thái thực hiện
 
 - [x] Đã xác minh migration nguồn hiện tại trong repo Preview.
 - [x] Đã đối chiếu tài liệu Supabase về RLS, quyền và function security.
 - [x] Đã phác thảo cấu trúc, quyền đọc theo phạm vi và RPC giao dịch.
 - [x] Đã sửa các lỗi logic hiển nhiên phát hiện trong lần rà soát đầu (reopen self-link, thiếu execute grant cho helper RLS, thiếu kiểm tra trạng thái/outcome mới nhất ở review/approve, quyền operator cập nhật transfer).
-- [ ] Vẫn còn các RPC chưa được bao phủ (task, public update, quản lý role/policy, liên kết hồ sơ mới) và cần review độc lập trước khi coi là hoàn chỉnh.
+- [x] Đã lập đặc tả nghiệp vụ/RPC cho task, public update, quản lý role/policy, liên kết hồ sơ mới và bộ test chấp nhận trong tài liệu bổ sung.
+- [ ] Các RPC bổ sung vẫn chưa được implement thành SQL; cần code, peer-review và test trên DB biệt lập trước khi coi là hoàn chỉnh.
 - [ ] Chưa chạy parser/linter hoặc migration trên database biệt lập.
 - [ ] Chưa chạy Supabase advisors cho schema thay đổi (không có thay đổi schema).
 - [ ] Chưa gán vai trò cho tài khoản điều hành.
