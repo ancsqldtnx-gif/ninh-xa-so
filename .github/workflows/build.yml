@@ -97,8 +97,8 @@ jobs:
           base = int(sys.argv[2])
           if path.endswith(".jsonc"):
               raw = open(path, encoding="utf-8").read()
-              raw = re.sub(r"(?m)^\\s*//[^\\n]*$", "", raw)
-              raw = re.sub(r",\\s*([}\\]])", r"\\1", raw)
+              raw = re.sub(r"(?m)^\s*//[^\n]*$", "", raw)
+              raw = re.sub(r",\s*([}\]])", r"\1", raw)
               config = json.loads(raw)
               config["api"]["port"] = base
               config["db"]["port"] = base + 1
@@ -110,7 +110,7 @@ jobs:
               config["edge_runtime"]["inspector_port"] = base + 7
               with open(path, "w", encoding="utf-8") as stream:
                   json.dump(config, stream, indent=2)
-                  stream.write("\\n")
+                  stream.write("\n")
           else:
               ports = {
                   "api": {"port": base},
@@ -125,13 +125,13 @@ jobs:
               changed = set()
               output = []
               for line in open(path, encoding="utf-8"):
-                  match = re.match(r"\\s*\\[([^]]+)\\]\\s*$", line)
+                  match = re.match(r"\s*\[([^]]+)\]\s*$", line)
                   if match:
                       section = match.group(1)
                   if section in ports:
                       for key, value in ports[section].items():
-                          if re.match(rf"\\s*{re.escape(key)}\\s*=", line):
-                              line = re.sub(r"(=\\s*)[^#\\n]+", rf"\\g<1>{value}", line, count=1)
+                          if re.match(rf"\s*{re.escape(key)}\s*=", line):
+                              line = re.sub(r"(=\s*)[^#\n]+", rf"\g<1>{value}", line, count=1)
                               changed.add((section, key))
                               break
                   output.append(line)
