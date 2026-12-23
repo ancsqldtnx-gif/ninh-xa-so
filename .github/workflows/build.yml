@@ -53,6 +53,13 @@ jobs:
       - name: Initialize isolated local Supabase project
         run: |
           supabase init
+          echo "Supabase Data API exposed schemas:"
+          sed -n '/^\[api\]/,/^\[/p' supabase/config.toml
+          if sed -n '/^\[api\]/,/^\[/p' supabase/config.toml | grep -q 'ninh_xa_internal'; then
+            echo "ninh_xa_internal must never be exposed through the Data API"
+            exit 1
+          fi
+          grep -Eq '^schemas = \["public", "graphql_public"\]' <(sed -n '/^\[api\]/,/^\[/p' supabase/config.toml)
           mkdir -p /tmp/nx-migrations
           mv supabase/migrations/*.sql /tmp/nx-migrations/
       - name: Start isolated Supabase local stack
@@ -87,6 +94,25 @@ jobs:
         run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
       - name: Apply CLI-generated workflow migration to local Supabase
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$WORKFLOW_MIGRATION_FILE"
+      - name: Verify internal schema is not exposed through the Data API
+        shell: bash
+        run: |
+          set -euo pipefail
+          API_URL="$(supabase status -o env | sed -n 's/^API_URL=//p' | tr -d '"')"
+          ANON_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
+          test -n "$API_URL"
+          test -n "$ANON_KEY"
+          CODE="$(curl -sS -o /tmp/nx-internal-schema-response.json -w '%{http_code}' \
+            "$API_URL/rest/v1/" \
+            -H "apikey: $ANON_KEY" \
+            -H "Authorization: Bearer $ANON_KEY" \
+            -H "Accept-Profile: ninh_xa_internal")"
+          if [ "$CODE" = "200" ]; then
+            echo "ninh_xa_internal was unexpectedly exposed through PostgREST"
+            cat /tmp/nx-internal-schema-response.json
+            exit 1
+          fi
+          grep -q 'PGRST106' /tmp/nx-internal-schema-response.json
       - name: Run workflow smoke and 38-case acceptance tests
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
