@@ -573,14 +573,12 @@ begin
   if exists(select 1 from public.report_transfers) then
     raise exception 'PRIV-07 failed: coordinator can see another coordinator transfer';
   end if;
+  -- This fixture account also holds reviewer; review-queue rows/events are intentionally visible.
+  -- It must not inherit processor assignment/task/deadline access or another coordinator's transfers.
   if exists(select 1 from public.report_assignments)
      or exists(select 1 from public.report_tasks)
-     or exists(select 1 from public.report_outcomes)
-     or exists(select 1 from public.report_reviews)
-     or exists(select 1 from public.report_closures)
-     or exists(select 1 from public.report_deadlines)
-     or exists(select 1 from public.report_events) then
-    raise exception 'PRIV-07 failed: transfer coordinator can see unrelated workflow records';
+     or exists(select 1 from public.report_deadlines) then
+    raise exception 'PRIV-07 failed: reviewer/coordinator can see processor-only assignment/task/deadline rows';
   end if;
 end
 $priv07_coordinator$;
