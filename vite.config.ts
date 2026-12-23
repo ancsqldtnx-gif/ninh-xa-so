@@ -2,21 +2,6 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const versionedAssetUrls = {
-  name: 'versioned-asset-urls',
-  transformIndexHtml: {
-    order: 'post' as const,
-    handler(html: string) {
-      // Avoid a stale edge-cached SPA fallback being reused for a hashed JS/CSS URL.
-      const buildId = Date.now().toString(36)
-      return html.replace(
-        /((?:src|href)=["']\/assets\/[^"']+\.(?:js|css))(["'])/g,
-        `$1?v=${buildId}$2`,
-      )
-    },
-  },
-}
-
 export default defineConfig({
   plugins: [
     react(),
@@ -37,6 +22,5 @@ export default defineConfig({
         ]
       }
     }),
-    versionedAssetUrls,
   ],
 })
