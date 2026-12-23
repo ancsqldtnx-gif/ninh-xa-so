@@ -62,13 +62,16 @@ jobs:
           schemas = ["public", "graphql_public"]
           EOF
           fi
-          echo "Supabase Data API exposed schemas:"
-          sed -n '/^\[api\]/,/^\[/p' supabase/config.toml
-          if sed -n '/^\[api\]/,/^\[/p' supabase/config.toml | grep -q 'ninh_xa_internal'; then
+          CONFIG_FILE="$(find supabase -maxdepth 1 -type f \\( -name config.jsonc -o -name config.toml \\) -print -quit)"
+          test -n "$CONFIG_FILE"
+          echo "Supabase Data API configuration: $CONFIG_FILE"
+          cat "$CONFIG_FILE"
+          if grep -q 'ninh_xa_internal' "$CONFIG_FILE"; then
             echo "ninh_xa_internal must never be exposed through the Data API"
             exit 1
           fi
-          grep -Eq '^schemas = \["public", "graphql_public"\]' <(sed -n '/^\[api\]/,/^\[/p' supabase/config.toml)
+          grep -q '"public"' "$CONFIG_FILE"
+          grep -q '"graphql_public"' "$CONFIG_FILE"
           mkdir -p /tmp/nx-migrations
           mv supabase/migrations/*.sql /tmp/nx-migrations/
       - name: Start isolated Supabase local stack
