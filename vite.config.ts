@@ -18,6 +18,7 @@ export default defineConfig({
         scope: '/',
         start_url: '/',
         icons: [
+          { src: '/images/ninh-xa-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: '/images/ninh-xa-logo.JPG', sizes: '2048x2048', type: 'image/jpeg', purpose: 'any' }
         ]
       }
