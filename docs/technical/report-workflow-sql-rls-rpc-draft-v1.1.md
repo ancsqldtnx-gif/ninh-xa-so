@@ -275,6 +275,10 @@ $fn$;
 
 revoke all on function ninh_xa_internal.has_workflow_role(text) from public, anon, authenticated;
 revoke all on function ninh_xa_internal.can_view_workflow_report(uuid) from public, anon, authenticated;
+-- RLS policy expressions execute as the requesting role; grant only these read-only predicates.
+grant usage on schema ninh_xa_internal to authenticated;
+grant execute on function ninh_xa_internal.has_workflow_role(text) to authenticated;
+grant execute on function ninh_xa_internal.can_view_workflow_report(uuid) to authenticated;
 
 -- 5. RLS and least-privilege grants.
 alter table public.user_roles enable row level security;
@@ -416,13 +420,16 @@ as $fn$
 declare v_actor uuid; v_outcome uuid; v_from text;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('processor');
+  perform 1 from public.reports where id=p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   if not exists (select 1 from public.report_assignments
     where report_id=p_report_id and assignee_id=v_actor and is_active) then
     raise exception 'Report is not assigned to current processor' using errcode='42501';
   end if;
-  perform 1 from public.reports where id=p_report_id for update;
-  if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
+  if v_from not in ('in_progress','awaiting_agency','awaiting_citizen') then
+    raise exception 'Report is not ready for an outcome' using errcode='22023';
+  end if;
   insert into public.report_outcomes(report_id,submitted_by,outcome_text,evidence_note)
     values(p_report_id,v_actor,btrim(p_outcome_text),nullif(btrim(p_evidence_note),'')) returning id into v_outcome;
   update public.reports set workflow_status='awaiting_review',updated_at=now() where id=p_report_id;
@@ -445,10 +452,12 @@ begin
   if p_decision not in ('approved','returned') then raise exception 'Invalid review decision' using errcode='22023'; end if;
   perform 1 from public.reports where id=p_report_id for update;
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
-  if not exists (select 1 from public.report_outcomes where id=p_outcome_id and report_id=p_report_id) then
-    raise exception 'Outcome does not belong to report' using errcode='22023';
+  if not exists (select 1 from public.report_outcomes o where o.id=p_outcome_id and o.report_id=p_report_id
+    and o.id=(select o2.id from public.report_outcomes o2 where o2.report_id=p_report_id order by o2.created_at desc limit 1)) then
+    raise exception 'Outcome is not the latest outcome for this report' using errcode='22023';
   end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
+  if v_from <> 'awaiting_review' then raise exception 'Report is not awaiting review' using errcode='22023'; end if;
   insert into public.report_reviews(report_id,outcome_id,reviewer_id,decision,review_note)
     values(p_report_id,p_outcome_id,v_actor,p_decision,nullif(btrim(p_note),'')) returning id into v_review;
   update public.reports set workflow_status=case when p_decision='approved'
@@ -479,6 +488,12 @@ begin
     where id=p_review_id and report_id=p_report_id and decision='approved'
     order by reviewed_at desc limit 1;
   if not found then raise exception 'A positive review is required before closure' using errcode='42501'; end if;
+  if (select workflow_status from public.reports where id=p_report_id) <> 'awaiting_closure' then
+    raise exception 'Report is not awaiting closure or is already closed' using errcode='22023';
+  end if;
+  if exists(select 1 from public.report_closures where report_id=p_report_id) then
+    raise exception 'A closure record already exists; reopen through the designated workflow' using errcode='22023';
+  end if;
   if not exists (select 1 from public.report_outcomes o
     where o.id=v_review.outcome_id and o.report_id=p_report_id
       and o.created_at=(select max(o2.created_at) from public.report_outcomes o2 where o2.report_id=p_report_id)) then
@@ -515,11 +530,7 @@ begin
   if not found then raise exception 'Report not found' using errcode='P0002'; end if;
   select workflow_status into v_from from public.reports where id=p_report_id;
   if v_from <> 'closed' then raise exception 'Only closed reports can be reopened' using errcode='22023'; end if;
-  insert into public.report_relations(report_id,related_report_id,relation_type,created_by)
-    values(p_report_id,p_report_id,'reopened_from',v_actor)
-    on conflict do nothing returning id into v_relation;
-  -- A self-link is intentionally prohibited by table constraint. Reopen is represented by an event,
-  -- not a self-relation. Keep this RPC's return ID as event ID instead.
+  -- Reopening the same case is an event, not a self-relation. Relations are reserved for distinct reports.
   update public.reports set workflow_status='in_progress',updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(p_report_id,v_actor,'report_reopened',v_from,'in_progress',jsonb_build_object('reason',btrim(p_reason)))
@@ -565,7 +576,12 @@ set search_path = ''
 as $fn$
 declare v_actor uuid; v_transfer public.report_transfers%rowtype;
 begin
-  v_actor := ninh_xa_internal.require_workflow_role('transfer_coordinator');
+  v_actor := (select auth.uid());
+  if v_actor is null then raise exception 'Authentication required' using errcode='28000'; end if;
+  if not ninh_xa_internal.has_workflow_role('transfer_coordinator')
+    and not ninh_xa_internal.has_workflow_role('operator') then
+    raise exception 'Insufficient workflow permission' using errcode='42501';
+  end if;
   select * into v_transfer from public.report_transfers where id=p_transfer_id for update;
   if not found then raise exception 'Transfer not found' using errcode='P0002'; end if;
   if v_transfer.coordinator_id <> v_actor
@@ -575,12 +591,21 @@ begin
   if p_status not in ('sent','acknowledged','responded','overdue','cancelled') then
     raise exception 'Invalid transfer status' using errcode='22023';
   end if;
+  if not (
+    (v_transfer.status='draft' and p_status in ('sent','cancelled')) or
+    (v_transfer.status='sent' and p_status in ('acknowledged','overdue','cancelled')) or
+    (v_transfer.status='acknowledged' and p_status in ('responded','overdue','cancelled')) or
+    (v_transfer.status='overdue' and p_status in ('acknowledged','responded','cancelled'))
+  ) then raise exception 'Invalid transfer state transition' using errcode='22023'; end if;
   update public.report_transfers set status=p_status,
     sent_at=case when p_status='sent' then coalesce(sent_at,now()) else sent_at end,
     acknowledged_at=case when p_status='acknowledged' then coalesce(acknowledged_at,now()) else acknowledged_at end,
     response_received_at=case when p_status='responded' then coalesce(response_received_at,now()) else response_received_at end,
     response_summary=coalesce(nullif(btrim(p_response_summary),''),response_summary)
     where id=p_transfer_id;
+  if p_status='responded' then
+    update public.reports set workflow_status='in_progress',updated_at=now() where id=v_transfer.report_id;
+  end if;
   insert into public.report_events(report_id,actor_id,event_type,details)
     values(v_transfer.report_id,v_actor,'transfer_status_changed',
       jsonb_build_object('transfer_id',p_transfer_id,'from',v_transfer.status,'to',p_status));
@@ -635,11 +660,11 @@ commit;
 
 Bản SQL ở mục 3 là implementation draft và có các điểm phải xử lý/kiểm thử tiếp, không được bỏ qua:
 
-- Hàm `workflow_reopen_report` hiện đang thử insert self-relation trái với constraint `report_id <> related_report_id`. Phải bỏ insert đó; chỉ ghi `report_events` cho hành động reopen. Quan hệ `reopened_from` chỉ dùng khi tạo hồ sơ mới liên kết hồ sơ đã đóng.
+- Mở lại cùng hồ sơ được ghi bằng `report_events`; không tạo self-relation. Quan hệ `reopened_from` chỉ dùng khi tạo hồ sơ mới liên kết hồ sơ cũ.
 - `workflow_update_transfer` cho phép coordinator/operator ghi trạng thái nhưng cần bổ sung state transition graph chặt (ví dụ không chuyển ngược responded → sent) và phải cập nhật workflow status khi có phản hồi; không tự đóng.
-- `workflow_review_outcome` phải từ chối review nếu outcome không phải kết quả mới nhất hoặc hồ sơ không ở trạng thái phù hợp.
-- `workflow_approve_closure` phải kiểm tra hồ sơ đang `awaiting_closure`, chưa đóng, review thuộc đúng report và đúng outcome mới nhất; không chỉ dựa vào existence.
-- `workflow_submit_outcome` cần khóa hồ sơ trước khi kiểm tra assignment và chỉ cho phép trạng thái hợp lệ.
+- `workflow_review_outcome` đã kiểm tra outcome mới nhất và trạng thái `awaiting_review`; vẫn cần kiểm thử cạnh tranh hai review đồng thời.
+- `workflow_approve_closure` đã kiểm tra trạng thái chờ đóng, closure hiện hữu và outcome mới nhất; cần kiểm thử kỹ hai yêu cầu phê duyệt đồng thời.
+- `workflow_submit_outcome` khóa hồ sơ trước khi kiểm tra assignment và chỉ nhận kết quả ở các trạng thái được phép.
 - Thêm RPC tạo task, hoàn thành task, thay deadline policy, tạo/công bố public update, liên kết hồ sơ mới; hiện chưa được bao phủ hết.
 - Thêm RPC system_admin quản lý role/policy và kiểm tra không thể tự nâng quyền qua bảng trực tiếp.
 - Thêm trigger hoặc RPC kiểm soát append-only đối với `report_events`, `report_reviews`, `report_closures`; quyền SELECT không đủ để chống người có DB owner sửa trực tiếp.
@@ -691,7 +716,8 @@ Bản SQL ở mục 3 là implementation draft và có các điểm phải xử 
 - [x] Đã xác minh migration nguồn hiện tại trong repo Preview.
 - [x] Đã đối chiếu tài liệu Supabase về RLS, quyền và function security.
 - [x] Đã phác thảo cấu trúc, quyền đọc theo phạm vi và RPC giao dịch.
-- [ ] Chưa hoàn tất sửa các điểm liệt kê tại mục 4.
+- [x] Đã sửa các lỗi logic hiển nhiên phát hiện trong lần rà soát đầu (reopen self-link, thiếu execute grant cho helper RLS, thiếu kiểm tra trạng thái/outcome mới nhất ở review/approve, quyền operator cập nhật transfer).
+- [ ] Vẫn còn các RPC chưa được bao phủ (task, public update, quản lý role/policy, liên kết hồ sơ mới) và cần review độc lập trước khi coi là hoàn chỉnh.
 - [ ] Chưa chạy parser/linter hoặc migration trên database biệt lập.
 - [ ] Chưa chạy Supabase advisors cho schema thay đổi (không có thay đổi schema).
 - [ ] Chưa gán vai trò cho tài khoản điều hành.
