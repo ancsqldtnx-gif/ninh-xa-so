@@ -1,4 +1,5 @@
 import { useEffect, useRef, type TextareaHTMLAttributes } from 'react'
+import './description-fields.css'
 
 type DescriptionTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>
 
