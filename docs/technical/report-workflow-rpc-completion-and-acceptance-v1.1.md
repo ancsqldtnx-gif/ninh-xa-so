@@ -162,7 +162,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
 8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
 
-## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống gốc + 2 kiểm tra bảo mật bổ sung)
+## 5. Bộ kiểm thử chấp nhận mở rộng (45 kiểm tra có nhãn)
 Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
 
 | ID | Tình huống | Kết quả mong đợi |
@@ -207,6 +207,11 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | CONC-03 | hai outcome submit đồng thời | Mỗi outcome/audit nhất quán, status cuối không sai |
 | RESTORE-01 | restore backup trước migration | Khôi phục được |
 | RESTORE-02 | restore backup sau migration test | Khôi phục được cả workflow |
+| RLS-01 | chỉ một permissive SELECT policy có scope trên reports; không còn policy CI-only | Đạt |
+| PRIV-07 | processor/coordinator chỉ xem hồ sơ và bản ghi đúng phạm vi | Đạt |
+| PRIV-08 | intake chỉ xem hàng đợi tiếp nhận chưa phân công | Đạt |
+| PRIV-09 | browser roles chỉ SELECT cột an toàn, không đọc lookup_secret_hash | Đạt |
+| PRIV-10 | citizen INSERT theo cột whitelist; không tự đặt trạng thái hoặc UPDATE hồ sơ | Đạt |
 
 
 
@@ -220,44 +225,50 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 
 ## 6. Cổng nghiệm thu trước khi xin duyệt migration
 
-- [x] SQL RPC bổ sung đã được implement trong candidate; vẫn cần peer-review độc lập.
+- [x] SQL RPC bổ sung đã được implement trong migration candidate.
 - [x] Candidate tổng hợp chạy trong một transaction trên PostgreSQL 17 CI biệt lập.
-- [x] Toàn bộ ma trận acceptance 38 tình huống pass tại commit e9ac6bd48923473881c3f107d6f8093f4e1f58e4.
-- [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng trong CI pass.
-- [ ] Chạy candidate trên Supabase branch/project biệt lập và snapshot dữ liệu đã ẩn danh.
-- [ ] Supabase Security/Performance Advisors trên môi trường biệt lập; xử lý từng finding.
-- [ ] Peer-review function owner, internal SECURITY DEFINER, public invoker wrappers, search_path, grants, exposed schemas, RLS, triggers và lock order.
-- [ ] Xác minh Auth UUID tài khoản điều hành; chưa gán role khi chưa được phê duyệt.
-- [ ] Tích hợp RPC vào UI Preview và kiểm thử end-to-end.
-- [ ] A duyệt riêng bản migration cuối và thời điểm triển khai Supabase dùng chung.
+- [x] 45 kiểm tra acceptance có nhãn đều pass.
+- [x] Kiểm thử concurrency cho phân công, đóng hồ sơ, chuyển cơ quan và gửi outcome pass.
+- [x] Backup trước/sau migration candidate và restore cả hai snapshot vào database riêng pass.
+- [x] Supabase local stack integration trong CI pass; Data API xác nhận schema nội bộ không expose.
+- [x] Supabase local Security/Performance Advisors: `No issues found`.
+- [ ] Peer-review độc lập bởi một reviewer khác chưa được thực hiện; không tự coi CI là peer-review.
+- [ ] Tạo và commit migration chính thức trong `supabase/migrations` bằng Supabase CLI; hiện CI tạo migration tạm để kiểm thử, candidate chính vẫn ở `docs/technical`.
+- [ ] Xác minh Auth UUID của tài khoản điều hành và bootstrap vai trò theo phê duyệt riêng; chưa tự gán `system_admin`.
+- [ ] Tích hợp RPC vào UI Preview, thay các thao tác ghi trạng thái legacy bằng RPC và kiểm thử end-to-end.
+- [ ] Anh duyệt riêng bản migration cuối và thời điểm triển khai lên Supabase dùng chung.
 
 ### 6.1. Kết quả kiểm thử đã xác minh
 
-Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
-- Build/typecheck và dependency audit: success.
-- Áp dụng candidate tổng hợp một transaction trên PostgreSQL 17 CI: success.
-- Smoke tests và ma trận acceptance 38 tình huống: success.
-- Concurrency tests: success cho phân công, đóng hồ sơ, dispatch chuyển cơ quan và gửi outcome đồng thời.
-- Restore tests: backup trước workflow và sau workflow được restore vào hai database riêng; xác minh legacy fields, workflow schema và audit history: success.
-- Đây là PostgreSQL CI tương thích Supabase tối thiểu, không phải Supabase project biệt lập hoàn chỉnh; không thay thế Supabase Advisors hoặc kiểm thử trên snapshot ẩn danh.
+Run `51312547325`, commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`:
+- Build/typecheck và Cloudflare Worker dry-run: success.
+- PostgreSQL 17 migration test: success.
+- Smoke test và 45-case acceptance: success.
+- Concurrency tests: success.
+- Backup/restore pre-workflow và post-workflow snapshots: success.
+- Supabase local stack integration: success; CLI v3, apply migration, Data API isolation, smoke, 45-case acceptance, concurrency, backup/restore và Advisors đều success.
+- Advisors trả về `No issues found`.
+- Preview deployment run `51312547234`: success. Không có thay đổi app source/UI trong nhánh này.
 
-### 6.2. Trạng thái implement
+Đây là bằng chứng trên CI cô lập với dữ liệu fixture tổng hợp. Không phải kiểm thử ghi trên Supabase dùng chung, không dùng snapshot dữ liệu công dân thật và không chứng minh khả năng phục hồi Auth/Storage production đầy đủ.
 
-- [x] SQL bổ sung: role management sau bootstrap, task, deadline policy, public update, lookup whitelist, related report và legacy classification.
-- [x] SECURITY-01/02: kiểm tra ACL PUBLIC và tách quyền system_admin/operator.
+### 6.2. Trạng thái implement và giới hạn còn lại
+
+- [x] SQL RPC: phân loại hồ sơ legacy, phân công, gửi outcome, review, đóng, mở lại, chuyển cơ quan, task, deadline, public update, lookup whitelist, role management và hồ sơ liên quan.
+- [x] Security hardening: SECURITY DEFINER nội bộ có search_path rỗng; public wrappers SECURITY INVOKER; ACL theo whitelist; schema nội bộ không expose qua Data API.
+- [x] RLS riêng theo bảng; quan hệ hồ sơ chỉ đọc khi có quyền xem cả hai đầu.
+- [x] Event payload giảm thiểu UUID của bảng con/nhân sự; actor_id vẫn giữ để bảo đảm quy trách nhiệm kiểm toán.
+- [x] reports: thu hồi SELECT toàn bảng, chỉ cấp SELECT cột an toàn; không cho browser đọc lookup_secret_hash.
+- [x] reports: thu hồi UPDATE trực tiếp; citizen INSERT chỉ theo cột whitelist và RLS buộc trạng thái ban đầu received/new.
 - [x] Legacy mapping: received → new; verifying → checking; processing → in_progress; resolved/transferred giữ NULL và cần operator phân loại có lý do/audit.
-- [x] Null-state fail-closed: assignment, task, transfer, deadline và các hành động trạng thái từ chối hồ sơ legacy chưa phân loại.
 - [x] Lock order report-first cho task/transfer/public update; transfer draft không đổi trạng thái case; cancel khôi phục trạng thái trước chuyển.
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
-- [x] Test matrix 38 tình huống gốc và backup/restore CI pass tại commit đã nêu; PRIV-06/AUDIT-04 là hai kiểm tra bổ sung, chưa xác nhận restore mới.
-- [ ] PRIV-06 bổ sung đã được thêm vào acceptance SQL; chờ chạy CI/Supabase biệt lập để xác nhận.
-- [ ] AUDIT-04 đã được thêm để kiểm tra payload event không lặp UUID bảng con/nhân sự; chờ chạy CI để xác nhận.
-- [ ] Supabase local-stack Advisors/integration CI và peer-review độc lập đang được bổ sung; chưa có kết quả pass.
-- [ ] PRIV-06 chống rò rỉ metadata quan hệ hai hồ sơ qua audit event: đã sửa candidate và thêm test; chưa có kết quả chạy.
-- [ ] AUDIT-04 giảm thiểu UUID nội bộ trong payload event: đã sửa candidate và thêm test; chưa có kết quả chạy.
-- [ ] UI workflow chưa tích hợp; không có app source/UI changes trong các commit hiện tại.
-- [ ] Chưa tạo file migration trong supabase/migrations bằng Supabase CLI; candidate đang ở docs/technical/report-workflow-v1.1-migration-candidate.sql.
+- [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
+- [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
+- [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
+- [ ] UI hiện tại còn gọi trực tiếp `reports.update({status})`. Candidate đã thu hồi UPDATE trực tiếp; phải thay bằng workflow RPC trước khi áp dụng migration lên Supabase dùng chung, nếu không dropdown trạng thái legacy sẽ không còn ghi được.
+- [ ] Chưa có kiểm thử end-to-end trên UI mới vì UI workflow chưa tích hợp.
 
 ### 6.3. Rollback
 
@@ -266,12 +277,13 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 ### 6.4. Bảo vệ hồ sơ cũ
 
 - Existing resolved/transferred không tự động trở thành closed hoặc awaiting_agency.
-- workflow_classify_legacy_report chỉ cho operator, bắt buộc lý do và audit event; chỉ cho checking, awaiting_assignment, in_progress hoặc paused.
+- `workflow_classify_legacy_report` chỉ cho operator, bắt buộc lý do và audit event; chỉ cho checking, awaiting_assignment, in_progress hoặc paused.
 - Hồ sơ legacy có workflow record sẵn cần reconciliation riêng, không ghi đè lịch sử.
 
 ### 6.5. Trạng thái môi trường
 
-- Supabase dùng chung: chưa thay đổi schema, dữ liệu hoặc role.
+- Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
-- Preview: các commit hiện tại chỉ cập nhật SQL candidate, tests, tài liệu và CI workflow; không sửa giao diện hay app source.
-- Build và database CI đã pass tại commit nêu trên; deployment Preview ở commit mới nhất vẫn cần xác nhận riêng.
+- Preview: nhánh `dev/ninh-xa-so-next`; các thay đổi hiện tại là candidate SQL, tests, tài liệu và CI. Không sửa giao diện hay app source.
+- Preview deployment ở commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`: success.
+- Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
