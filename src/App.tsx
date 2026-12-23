@@ -433,18 +433,6 @@ export default function App() {
     if (isAdmin && tab === 'admin') void loadReports()
   }, [isAdmin, tab])
 
-  async function updateStatus(id: string, status: ReportStatus) {
-    if (!supabase) return
-    try {
-      const { error } = await supabase.from('reports').update({ status }).eq('id', id)
-      if (error) throw error
-      setNotice('Đã cập nhật trạng thái.')
-      await loadReports()
-    } catch {
-      setNotice('Cập nhật thất bại. Kiểm tra kết nối và quyền quản trị.')
-    }
-  }
-
   async function logout() {
     try {
       const { error } = await supabase?.auth.signOut() ?? { error: null }
@@ -598,7 +586,7 @@ export default function App() {
           <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
         </nav><div className="admin-navigation-content">{adminSection === 'inbox' ? <><div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button><button className="outline" onClick={()=>setShowWorkflow(v=>!v)}>{showWorkflow ? 'Quay lại hộp thư' : 'Quy trình xử lý'}</button></div>
-          {showWorkflow ? null : visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
+          {showWorkflow ? null : visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span><small className="status-workflow-note">Cập nhật tại bảng điều hành quy trình sau khi kết nối nghiệp vụ.</small></div></article>)}</div>}
         </div>{showWorkflow && <ReportCaseStructurePreview />}</> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</div></div></>}
       </section>}
     </main>

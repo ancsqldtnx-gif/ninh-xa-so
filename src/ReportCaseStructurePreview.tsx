@@ -1,25 +1,55 @@
 import { useState } from 'react'
 
-type PreviewTab = 'overview' | 'process' | 'roles' | 'tracking'
+type PreviewTab = 'overview' | 'assignment' | 'transfer' | 'audit' | 'roles' | 'reports' | 'settings'
+
+const tabs: { id: PreviewTab; label: string }[] = [
+  { id: 'overview', label: 'Tổng quan điều hành' },
+  { id: 'assignment', label: 'Phân công & xử lý' },
+  { id: 'transfer', label: 'Chuyển cơ quan & theo dõi' },
+  { id: 'audit', label: 'Nhật ký & kiểm tra' },
+  { id: 'roles', label: 'Nhân sự & phân quyền' },
+  { id: 'reports', label: 'Báo cáo & thống kê' },
+  { id: 'settings', label: 'Danh mục & cấu hình' }
+]
+
+const queues = [
+  { key: 'new', label: 'Mới tiếp nhận', detail: 'Hồ sơ vừa được ghi nhận, chờ kiểm tra thông tin.' },
+  { key: 'checking', label: 'Đang kiểm tra', detail: 'Rà soát nội dung, lĩnh vực và phạm vi xử lý.' },
+  { key: 'awaiting_assignment', label: 'Chờ phân công', detail: 'Đã đủ thông tin ban đầu, chờ người điều hành giao việc.' },
+  { key: 'in_progress', label: 'Đang xử lý', detail: 'Người được giao đang thực hiện nhiệm vụ.' },
+  { key: 'awaiting_citizen', label: 'Chờ người dân bổ sung', detail: 'Cần thêm thông tin trước khi tiếp tục xử lý.' },
+  { key: 'awaiting_agency', label: 'Chờ cơ quan phản hồi', detail: 'Đã chuyển cơ quan có thẩm quyền và đang theo dõi.' },
+  { key: 'awaiting_review', label: 'Chờ kiểm tra kết quả', detail: 'Người xử lý đã nộp kết quả, chờ người kiểm tra.' },
+  { key: 'awaiting_closure', label: 'Chờ duyệt kết thúc', detail: 'Đã có ý kiến kiểm tra đạt, chờ người điều hành duyệt.' }
+]
 
 const stages = [
   { number: '01', title: 'Tiếp nhận', owner: 'Đầu mối tiếp nhận', detail: 'Ghi nhận phản ánh, kiểm tra thông tin tối thiểu và cấp mã hồ sơ.' },
-  { number: '02', title: 'Phân loại, xác minh', owner: 'Tiếp nhận / Lãnh đạo', detail: 'Phân loại lĩnh vực, đánh giá phạm vi và xác minh thông tin ban đầu.' },
-  { number: '03', title: 'Phân công', owner: 'Lãnh đạo TDP', detail: 'Chỉ định người phụ trách, nội dung công việc và thời hạn xử lý.' },
-  { number: '04', title: 'Xử lý tại TDP', owner: 'Người được phân công', detail: 'Thực hiện nhiệm vụ, cập nhật tiến độ và ghi nhật ký nội bộ.' },
-  { number: '05', title: 'Chuyển cơ quan', owner: 'Điều phối', detail: 'Ghi rõ đơn vị tiếp nhận, ngày chuyển, số tham chiếu và hạn đề nghị phản hồi.' },
-  { number: '06', title: 'Nhận kết quả', owner: 'Điều phối / Người xử lý', detail: 'Ghi nhận nội dung phản hồi, tài liệu và kết quả từ cơ quan có thẩm quyền.' },
-  { number: '07', title: 'Kiểm tra, duyệt', owner: 'Lãnh đạo / Người kiểm tra', detail: 'Đánh giá kết quả, yêu cầu bổ sung hoặc quyết định hoàn tất theo dõi.' },
-  { number: '08', title: 'Thông tin người phản ánh', owner: 'Đầu mối được giao', detail: 'Cập nhật mốc tiến độ được phép công khai; không hiển thị ghi chú nội bộ.' }
+  { number: '02', title: 'Phân loại, xác minh', owner: 'Tiếp nhận / Điều hành', detail: 'Xác định lĩnh vực, phạm vi và thông tin cần làm rõ.' },
+  { number: '03', title: 'Phân công', owner: 'Người điều hành', detail: 'Chỉ định người phụ trách, nhiệm vụ, thời hạn và yêu cầu đầu ra.' },
+  { number: '04', title: 'Xử lý tại TDP', owner: 'Người được phân công', detail: 'Cập nhật tiến độ, tài liệu và kết quả thực hiện.' },
+  { number: '05', title: 'Chuyển cơ quan', owner: 'Điều phối chuyển cơ quan', detail: 'Ghi đơn vị tiếp nhận, ngày chuyển, số tham chiếu và hạn phản hồi.' },
+  { number: '06', title: 'Nhận phản hồi', owner: 'Điều phối / Người xử lý', detail: 'Ghi nhận văn bản, nội dung trả lời và tài liệu liên quan.' },
+  { number: '07', title: 'Kiểm tra kết quả', owner: 'Người kiểm tra', detail: 'Đạt yêu cầu hoặc trả lại để bổ sung, làm rõ.' },
+  { number: '08', title: 'Duyệt kết thúc', owner: 'Người điều hành', detail: 'Chỉ kết thúc hồ sơ sau khi có bước kiểm tra và phê duyệt.' }
 ]
 
 const roles = [
-  { name: 'Lãnh đạo TDP', scope: 'Toàn quyền điều hành', permissions: 'Xem toàn bộ hồ sơ; phân công; điều phối; quản lý nhân sự; duyệt kết quả; mở lại hồ sơ.' },
-  { name: 'Tiếp nhận', scope: 'Đầu vào hồ sơ', permissions: 'Tiếp nhận, đọc hồ sơ được phép, bổ sung thông tin và cập nhật trạng thái ban đầu.' },
-  { name: 'Người xử lý', scope: 'Hồ sơ được giao', permissions: 'Chỉ xem hồ sơ được phân công; cập nhật tiến độ và ghi chú nội bộ; không tự phân công hoặc đóng hồ sơ.' },
-  { name: 'Điều phối', scope: 'Phối hợp liên cơ quan', permissions: 'Ghi nhận việc chuyển cơ quan, theo dõi thời hạn và cập nhật phản hồi của đơn vị tiếp nhận.' },
-  { name: 'Kiểm tra kết quả', scope: 'Khâu kiểm soát', permissions: 'Kiểm tra kết quả, yêu cầu bổ sung hoặc đề xuất hoàn tất; không tự ý thay đổi phân công.' },
-  { name: 'Quản trị hệ thống', scope: 'Quyền nền tảng', permissions: 'Quản lý tài khoản quản trị theo cơ chế hiện có; quyền này không thay thế nhật ký nghiệp vụ.' }
+  { key: 'operator', name: 'Điều hành nghiệp vụ', scope: 'Toàn bộ quy trình', permissions: 'Xem hồ sơ trong phạm vi điều hành; phân công; điều phối; áp dụng thời hạn; duyệt kết thúc và mở lại hồ sơ.' },
+  { key: 'intake', name: 'Tiếp nhận', scope: 'Hàng đợi đầu vào', permissions: 'Kiểm tra thông tin ban đầu; phân loại sơ bộ; chỉ xem hồ sơ ở giai đoạn tiếp nhận được phép.' },
+  { key: 'processor', name: 'Người xử lý', scope: 'Hồ sơ được giao', permissions: 'Thực hiện nhiệm vụ; cập nhật tiến độ; nộp kết quả; không tự phân công hoặc duyệt kết thúc.' },
+  { key: 'transfer_coordinator', name: 'Điều phối chuyển cơ quan', scope: 'Lần chuyển được giao', permissions: 'Ghi nhận gửi, xác nhận tiếp nhận, phản hồi và tình trạng quá hạn; không tự kết thúc hồ sơ.' },
+  { key: 'reviewer', name: 'Kiểm tra kết quả', scope: 'Hồ sơ chờ kiểm tra', permissions: 'Đánh giá kết quả; chấp thuận hoặc trả lại; không tự thay đổi phân công.' },
+  { key: 'system_admin', name: 'Quản trị hệ thống', scope: 'Cấu hình nền tảng', permissions: 'Quản lý vai trò, chính sách thời hạn, danh mục và cấu hình; không mặc nhiên có quyền đọc hồ sơ công dân.' }
+]
+
+const transferStates = [
+  { key: 'draft', label: 'Dự thảo' },
+  { key: 'sent', label: 'Đã gửi' },
+  { key: 'acknowledged', label: 'Đã xác nhận tiếp nhận' },
+  { key: 'responded', label: 'Đã có phản hồi' },
+  { key: 'overdue', label: 'Quá hạn phản hồi' },
+  { key: 'cancelled', label: 'Đã hủy' }
 ]
 
 export default function ReportCaseStructurePreview() {
@@ -30,80 +60,140 @@ export default function ReportCaseStructurePreview() {
       <div>
         <p className="eyebrow">ĐIỀU HÀNH NGHIỆP VỤ</p>
         <h2>Quản lý tiếp nhận và xử lý phản ánh</h2>
-        <p className="muted">Theo dõi xuyên suốt từ lúc tiếp nhận đến khi có kết quả và thông tin lại cho người phản ánh.</p>
+        <p className="muted">Một đầu mối quản lý xuyên suốt: tiếp nhận, phân công, xử lý, phối hợp cơ quan, kiểm tra và duyệt kết thúc.</p>
       </div>
-      <span className="workflow-preview-state">BẢN DUYỆT CẤU TRÚC</span>
+      <span className="workflow-preview-state">PREVIEW · CHƯA KẾT NỐI</span>
     </div>
 
     <div className="workflow-preview-notice" role="note">
-      Đây là bản xem cấu trúc chức năng. Chưa kết nối thao tác ghi dữ liệu, chưa tạo hồ sơ giả và chưa thay đổi cơ sở dữ liệu.
+      Đây là giao diện xem trước trên Preview. Chưa gọi RPC, chưa đọc hoặc ghi dữ liệu workflow, không tạo hồ sơ giả và không thay đổi cơ sở dữ liệu dùng chung. Chỉ kết nối sau khi migration được phê duyệt ở môi trường phù hợp.
     </div>
 
-    <div className="workflow-preview-kpis">
-      <div><span>Tổng hồ sơ</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-      <div><span>Đang xử lý</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-      <div><span>Chờ cơ quan phản hồi</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-      <div><span>Đến hạn / quá hạn</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
-    </div>
-
-    <nav className="workflow-preview-tabs" role="tablist" aria-label="Cấu trúc quản lý phản ánh">
-      <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Tổng quan</button>
-      <button type="button" role="tab" aria-selected={tab === 'process'} className={tab === 'process' ? 'active' : ''} onClick={() => setTab('process')}>Quy trình xử lý</button>
-      <button type="button" role="tab" aria-selected={tab === 'roles'} className={tab === 'roles' ? 'active' : ''} onClick={() => setTab('roles')}>Nhân sự & phân quyền</button>
-      <button type="button" role="tab" aria-selected={tab === 'tracking'} className={tab === 'tracking' ? 'active' : ''} onClick={() => setTab('tracking')}>Nhật ký & theo dõi</button>
+    <nav className="workflow-preview-tabs" role="tablist" aria-label="Các phân hệ điều hành nghiệp vụ">
+      {tabs.map(item => <button
+        type="button"
+        role="tab"
+        aria-selected={tab === item.id}
+        className={tab === item.id ? 'active' : ''}
+        key={item.id}
+        onClick={() => setTab(item.id)}
+      >{item.label}</button>)}
     </nav>
 
-    {tab === 'overview' && <div className="workflow-preview-body">
-      <div className="workflow-preview-section-title"><div><h3>Vòng đời một phản ánh</h3><p>Một hồ sơ có thể được xử lý tại TDP hoặc chuyển cơ quan có thẩm quyền nhưng vẫn tiếp tục được theo dõi.</p></div></div>
+    {tab === 'overview' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-kpis">
+        <div><span>Tổng hồ sơ</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
+        <div><span>Chờ phân công</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
+        <div><span>Đang xử lý</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
+        <div><span>Chờ phản hồi / quá hạn</span><strong>—</strong><small>Chưa kết nối dữ liệu</small></div>
+      </div>
+      <div className="workflow-preview-section-title"><div><h3>Hàng đợi điều hành</h3><p>Các trạng thái vận hành tách biệt; chuyển cơ quan không đồng nghĩa hồ sơ đã kết thúc.</p></div></div>
+      <div className="workflow-queue-grid">
+        {queues.map(item => <article className="workflow-queue-card" key={item.key}>
+          <span className="workflow-queue-key">{item.key}</span>
+          <h4>{item.label}</h4>
+          <p>{item.detail}</p>
+          <strong>— hồ sơ</strong>
+        </article>)}
+      </div>
+      <div className="workflow-preview-section-title"><div><h3>Vòng đời một phản ánh</h3><p>Luồng nghiệp vụ chuẩn từ lúc tiếp nhận đến khi có kết quả và thông tin lại cho người phản ánh.</p></div></div>
       <div className="workflow-stage-grid">
-        {stages.map((stage, index) => <article className="workflow-stage-card" key={stage.number}>
+        {stages.map(stage => <article className="workflow-stage-card" key={stage.number}>
           <span className="workflow-stage-number">{stage.number}</span>
           <div><h4>{stage.title}</h4><small>{stage.owner}</small><p>{stage.detail}</p></div>
-          {index < stages.length - 1 && <span className="workflow-stage-arrow" aria-hidden="true">→</span>}
         </article>)}
       </div>
-      <div className="workflow-preview-rule"><strong>Nguyên tắc đóng hồ sơ</strong><p>Không tự động đóng khi vừa chuyển cơ quan hoặc vừa nhận phản hồi. Hồ sơ chỉ hoàn tất theo dõi sau bước kiểm tra và duyệt kết quả của người có thẩm quyền.</p></div>
+      <div className="workflow-preview-rule"><strong>Nguyên tắc kết thúc hồ sơ</strong><p>Phải có kết quả được nộp, bước kiểm tra và quyết định duyệt kết thúc. Một tài khoản hiện có thể mang đồng thời vai trò điều hành và kiểm tra theo quyết định giai đoạn đầu.</p></div>
     </div>}
 
-    {tab === 'process' && <div className="workflow-preview-body">
-      <div className="workflow-preview-section-title"><div><h3>Các bước xử lý và đầu ra cần lưu</h3><p>Thông tin tối thiểu để người tiếp nhận, người xử lý và lãnh đạo cùng theo dõi một hồ sơ thống nhất.</p></div></div>
-      <div className="workflow-process-list">
-        {stages.map(stage => <article key={stage.number} className="workflow-process-row">
-          <span className="workflow-stage-number">{stage.number}</span>
-          <div><h4>{stage.title}</h4><p>{stage.detail}</p><small>Phụ trách: {stage.owner}</small></div>
-        </article>)}
+    {tab === 'assignment' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Phân công và xử lý</h3><p>Quản lý trách nhiệm, nhiệm vụ, thời hạn và đầu ra trên cùng một hồ sơ.</p></div></div>
+      <div className="workflow-assignment-grid">
+        <article className="workflow-module-card">
+          <span className="workflow-module-step">01 · PHÂN CÔNG</span>
+          <h4>Người phụ trách chính</h4>
+          <ul><li>Người điều hành chọn người có vai trò xử lý đang hoạt động.</li><li>Lưu người giao, người nhận, thời điểm và ghi chú giao việc.</li><li>Phân công mới kết thúc phân công chính cũ nhưng không xóa lịch sử.</li></ul>
+          <div className="workflow-empty-state">Danh sách người được phân công sẽ hiển thị khi kết nối dữ liệu.</div>
+        </article>
+        <article className="workflow-module-card">
+          <span className="workflow-module-step">02 · NHIỆM VỤ</span>
+          <h4>Theo dõi công việc</h4>
+          <ul><li>Giao nhiệm vụ, người thực hiện và hạn hoàn thành.</li><li>Trạng thái: mới giao, đang làm, chờ bổ sung, hoàn thành hoặc hủy.</li><li>Không cho người xử lý tự giao việc cho người khác.</li></ul>
+          <div className="workflow-empty-state">Chưa có nhiệm vụ vì Preview chưa kết nối backend.</div>
+        </article>
+        <article className="workflow-module-card">
+          <span className="workflow-module-step">03 · KẾT QUẢ</span>
+          <h4>Nộp kết quả và kiểm tra</h4>
+          <ul><li>Người xử lý nộp kết quả và tài liệu cần thiết.</li><li>Người kiểm tra chấp thuận hoặc trả lại để bổ sung.</li><li>Người điều hành duyệt kết thúc sau khi kết quả được chấp thuận.</li></ul>
+          <div className="workflow-empty-state">Kết quả và quyết định sẽ được lưu thành lịch sử riêng.</div>
+        </article>
       </div>
-      <div className="workflow-preview-rule"><strong>Trạng thái không đồng nghĩa với kết luận pháp lý</strong><p>Trạng thái chỉ phản ánh tiến độ ghi nhận và phối hợp của TDP; không thay thế kết luận hoặc quyết định của cơ quan có thẩm quyền.</p></div>
+      <div className="workflow-preview-rule"><strong>Không tự động hoàn tất</strong><p>Không đóng hồ sơ chỉ vì đã chuyển cơ quan, đã nhận phản hồi hoặc đã có người nộp kết quả. Mỗi bước phải có người chịu trách nhiệm và nhật ký tương ứng.</p></div>
     </div>}
 
-    {tab === 'roles' && <div className="workflow-preview-body">
-      <div className="workflow-preview-section-title"><div><h3>Vai trò và phạm vi truy cập</h3><p>Phân quyền theo nhiệm vụ; chỉ lãnh đạo được nhìn toàn bộ và điều hành toàn quy trình.</p></div></div>
-      <div className="workflow-role-list">
-        {roles.map(role => <article key={role.name} className="workflow-role-card">
-          <div><h4>{role.name}</h4><span>{role.scope}</span></div>
-          <p>{role.permissions}</p>
-        </article>)}
+    {tab === 'transfer' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Chuyển cơ quan và theo dõi phản hồi</h3><p>Hồ sơ vẫn nằm trong hệ thống theo dõi của TDP sau khi chuyển đến cơ quan có thẩm quyền.</p></div></div>
+      <div className="workflow-transfer-states">
+        {transferStates.map((state, index) => <div className="workflow-transfer-state" key={state.key}>
+          <span>{String(index + 1).padStart(2, '0')}</span><strong>{state.label}</strong><small>{state.key}</small>
+        </div>)}
       </div>
-      <div className="workflow-preview-rule"><strong>Kiểm soát dữ liệu</strong><p>Ghi chú nội bộ không được hiển thị cho người dân. Người xử lý chỉ được truy cập hồ sơ đang được giao; mọi thay đổi nghiệp vụ phải có nhật ký người thực hiện và thời điểm.</p></div>
+      <div className="workflow-transfer-table-wrap">
+        <table className="workflow-transfer-table">
+          <thead><tr><th>Hồ sơ</th><th>Cơ quan tiếp nhận</th><th>Người điều phối</th><th>Ngày chuyển</th><th>Hạn phản hồi</th><th>Trạng thái</th></tr></thead>
+          <tbody><tr><td colSpan={6}><div className="workflow-empty-state">Chưa có dữ liệu chuyển cơ quan trong bản xem trước.</div></td></tr></tbody>
+        </table>
+      </div>
+      <div className="workflow-preview-rule"><strong>Điểm kiểm soát</strong><p>Phải ghi nhận cơ quan nhận, số tham chiếu, ngày gửi, người điều phối và hạn đề nghị phản hồi. Quá hạn chỉ là trạng thái theo dõi, không phải kết luận hồ sơ.</p></div>
     </div>}
 
-    {tab === 'tracking' && <div className="workflow-preview-body">
-      <div className="workflow-preview-section-title"><div><h3>Nhật ký và thông tin tiến độ</h3><p>Tách rõ thông tin nội bộ với các mốc được phép cung cấp cho người phản ánh.</p></div></div>
+    {tab === 'audit' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Nhật ký và kiểm tra</h3><p>Tách nhật ký nội bộ khỏi các mốc tiến độ được phép công khai cho người phản ánh.</p></div></div>
       <div className="workflow-tracking-grid">
         <article className="workflow-tracking-card">
           <span className="workflow-tracking-label internal">NỘI BỘ TDP</span>
-          <h4>Nhật ký xử lý nội bộ</h4>
-          <ul><li>Người thực hiện, thời điểm và nội dung cập nhật.</li><li>Ghi chú xác minh, phân công, hạn xử lý và tài liệu liên quan.</li><li>Ý kiến kiểm tra, yêu cầu bổ sung và lịch sử chuyển trạng thái.</li></ul>
-          <p>Chỉ người có quyền phù hợp mới được xem.</p>
+          <h4>Nhật ký nghiệp vụ</h4>
+          <ul><li>Người thực hiện, thời điểm và hành động.</li><li>Trạng thái trước/sau, phân công, nhiệm vụ và thời hạn.</li><li>Ý kiến kiểm tra, lý do trả lại và quyết định duyệt kết thúc.</li><li>Lịch sử chuyển cơ quan và phản hồi.</li></ul>
+          <p>Chỉ người có quyền phù hợp mới được xem; không cho sửa/xóa lịch sử nghiệp vụ qua giao diện.</p>
         </article>
         <article className="workflow-tracking-card">
           <span className="workflow-tracking-label citizen">NGƯỜI PHẢN ÁNH</span>
-          <h4>Tiến độ được công khai</h4>
+          <h4>Mốc tiến độ công khai</h4>
           <ul><li>Đã tiếp nhận và đang xem xét.</li><li>Đang xử lý hoặc đã chuyển cơ quan có thẩm quyền.</li><li>Đã có thông tin phản hồi hoặc hoàn tất theo dõi.</li></ul>
-          <p>Không công khai danh tính, số điện thoại, địa chỉ chi tiết, ảnh hoặc ghi chú nội bộ.</p>
+          <p>Không công khai ghi chú nội bộ, danh tính cán bộ, số điện thoại, địa chỉ chi tiết hoặc tài liệu riêng tư.</p>
         </article>
       </div>
-      <div className="workflow-preview-rule"><strong>Cơ chế kiểm soát</strong><p>Người dân tra cứu bằng mã tiếp nhận và mã bí mật. Mỗi mốc công khai phải được chủ động đánh dấu; nội dung nội bộ mặc định không hiển thị.</p></div>
+      <div className="workflow-preview-rule"><strong>Kiểm soát hai bước</strong><p>Người kiểm tra ghi nhận quyết định kiểm tra; người điều hành duyệt kết thúc. Giai đoạn hiện tại cho phép cùng một tài khoản mang hai vai trò theo quyết định đã thống nhất.</p></div>
+    </div>}
+
+    {tab === 'roles' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Nhân sự và phân quyền</h3><p>Phân quyền theo nhiệm vụ; không cấp quyền chỉ dựa trên việc đăng nhập hoặc thuộc danh sách quản trị cũ.</p></div></div>
+      <div className="workflow-current-account"><strong>Tài khoản điều hành giai đoạn 1</strong><span>operator + reviewer</span><p>Một tài khoản hiện tại đảm nhiệm điều hành và kiểm tra. Chưa tự động cấp vai trò system_admin; việc bootstrap cần xác minh UUID và phê duyệt riêng.</p></div>
+      <div className="workflow-role-list">
+        {roles.map(role => <article key={role.key} className="workflow-role-card">
+          <div><h4>{role.name}</h4><span>{role.scope}</span><small>{role.key}</small></div>
+          <p>{role.permissions}</p>
+        </article>)}
+      </div>
+      <div className="workflow-preview-rule"><strong>Nguyên tắc quyền</strong><p>Quyền đọc hồ sơ, quyền thực hiện nghiệp vụ và quyền quản trị hệ thống được tách riêng. Quản trị hệ thống không mặc nhiên được đọc toàn bộ dữ liệu công dân.</p></div>
+    </div>}
+
+    {tab === 'reports' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Báo cáo và thống kê</h3><p>Thống kê phục vụ điều hành, không tự suy diễn kết luận về trách nhiệm hay vi phạm.</p></div></div>
+      <div className="workflow-report-grid">
+        {['Tiếp nhận theo thời gian','Hồ sơ theo lĩnh vực','Tiến độ xử lý','Hồ sơ chờ cơ quan phản hồi','Hồ sơ đến hạn / quá hạn','Kết quả kiểm tra và kết thúc'].map(label => <article className="workflow-report-card" key={label}><span>{label}</span><strong>—</strong><small>Chưa có dữ liệu</small></article>)}
+      </div>
+      <div className="workflow-preview-rule"><strong>Phạm vi báo cáo</strong><p>Báo cáo sẽ có bộ lọc thời gian, lĩnh vực, trạng thái và đơn vị phối hợp. Chỉ hiển thị số liệu được phép; không công khai thông tin định danh người phản ánh.</p></div>
+    </div>}
+
+    {tab === 'settings' && <div className="workflow-preview-body" role="tabpanel">
+      <div className="workflow-preview-section-title"><div><h3>Danh mục và cấu hình</h3><p>Các cấu hình nền tảng được quản lý riêng, không lẫn với thao tác xử lý từng hồ sơ.</p></div></div>
+      <div className="workflow-system-grid">
+        <article className="workflow-module-card"><span className="workflow-module-step">SYSTEM ADMIN</span><h4>Nhân sự & phân quyền</h4><p>Tạo, kích hoạt, thu hồi vai trò; ghi nhật ký thay đổi quyền.</p><span className="workflow-locked">Chờ bootstrap system_admin</span></article>
+        <article className="workflow-module-card"><span className="workflow-module-step">SYSTEM ADMIN</span><h4>Chính sách thời hạn</h4><p>Thiết lập khung thời hạn theo nhóm việc; người điều hành áp dụng cho từng hồ sơ.</p><span className="workflow-locked">Chờ bootstrap system_admin</span></article>
+        <article className="workflow-module-card"><span className="workflow-module-step">SYSTEM ADMIN</span><h4>Danh mục & cấu hình</h4><p>Quản lý lĩnh vực, cơ quan phối hợp, quy tắc hiển thị và tham số vận hành.</p><span className="workflow-locked">Chờ bootstrap system_admin</span></article>
+      </div>
+      <div className="workflow-preview-rule"><strong>Chưa mở quyền cấu hình</strong><p>Không tự cấp system_admin cho tài khoản hiện tại. Việc cấp quyền chỉ thực hiện sau khi xác minh UUID Auth và có phê duyệt riêng.</p></div>
     </div>}
   </section>
 }
