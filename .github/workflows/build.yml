@@ -32,7 +32,7 @@ jobs:
         run: npm install
       - name: Generate app icons without modifying the source logo
         run: |
-          python3 -m pip install --user Pillow
+          sudo apt-get update && sudo apt-get install -y python3-pil
           python3 scripts/generate-app-icons.py
       - name: Fail on moderate or higher dependency advisories
         run: npm audit --audit-level=moderate
