@@ -346,10 +346,8 @@ returns boolean language sql stable security definer set search_path = ''
 as $fn$
   select ninh_xa_internal.has_workflow_role('operator')
     or p_submitted_by = (select auth.uid())
-    or (ninh_xa_internal.has_workflow_role('reviewer') and exists (
-      select 1 from public.reports r where r.id=p_report_id
-        and r.workflow_status in ('awaiting_review','awaiting_closure','closed')
-    ));
+    or (ninh_xa_internal.has_workflow_role('reviewer')
+      and ninh_xa_internal.can_view_workflow_report(p_report_id));
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_review(p_reviewer_id uuid, p_outcome_id uuid)
@@ -382,10 +380,12 @@ $fn$;
 create or replace function ninh_xa_internal.can_view_event(p_report_id uuid, p_actor_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $fn$
-  select ninh_xa_internal.has_workflow_role('operator')
-    or p_actor_id=(select auth.uid())
-    or (ninh_xa_internal.has_workflow_role('reviewer')
-      and ninh_xa_internal.can_view_workflow_report(p_report_id));
+  select ninh_xa_internal.can_view_workflow_report(p_report_id)
+    and (
+      ninh_xa_internal.has_workflow_role('operator')
+      or p_actor_id=(select auth.uid())
+      or ninh_xa_internal.has_workflow_role('reviewer')
+    );
 $fn$;
 
 create or replace function ninh_xa_internal.can_view_public_update(p_report_id uuid, p_author_id uuid)
