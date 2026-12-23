@@ -1633,14 +1633,14 @@ footer{font-size:12px}
 }
 
 
-/* Backlit sunset effect: diffuse gold stays BEHIND the smallest circle.
-   The original circle border remains in front and keeps its exact geometry. */
+/* Correct layer geometry: keep the gold light entirely OUTSIDE the circle edge.
+   The original 350px circle border (and 260px mobile circle) stays above the glow. */
 .hero.hero-slogan-clean .nx-orbit{
   z-index:-1;
   top:50%;
-  right:5%;
-  width:350px;
-  height:350px;
+  right:calc(5% - 20px);
+  width:390px;
+  height:390px;
   border-radius:50%;
   background:conic-gradient(
     from 0deg,
@@ -1658,21 +1658,21 @@ footer{font-size:12px}
   );
   -webkit-mask:radial-gradient(
     farthest-side,
-    transparent calc(100% - 30px),
-    #000 calc(100% - 23px),
-    #000 calc(100% - 8px),
-    transparent 100%
+    transparent 91%,
+    #000 92%,
+    #000 95%,
+    transparent 97%
   );
   mask:radial-gradient(
     farthest-side,
-    transparent calc(100% - 30px),
-    #000 calc(100% - 23px),
-    #000 calc(100% - 8px),
-    transparent 100%
+    transparent 91%,
+    #000 92%,
+    #000 95%,
+    transparent 97%
   );
   opacity:.78;
   filter:
-    blur(12px)
+    blur(7px)
     drop-shadow(0 5px 12px #ffd36b55)
     drop-shadow(0 9px 25px #f5c65c35);
   transform:translateY(-50%) rotate(0deg);
@@ -1682,9 +1682,23 @@ footer{font-size:12px}
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit{
-    right:-80px;
-    width:260px;
-    height:260px;
+    right:-96px;
+    width:292px;
+    height:292px;
+    -webkit-mask:radial-gradient(
+      farthest-side,
+      transparent 88%,
+      #000 90%,
+      #000 94%,
+      transparent 97%
+    );
+    mask:radial-gradient(
+      farthest-side,
+      transparent 88%,
+      #000 90%,
+      #000 94%,
+      transparent 97%
+    );
   }
 }
 @media(prefers-reduced-motion:reduce){
