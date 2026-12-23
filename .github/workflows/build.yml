@@ -81,3 +81,11 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_case_management_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Apply role-based access and citizen timeline migration
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261223020000_report_case_roles_citizen_timeline.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Test staff roles and citizen privacy boundary
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_case_roles_smoke.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
