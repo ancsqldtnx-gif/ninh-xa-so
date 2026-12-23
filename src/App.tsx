@@ -16,7 +16,6 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
   const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news'>('submit')
-  const [adminSection, setAdminSection] = useState<'inbox' | 'announcements' | 'contacts'>('inbox')
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -578,14 +577,18 @@ export default function App() {
         !adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
         adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
         !isAdmin ? <div className="panel login-panel"><h2>Tài khoản chưa được cấp quyền</h2><p className="muted">Đăng nhập thành công nhưng tài khoản này không thuộc danh sách quản trị viên được TDP phê duyệt. Không có dữ liệu phản ánh nào được hiển thị.</p><button className="outline" onClick={logout}>Đăng xuất</button></div> :
-        <><div className="admin-navigation-layout"><nav className="tabs section-tabs admin-section-navigation" aria-label="Mục quản trị" role="tablist">
-          <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
-          <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
-          <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
-        </nav><div className="admin-navigation-content">{adminSection === 'inbox' ? <WorkflowAdminPreview sessionEmail={sessionEmail} reports={reports} onLogout={logout}><><div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2></div></div>
-          <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
-          {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span><small className="status-workflow-note">Cập nhật tại bảng điều hành quy trình sau khi kết nối nghiệp vụ.</small></div></article>)}</div>}
-        </div></></WorkflowAdminPreview> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</div></div></>}
+        <WorkflowAdminPreview
+          sessionEmail={sessionEmail}
+          reports={reports}
+          onLogout={logout}
+          announcementsNode={<Announcements showAdminTools />}
+          contactsNode={<ContactHub mode="admin" />}
+        >
+          <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2></div></div>
+            <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
+            {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span><small className="status-workflow-note">Cập nhật tại bảng điều hành quy trình sau khi kết nối nghiệp vụ.</small></div></article>)}</div>}
+          </div>
+        </WorkflowAdminPreview>}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>
