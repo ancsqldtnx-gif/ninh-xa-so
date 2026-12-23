@@ -376,12 +376,13 @@ as $fn$
 declare
   v_actor uuid;
   v_legacy_status text;
+  v_current_workflow_status text;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
   perform 1 from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
 
-  select status, workflow_status into v_legacy_status, p_target_status
+  select status, workflow_status into v_legacy_status, v_current_workflow_status
   from public.reports where id = p_report_id;
   if p_target_status is null then
     raise exception 'Target workflow status is required' using errcode = '22023';
@@ -390,11 +391,11 @@ begin
     raise exception 'Legacy reports may only be classified to checking, awaiting_assignment, in_progress or paused'
       using errcode = '22023';
   end if;
-  if v_legacy_status not in ('resolved','transferred') then
+  if v_legacy_status is null or v_legacy_status not in ('resolved','transferred') then
     raise exception 'Only legacy resolved/transferred reports require manual classification'
       using errcode = '22023';
   end if;
-  if (select workflow_status from public.reports where id = p_report_id) is not null then
+  if v_current_workflow_status is not null then
     raise exception 'Report has already been classified' using errcode = '23505';
   end if;
   if p_reason is null or char_length(btrim(p_reason)) not between 10 and 1000 then
