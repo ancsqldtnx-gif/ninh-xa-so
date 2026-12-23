@@ -1658,21 +1658,59 @@ footer{font-size:12px}
     );
   -webkit-mask:none;
   mask:none;
-  opacity:.62;
-  filter:blur(12px);
+  opacity:.72;
+  filter:none;
   transform:translateY(-50%);
   animation:none!important;
   will-change:auto;
+  pointer-events:none;
+}
+
+/* A small travelling gold highlight remains on the rear edge of the circle.
+   The static circle border stays in front and occludes the light source. */
+.hero.hero-slogan-clean .nx-orbit::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg 314deg,
+    #f5c65c08 322deg,
+    #ffd36b30 332deg,
+    #ffe7a078 339deg,
+    #fff0bd9a 343deg,
+    #ffd36b55 348deg,
+    #f5c65c16 355deg,
+    transparent 360deg
+  );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 7px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 7px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  filter:blur(2px);
+  opacity:.82;
+  transform-origin:center;
+  animation:nx-gold-ring-orbit 16s linear infinite;
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-orbit{
     right:-80px;
     width:260px;
     height:260px;
-    filter:blur(9px);
-    opacity:.56;
+    opacity:.62;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .hero.hero-slogan-clean .nx-orbit{animation:none!important}
+  .hero.hero-slogan-clean .nx-orbit::after{animation:none!important}
 }
