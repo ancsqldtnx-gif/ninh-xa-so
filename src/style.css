@@ -44,7 +44,7 @@ main{padding-bottom:8px}
 }
 .hero.hero-slogan-clean::after{
   content:"NX";position:absolute;z-index:-1;right:9%;top:50%;transform:translateY(-53%);
-  color:#ffffff0c;font-size:clamp(170px,22vw,285px);line-height:1;font-weight:900;letter-spacing:-.12em;
+  color:#ffffff0c;font-size:clamp(130px,17vw,225px);line-height:1;font-weight:900;letter-spacing:-.12em;
 }
 .hero-slogan-clean .hero-copy{position:relative;z-index:2;width:70%;max-width:760px}
 .hero-slogan-clean .eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#c6d3ff;font-size:11px;letter-spacing:1.9px;font-weight:800}
@@ -183,7 +183,7 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px;paddi
  .update-inline-status{font-size:9px}
  .hero.hero-slogan-clean{min-height:0;margin:19px 0 17px;padding:28px 22px 25px;border-radius:19px}
  .hero.hero-slogan-clean::before{right:-75px;width:230px;height:230px}
- .hero.hero-slogan-clean::after{right:2%;font-size:155px}
+ .hero.hero-slogan-clean::after{right:2%;font-size:120px}
  .hero-slogan-clean .hero-copy{width:100%;max-width:100%}
  .hero-slogan-clean .eyebrow{font-size:9px;letter-spacing:1.15px;margin-bottom:13px}
  .hero-slogan-clean h1{font-size:clamp(30px,8vw,39px);line-height:1.2;letter-spacing:-.9px}
@@ -1106,7 +1106,7 @@ footer{font-size:12px}
 .hero.hero-slogan-clean::after{
   width:440px;
   right:-1%;
-  font-size:clamp(192px,24vw,315px);
+  font-size:clamp(130px,17vw,225px);
   text-align:center;
 }
 @media(max-width:760px){
@@ -1114,7 +1114,7 @@ footer{font-size:12px}
     width:190px;
     right:-14px;
     top:50%;
-    font-size:145px;
+    font-size:120px;
     text-align:center;
     transform:translateY(-50%);
   }
@@ -1138,7 +1138,7 @@ footer{font-size:12px}
     width:max-content;
     min-width:max-content;
     right:10px;
-    font-size:145px;
+    font-size:120px;
     white-space:nowrap;
     letter-spacing:-.08em;
   }
@@ -1463,7 +1463,7 @@ footer{font-size:12px}
   white-space:nowrap;
   transform:translateY(-53%);
   color:#35577f;
-  font-size:clamp(192px,24vw,315px);
+  font-size:clamp(130px,17vw,225px);
   line-height:1;
   font-weight:900;
   letter-spacing:-.08em;
@@ -1520,7 +1520,7 @@ footer{font-size:12px}
 @media(max-width:760px){
   .hero.hero-slogan-clean .nx-watermark-glow{
     right:10px;
-    font-size:145px;
+    font-size:120px;
   }
 }
 @media(prefers-reduced-motion:reduce){
