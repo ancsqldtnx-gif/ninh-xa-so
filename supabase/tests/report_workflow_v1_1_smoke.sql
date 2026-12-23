@@ -39,13 +39,13 @@ on conflict (id) do nothing;
 insert into public.reports(
   id,report_code,category,description,location_text,status,lookup_secret_hash,workflow_status
 ) values (
- '21212121-2121-4212-8212-212121212121','NXS-2121212121','Khác',
+ 'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6','NXS-C6C6000001','Khác',
  'Hồ sơ kiểm thử quyền reviewer theo trạng thái chờ duyệt.','Khu vực kiểm thử 21',
  'processing',repeat('2',64),'awaiting_review'
 );
 insert into public.report_outcomes(report_id,submitted_by,outcome_text)
 values (
- '21212121-2121-4212-8212-212121212121',
+ 'c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6',
  '22222222-2222-4222-8222-222222222222',
  'Kết quả kiểm thử đủ điều kiện để reviewer xem xét.'
 );
@@ -179,13 +179,13 @@ do $reviewer_scope$
 begin
   if not exists (
     select 1 from public.reports
-    where id='21212121-2121-4212-8212-212121212121'
+    where id='c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6'
   ) then
     raise exception 'PRIV-REVIEWER-01 failed: reviewer cannot read a pending-review report';
   end if;
   if not exists (
     select 1 from public.report_outcomes
-    where report_id='21212121-2121-4212-8212-212121212121'
+    where report_id='c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6'
   ) then
     raise exception 'PRIV-REVIEWER-02 failed: reviewer cannot read pending outcome';
   end if;
