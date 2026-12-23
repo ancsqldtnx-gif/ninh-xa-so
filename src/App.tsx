@@ -453,9 +453,8 @@ export default function App() {
     window.requestAnimationFrame(() => window.scrollTo(0, scrollY))
   }}>
     <header className="topbar">
-      <DemoWorkbench />
       <div className="brand"><span className="brand-mark-frame"><img className="brand-mark" src="/images/ninh-xa-logo.JPG" alt="" /></span><div className="brand-copy"><strong>NINH XÁ SỐ</strong><span className="brand-tagline"><span>CỔNG THÔNG TIN AN NINH</span><span>ĐÔ THỊ CỘNG ĐỒNG</span></span></div></div>
-      <div className="top-actions"><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>CẬP NHẬT ỨNG DỤNG</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
+      <div className="top-actions"><DemoWorkbench /><button className="install-hint" onClick={() => void handleInstall()}>{isInstalled ? 'Đã cài đặt' : 'Cài ra màn hình'}</button><div className="update-control"><button className="update-hint" onClick={handleAppUpdate} disabled={busy || checkingUpdate}>CẬP NHẬT ỨNG DỤNG</button><p className={updateAvailable ? 'update-inline-status is-available' : 'update-inline-status'} role="status" aria-live="polite">{updateMessage || 'Đang kiểm tra phiên bản mới…'}</p></div></div>
     </header>
     {installHelp && <div className={showInstallGuide ? 'install-guide-backdrop' : 'install-help-message-wrap'}>
       <div className="alert install-help" role={showInstallGuide ? 'dialog' : 'status'} aria-modal={showInstallGuide ? true : undefined} aria-label={showInstallGuide ? 'Hướng dẫn cài đặt ứng dụng' : undefined}>
