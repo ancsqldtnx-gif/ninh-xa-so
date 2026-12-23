@@ -584,4 +584,33 @@ end
 $priv07_coordinator$;
 reset role;
 
+-- PRIV-08: intake role is restricted to the unassigned intake queue.
+insert into auth.users(id)
+values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')
+on conflict do nothing;
+insert into public.user_roles(user_id,role_key,is_active,assigned_by)
+values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','intake',true,
+        '11111111-1111-4111-8111-111111111111')
+on conflict (user_id,role_key) do update set is_active=true;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',false);
+do $priv08_intake$
+begin
+  if not exists(select 1 from public.reports
+    where id='99999999-9999-4999-8999-999999999999') then
+    raise exception 'PRIV-08 failed: intake cannot read a new unassigned case';
+  end if;
+  if exists(select 1 from public.reports
+    where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') then
+    raise exception 'PRIV-08 failed: intake can read a closed case';
+  end if;
+  if exists(select 1 from public.reports
+    where id='77777777-7777-4777-8777-777777777777') then
+    raise exception 'PRIV-08 failed: intake can read a case already in processing';
+  end if;
+end
+$priv08_intake$;
+reset role;
+
 select 'workflow V1.1 extended acceptance tests passed' as result;
