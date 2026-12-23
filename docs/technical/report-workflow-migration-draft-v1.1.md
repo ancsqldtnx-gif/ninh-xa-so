@@ -263,13 +263,36 @@ from public, anon, authenticated;
 - Chỉ `operator` mới có quyền phân công người xử lý và đầu mối theo dõi chuyển cơ quan.
 - `reviewer` được thẩm định, không được tự cấp quyền phê duyệt đóng hồ sơ.
 - `operator` phê duyệt đóng hồ sơ sau khi có kết quả thẩm định đạt yêu cầu.
-- Kiến nghị kỹ thuật cần chốt: người thẩm định và người phê duyệt đóng hồ sơ phải là hai tài khoản khác nhau.
+- Giai đoạn hiện tại dùng **một tài khoản điều hành duy nhất**. Tài khoản này do người điều hành chính quản lý và được phép thực hiện cả thẩm định lẫn phê duyệt đóng hồ sơ. Hai bước vẫn là hai hành động nghiệp vụ riêng, phải lưu người thực hiện, thời điểm, quyết định và ghi chú độc lập.
+- Không áp dụng quy tắc chặn cùng một tài khoản thực hiện review và approve ở giai đoạn hiện tại. Thiết kế vẫn phải cho phép chuyển sang bắt buộc hai tài khoản khác nhau khi tổ chức có thêm nhân sự; khi đó thay đổi bằng cấu hình/chính sách quyền, không thiết kế lại toàn bộ dữ liệu.
 - `system_admin` quản trị cấu hình và phân quyền; không mặc nhiên được xem là người có thẩm quyền nghiệp vụ.
 - Nhật ký nội bộ không được trả về API tra cứu công dân. Công dân chỉ xem dữ liệu từ `report_public_updates` đã công bố.
 - Thay đổi `deadline_policies` không được tự động thay đổi các hạn đã áp dụng trong `report_deadlines`.
 - Đóng/mở lại hồ sơ phải ghi sự kiện và quan hệ hồ sơ; không xóa lịch sử cũ.
 
-## 5. Kế hoạch kiểm thử chấp nhận
+## 5. Ma trận quyền nghiệp vụ định hướng
+
+Ma trận dưới đây là cơ sở thiết kế, không có nghĩa là quyền đã được cấp trong hệ thống. Một tài khoản có thể mang nhiều vai trò. Ở giai đoạn hiện tại, tài khoản điều hành chính được cấu hình các quyền cần thiết để điều hành, thẩm định và phê duyệt; việc gán quyền thật chỉ thực hiện sau khi có phê duyệt riêng.
+
+| Hành động | system_admin | operator | intake | processor | transfer_coordinator | reviewer |
+|---|---:|---:|---:|---:|---:|---:|
+| Quản lý vai trò và cấu hình | Có | Không | Không | Không | Không | Không |
+| Xem tổng quan điều hành | Có giới hạn kỹ thuật | Có | Theo phân công | Theo phân công | Theo phân công | Theo phạm vi thẩm định |
+| Tiếp nhận, kiểm tra thông tin ban đầu | Không mặc nhiên | Có | Có | Không | Không | Không |
+| Phân công người xử lý | Không mặc nhiên | Có | Không | Không | Không | Không |
+| Ghi nhận tiến độ/kết quả xử lý | Không mặc nhiên | Có | Không | Có | Theo nhiệm vụ chuyển cơ quan | Không |
+| Giao đầu mối theo dõi chuyển cơ quan | Không mặc nhiên | Có | Không | Không | Không | Không |
+| Cập nhật tiến độ chuyển cơ quan | Không mặc nhiên | Có | Không | Không | Có | Không |
+| Thẩm định kết quả | Không mặc nhiên | Có nếu đồng thời có quyền reviewer | Không | Không | Không | Có |
+| Phê duyệt đóng hồ sơ | Không mặc nhiên | Có | Không | Không | Không | Không |
+| Áp dụng hạn cho hồ sơ | Không mặc nhiên | Có | Không | Không | Không | Không |
+| Thiết lập khung hạn mặc định | Có | Không | Không | Không | Không | Không |
+| Công bố cập nhật cho công dân | Không mặc nhiên | Có | Không | Không | Không | Không |
+| Xem nhật ký nội bộ | Theo nhiệm vụ quản trị, có kiểm soát | Có | Theo phạm vi | Theo hồ sơ được giao | Theo hồ sơ được giao | Theo hồ sơ thẩm định |
+
+**Nguyên tắc triển khai quyền:** `system_admin` là quyền quản trị kỹ thuật/cấu hình, không tự động đồng nghĩa với thẩm quyền nghiệp vụ. `operator` là vai trò điều hành và phê duyệt đóng hồ sơ. Tài khoản hiện tại có thể đồng thời mang `operator` và `reviewer` để thực hiện đủ hai bước. Các vai trò còn lại được cấp khi có nhân sự và phân công thực tế. Không gán quyền chỉ dựa trên việc tài khoản đang có trong `admin_members`.
+
+## 6. Kế hoạch kiểm thử chấp nhận
 
 | Nhóm | Kiểm thử | Kết quả bắt buộc |
 |---|---|---|
@@ -293,7 +316,8 @@ from public, anon, authenticated;
 | Thẩm định | Reviewer thông qua | Chỉ chuyển sang chờ phê duyệt |
 | Đóng hồ sơ | Chưa có review đạt yêu cầu | Operator không thể đóng |
 | Đóng hồ sơ | Hai bước thẩm định và phê duyệt đủ điều kiện | Đóng hồ sơ và ghi event nguyên tử |
-| Tách nhiệm vụ | Cùng một tài khoản review và approve | Bị từ chối nếu quy tắc tách người được chốt |
+| Một tài khoản điều hành | Cùng tài khoản thực hiện review rồi approve | Được phép ở giai đoạn hiện tại; lưu riêng hai sự kiện và dấu thời gian |
+| Mở rộng sau này | Bật chính sách yêu cầu hai tài khoản khác nhau | Từ thời điểm chính sách có hiệu lực, cùng tài khoản không thể tự review và approve |
 | Mở lại | Mở lại hồ sơ đã đóng | Lưu quan hệ `reopened_from`, giữ nguyên lịch sử đóng trước |
 | Liên kết | Tạo hồ sơ mới liên quan | Không gộp/xóa hai hồ sơ |
 | Hạn xử lý | Đổi chính sách thời hạn | Hạn đã áp dụng không đổi |
@@ -307,17 +331,18 @@ from public, anon, authenticated;
 | Khôi phục | Rollback thử trên database biệt lập | Khôi phục schema mà không làm mất dữ liệu hồ sơ |
 | Hiệu năng | Danh sách hồ sơ và nhật ký với dữ liệu lớn | Dùng index, không quét toàn bảng không cần thiết |
 
-## 6. Các cổng bắt buộc trước khi triển khai
+## 7. Các cổng bắt buộc trước khi triển khai
 
 - [ ] Chốt ma trận quyền chi tiết theo từng vai trò và từng hành động.
-- [ ] Chốt nguyên tắc hai người khác nhau review và approve (đang là kiến nghị kỹ thuật).
+- [x] Chốt giai đoạn hiện tại dùng một tài khoản điều hành; cùng tài khoản được review và approve, nhưng phải ghi nhận thành hai hành động độc lập.
+- [ ] Thiết kế công tắc/chính sách để sau này có thể yêu cầu hai tài khoản khác nhau khi tổ chức mở rộng.
 - [ ] Lập danh sách tài khoản hiện có trong `admin_members` và đề xuất vai trò; không tự động gán.
 - [ ] Chốt cách chuyển tiếp các hồ sơ cũ, đặc biệt 2 hồ sơ `transferred`.
 - [ ] Hoàn thiện RPC, RLS, grants, transaction, audit và kiểm thử bảo mật.
 - [ ] Kiểm tra backup/restore có thể khôi phục; kiểm tra migration trên Supabase branch/database biệt lập trước.
 - [ ] Chỉ sau khi có phê duyệt riêng mới áp dụng migration. Vì Preview và Production đang dùng chung Supabase, không được coi migration là thao tác riêng của Preview.
 
-## 7. Trạng thái sau bước chuẩn bị
+## 8. Trạng thái sau bước chuẩn bị
 
 - Chưa thay đổi schema Supabase.
 - Chưa chạy migration.
