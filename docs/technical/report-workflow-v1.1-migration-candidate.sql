@@ -771,6 +771,14 @@ begin
   if (select workflow_status from public.reports where id=p_report_id) is distinct from 'awaiting_closure' then
     raise exception 'Report is not awaiting closure or is already closed' using errcode='22023';
   end if;
+  -- A case cannot be closed while any recorded task remains open, in progress or blocked.
+  -- Task mutations and closure lock the report first, so this check is race-safe.
+  if exists (
+    select 1 from public.report_tasks
+    where report_id=p_report_id and status not in ('completed','cancelled')
+  ) then
+    raise exception 'Cannot close report while unfinished tasks remain' using errcode='23514';
+  end if;
   if exists(select 1 from public.report_closures
     where report_id=p_report_id and outcome_id=v_review.outcome_id and review_id=p_review_id) then
     raise exception 'This review has already been used to close the report' using errcode='22023';
