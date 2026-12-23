@@ -43,14 +43,14 @@ export default function App() {
     immediate: true,
     onNeedRefresh() {
       setUpdateAvailable(true)
-      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+      setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
     },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return
       setSwRegistration(registration)
       if (registration.waiting) {
         setUpdateAvailable(true)
-        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+        setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
       }
     }
   })
@@ -58,7 +58,7 @@ export default function App() {
   useEffect(() => {
     if (needRefresh[0]) {
       setUpdateAvailable(true)
-      setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+      setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
     }
   }, [needRefresh])
 
@@ -85,7 +85,7 @@ export default function App() {
       if (!active) return
       if (swRegistration.waiting) {
         setUpdateAvailable(true)
-        setUpdateMessage('Đã có phiên bản mới. Nhấn “Cập nhật ngay” để sử dụng.')
+        setUpdateMessage('Đã có phiên bản mới. Nhấn "cập nhật ứng dụng" để sử dụng.')
       } else if (swRegistration.installing) {
         setUpdateMessage('Đang tải phiên bản mới…')
       } else {
