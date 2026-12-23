@@ -1250,3 +1250,41 @@ footer{font-size:12px}
     drop-shadow(0 0 22px #f5c65c42)
     drop-shadow(0 0 34px #f5c65c20);
 }
+
+
+/* Replace the sharp gold streak with a diffuse, sun-like glow that still orbits
+   the smallest circle. Keep the existing circle geometry and animation path. */
+.nx-orbit{
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg 258deg,
+      #f5c65c04 270deg,
+      #f5c65c0b 286deg,
+      #ffd36b18 302deg,
+      #ffe5a02b 318deg,
+      #ffd36b20 334deg,
+      #f5c65c0a 350deg,
+      transparent 360deg
+    );
+  -webkit-mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  mask:radial-gradient(
+    farthest-side,
+    transparent calc(100% - 9px),
+    #000 calc(100% - 5px),
+    #000 calc(100% - 2px),
+    transparent 100%
+  );
+  opacity:.82;
+  filter:
+    blur(5px)
+    drop-shadow(0 0 9px #ffd36b70)
+    drop-shadow(0 0 19px #f5c65c45)
+    drop-shadow(0 0 34px #f5c65c22);
+}
