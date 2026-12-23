@@ -1,9 +1,8 @@
 -- NINH XA SO workflow V1.1 - supplementary RPC implementation draft.
 -- STATUS: REVIEW ONLY. Do not apply to the shared Supabase project.
 -- Preconditions: base workflow tables + helpers from report-workflow-sql-rls-rpc-draft-v1.1.md.
--- This file intentionally does NOT implement related-report creation: report_code and lookup
--- secret are currently generated in the browser (src/lib.ts, src/media.ts, src/App.tsx).
--- Moving that generation server-side is a separate, reviewed compatibility change.
+-- Related-report creation is included below. The citizen's initial submit flow still uses its
+-- legacy browser-generated code/secret until a separately approved compatibility migration.
 
 begin;
 
