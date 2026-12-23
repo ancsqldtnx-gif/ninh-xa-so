@@ -138,6 +138,42 @@ begin
 end
 $legacy_classification_audit$;
 
+-- DATA-02: operator can explicitly classify a legacy terminal report only to a safe non-terminal state.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $legacy_classification$
+begin
+  begin
+    perform public.workflow_classify_legacy_report(
+      '77777777-7777-4777-8777-777777777777','closed',
+      'Không được tự đóng hồ sơ cũ chưa có lịch sử thẩm định.'
+    );
+    raise exception 'DATA-02 failed: legacy report auto-classified as closed';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$legacy_classification$;
+select public.workflow_classify_legacy_report(
+  '77777777-7777-4777-8777-777777777777','paused',
+  'Đã rà soát hồ sơ cũ; tạm dừng để đối chiếu tài liệu.'
+);
+do $legacy_classified$
+begin
+  if not exists(select 1 from public.reports
+    where id='77777777-7777-4777-8777-777777777777'
+      and status='resolved' and workflow_status='paused') then
+    raise exception 'DATA-02 failed: operator classification was not recorded';
+  end if;
+  if not exists(select 1 from public.report_events
+    where report_id='77777777-7777-4777-8777-777777777777'
+      and event_type='legacy_report_classified'
+      and details->>'legacy_status'='resolved') then
+    raise exception 'DATA-02 failed: legacy classification audit event missing';
+  end if;
+end
+$legacy_classified$;
+reset role;
+
 -- DATA-03: new report receives workflow_status=new while legacy status remains received.
 insert into public.reports(
   id,report_code,category,description,location_text,lookup_secret_hash
