@@ -7,7 +7,7 @@ on:
     branches: [main, "dev/**"]
 
 concurrency:
-  group: ninh-xa-so-ci-v2-${{ github.ref }}-ci-v2
+  group: ninh-xa-so-ci-v3-${{ github.ref }}-ci-v2
   cancel-in-progress: true
 
 permissions:
@@ -143,8 +143,8 @@ jobs:
         run: supabase db advisors --fail-on error
       - name: Stop isolated Supabase local stack
         if: always()
-        timeout-minutes: 2
-        run: timeout 90s supabase stop --no-backup || true
+        timeout-minutes: 1
+        run: timeout 45s supabase stop --no-backup || true
 
   database-migration-test:
     if: github.event_name == 'push'
