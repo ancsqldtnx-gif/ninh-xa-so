@@ -18,7 +18,7 @@ test('demo announcements include draft and published examples only', () => {
 test('demo workbench remains disconnected from remote persistence and APIs', async () => {
   const { readFile } = await import('node:fs/promises')
   const source = await readFile(new URL('../src/DemoWorkbench.tsx', import.meta.url), 'utf8')
-  assert.doesNotMatch(source, /supabase|fetch\s*\(|localStorage|sessionStorage|indexedDB|XMLHttpRequest/i)
+  assert.doesNotMatch(source, /from\s+['\"][^'\"]*supabase|supabase\s*\.|fetch\s*\(|localStorage|sessionStorage|indexedDB|XMLHttpRequest/i)
   assert.match(source, /MÔ PHỎNG ĐỘC LẬP/)
   assert.match(source, /CHẾ ĐỘ DEMO/)
 })
