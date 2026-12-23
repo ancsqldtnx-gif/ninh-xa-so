@@ -346,18 +346,26 @@ end $$;
 reset role;
 
 -- A related new case receives a server-generated code and one-time secret; source contact/secret are never copied.
+-- Capture the RPC result under the authenticated caller, then verify the stored hash as the test owner.
+create temporary table related_case_result (
+  report_id uuid, report_code text, lookup_secret text
+);
+grant insert, select on pg_temp.related_case_result to authenticated;
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+insert into pg_temp.related_case_result
+select * from public.workflow_create_related_report(
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'Khác',
+  'Phản ánh mới có nội dung độc lập, liên quan tới hồ sơ trước đó.',
+  'Khu vực kiểm thử A mở rộng',
+  null
+);
+reset role;
 do $related$
 declare v_new record; v_hash text;
 begin
-  select * into v_new from public.workflow_create_related_report(
-    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    'Khác',
-    'Phản ánh mới có nội dung độc lập, liên quan tới hồ sơ trước đó.',
-    'Khu vực kiểm thử A mở rộng',
-    null
-  );
+  select * into v_new from pg_temp.related_case_result;
   if left(v_new.report_code,4) <> 'NXS-' or char_length(v_new.report_code) <> 14 then
     raise exception 'REL-01 failed: invalid generated report code';
   end if;
@@ -384,7 +392,7 @@ begin
   end if;
 end
 $related$;
-reset role;
+drop table pg_temp.related_case_result;
 
 -- Reopened cases retain prior closure history and can be closed again on a new outcome.
 set role authenticated;
