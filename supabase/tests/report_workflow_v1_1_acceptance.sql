@@ -1,23 +1,31 @@
 \set ON_ERROR_STOP on
 -- Extended acceptance cases for workflow V1.1. Runs only after the smoke suite in isolated CI.
 
--- AUTH-01: anon has no direct SELECT privilege on workflow/internal tables.
+-- AUTH-01: anon cannot read internal workflow/report rows even if platform table grants exist.
+set role anon;
 do $auth01$
-declare v_table text;
+declare v_table text; v_has_rows boolean;
 begin
   foreach v_table in array array[
-    'user_roles','role_permissions','workflow_settings','report_assignments',
+    'reports','user_roles','role_permissions','workflow_settings','report_assignments',
     'report_tasks','report_transfers','report_outcomes','report_reviews',
     'report_closures','report_deadlines','deadline_policies','report_events',
     'report_relations','report_public_updates','workflow_admin_events'
   ] loop
-    if to_regclass(format('public.%I',v_table)) is not null
-       and has_table_privilege('anon',format('public.%I',v_table),'SELECT') then
-      raise exception 'AUTH-01 failed: anon can SELECT public.%',v_table;
+    if to_regclass(format('public.%I',v_table)) is not null then
+      begin
+        execute format('select exists(select 1 from public.%I)',v_table) into v_has_rows;
+        if v_has_rows then
+          raise exception 'AUTH-01 failed: anon can read rows from public.%',v_table;
+        end if;
+      exception when insufficient_privilege then
+        null; -- Lack of table privilege is also a safe denial.
+      end;
     end if;
   end loop;
 end
 $auth01$;
+reset role;
 
 -- DATA-01/02: legacy IDs, codes, statuses, contacts and hashes survive; old terminal states are not auto-closed.
 do $data_legacy$
@@ -399,14 +407,7 @@ begin
   if v_result <> 'TABLE(report_code text, public_status text, content text, published_at timestamp with time zone)' then
     raise exception 'PRIV-01 failed: unexpected public lookup return signature: %',v_result;
   end if;
-  select string_agg(t.table_name, ', ' order by t.table_name)
-  into v_privileged_tables
-  from (values ('public.reports'),('public.report_public_updates'),
-               ('public.report_events'),('public.report_outcomes')) as t(table_name)
-  where has_table_privilege('anon',t.table_name,'SELECT');
-  if v_privileged_tables is not null then
-    raise exception 'PRIV-05 failed: anon has direct SELECT privilege on: %',v_privileged_tables;
-  end if;
+  -- AUTH-01 executes real SELECTs as anon and verifies RLS exposes no internal rows.
 end
 $priv01_05$;
 
