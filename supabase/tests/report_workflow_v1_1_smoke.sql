@@ -298,19 +298,40 @@ begin
   end;
 end $$;
 
--- Same account is explicitly permitted to review and approve closure in phase one.
+-- A separate reviewer checks the outcome; the operator then approves closure.
 set role authenticated;
-select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
 select public.workflow_review_outcome(
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
  (select id from public.report_outcomes where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by created_at desc limit 1),
- 'approved','Same-account review allowed by current business decision'
+ 'approved','Reviewer account verifies the outcome.'
 );
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select public.workflow_approve_closure(
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
  (select id from public.report_reviews where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by reviewed_at desc limit 1),
- 'Đã kiểm tra kết quả và phê duyệt đóng hồ sơ trong test.'
+ 'Operator approves closure after reviewer verification.'
 );
+reset role;
+
+-- The reviewer who checked the case can inspect the resulting closure record.
+set role authenticated;
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $reviewer_closure_visibility$
+begin
+  if not exists (
+    select 1 from public.report_closures
+    where report_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      and approved_by='11111111-1111-4111-8111-111111111111'
+  ) then
+    raise exception 'PRIV-CLOSURE failed: reviewer cannot read closure approved by operator';
+  end if;
+end
+$reviewer_closure_visibility$;
+reset role;
 
 -- Public updates must remain draft until explicitly published.
 select public.workflow_create_public_update(
