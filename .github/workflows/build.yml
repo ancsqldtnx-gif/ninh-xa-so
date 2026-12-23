@@ -81,10 +81,8 @@ jobs:
         run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-before.dump
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
-      - name: Apply workflow V1.1 SQL drafts to isolated CI database
-        run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/drafts/report_workflow_v1_1_base_draft.sql
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-supplementary-rpcs-v1.1.sql
+      - name: Apply combined workflow V1.1 migration candidate to isolated CI database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-v1.1-migration-candidate.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Run workflow V1.1 authorization, state and privacy smoke tests
