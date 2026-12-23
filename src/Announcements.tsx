@@ -191,7 +191,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
         <label>Tiêu đề</label><input value={title} onChange={e => setTitle(e.target.value)} required minLength={3} maxLength={180}/>
         <label>Nội dung đã rà soát, không chứa dữ liệu cá nhân hoặc cáo buộc chưa kiểm chứng</label>
         <DescriptionTextarea value={content} onChange={e => setContent(e.target.value)} required minLength={3} maxLength={5000} rows={5}/>
-        <p className="small-muted">Lưu lần này chỉ tạo bản nháp. Muốn công khai, quản trị viên phải đọc lại nội dung rồi nhấn “Duyệt và đăng” ở danh sách.</p>
+        <p className="field-help">Bản lưu là bản nháp; cần duyệt trước khi đăng công khai.</p>
         <div className="editor-actions">
           <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : editingId ? 'Lưu bản nháp' : 'Tạo bản nháp'}</button>
           {editingId && <button type="button" className="outline" onClick={resetEditor}>Hủy sửa</button>}
