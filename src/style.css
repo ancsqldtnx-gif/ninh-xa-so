@@ -1335,3 +1335,33 @@ footer{font-size:12px}
     drop-shadow(0 0 16px #f5c65c32)
     drop-shadow(0 0 27px #f5c65c18);
 }
+
+
+/* Restore the exact 22 Dec gold treatment, scoped to the existing smallest-circle
+   overlay and NX watermark only. Keep all current circle geometry and layout. */
+@keyframes nx-watermark-gold-glow{
+  0%,100%{text-shadow:0 0 8px #ffd36b35,0 0 20px #ffc95a20}
+  50%{text-shadow:0 0 13px #ffe39a75,0 0 30px #ffc95a45,0 0 44px #f5c65c20}
+}
+.nx-orbit{
+  background:conic-gradient(
+    from 0deg,
+    #d9ecff32 0deg 300deg,
+    #f4d58b65 318deg,
+    #fff2c2 328deg,
+    #ffd36b 334deg,
+    #f4d58b80 341deg,
+    #d9ecff32 352deg 360deg
+  );
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  opacity:1;
+  filter:none;
+  animation:nx-gold-ring-orbit 12s linear infinite;
+}
+.hero.hero-slogan-clean::after{
+  animation:nx-watermark-gold-glow 3.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-orbit,.hero.hero-slogan-clean::after{animation:none!important}
+}
