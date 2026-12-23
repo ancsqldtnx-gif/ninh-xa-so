@@ -9,6 +9,9 @@ create table if not exists storage.objects (
   name text
 );
 
+-- pg_restore with schema filters does not recreate the selected private schema namespace.
+create schema if not exists ninh_xa_internal;
+
 create schema if not exists auth;
 create table if not exists auth.users (
   id uuid primary key
