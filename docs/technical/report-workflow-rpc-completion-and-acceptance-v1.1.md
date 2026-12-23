@@ -299,9 +299,9 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] AUTH-11: task update kiểm tra role đúng với `processing`/`agency_followup`; STATE-12: không áp dụng deadline cho hồ sơ đã đóng.
-- [x] PRIV-11: thu hồi role chặn quyền đọc hồ sơ và child tables ngoài phạm vi role còn hoạt động; kiểm tra processor/coordinator riêng và trường hợp không còn role. Đạt trên PostgreSQL và Supabase local CI run `51319277791`.
+- [x] PRIV-11: thu hồi role chặn quyền đọc hồ sơ và child tables ngoài phạm vi role còn hoạt động; kiểm tra processor/coordinator riêng và trường hợp không còn role. Đạt trên PostgreSQL và Supabase local CI run `51321931403` (attempt 4).
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
-- [x] Đã chuẩn bị script bootstrap một lần `supabase/operations/bootstrap_workflow_admin_v1_1.sql`; script chỉ nhận Auth UUID qua tham số, xác nhận `admin_members` có đúng một tài khoản, từ chối nếu đã có `system_admin`, và ghi ba sự kiện audit cho `system_admin` + `operator` + `reviewer`. CI sẽ kiểm thử trên Supabase local cô lập.
+- [x] Đã chuẩn bị script bootstrap một lần `supabase/operations/bootstrap_workflow_admin_v1_1.sql`; script chỉ nhận Auth UUID qua tham số, xác nhận `admin_members` có đúng một tài khoản, từ chối nếu đã có `system_admin`, và ghi ba sự kiện audit cho `system_admin` + `operator` + `reviewer`. CI Supabase local đã xác nhận cấp đủ 3 vai trò và 3 audit event trên dữ liệu giả lập cô lập.
 - [ ] Chưa chạy bootstrap trên Supabase dùng chung. Chỉ thực hiện sau khi chủ dự án xác minh UUID Auth chính xác và phê duyệt cấp bộ quyền trên cho tài khoản duy nhất.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
 - [x] Đã bỏ thao tác cập nhật trạng thái trực tiếp từ giao diện Preview; trạng thái hiện chỉ hiển thị. Trước khi dùng nghiệp vụ phải tích hợp RPC thay thế, kiểm tra quyền và chạy end-to-end.
@@ -322,5 +322,6 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
 - Preview: nhánh `dev/ninh-xa-so-next`; gồm migration candidate, bootstrap script thủ công, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
-- Preview deployment ở commit `04a713e6225fddb3ffbd77b84ff9f3436fa3c116` (run `51319277793`): success.
-- Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
+- Preview deployment ở commit `88e9b4975ee4003e46ffb409dda4c673eca76110` (run `51321931448`): success.
+- CI tại commit `88e9b4975ee4003e46ffb409dda4c673eca76110`, run `51321931403` attempt 4: Build/typecheck 11/11, PostgreSQL migration test 19/19, Supabase local integration 24/24 bước thành công. 49-case acceptance, concurrency, backup/restore và bootstrap đều đạt; Supabase Advisors báo `No issues found`.
+- Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai. Candidate vẫn nằm ngoài `supabase/migrations` để tránh tự động áp dụng.
