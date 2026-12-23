@@ -15,7 +15,7 @@
 
 ## 2. Những điểm thiết kế đã sửa so với bản phác thảo đầu
 
-1. Không dùng `SECURITY DEFINER` ở schema `public` một cách mặc định. Các helper nội bộ nằm trong `ninh_xa_internal`; các RPC public bắt buộc phải gọi từ Supabase Data API dùng `SECURITY DEFINER` có kiểm soát: cố định `search_path = ''`, kiểm tra `auth.uid()`, kiểm tra vai trò trong thân hàm, thu hồi EXECUTE khỏi `PUBLIC/anon`, chỉ cấp cho `authenticated`.
+1. Không đặt hàm `SECURITY DEFINER` trong schema `public`. Logic đặc quyền nằm trong `ninh_xa_internal` (schema phải không được expose qua Data API); RPC `public` chỉ là lớp `SECURITY INVOKER` chuyển tiếp. Hàm nội bộ cố định `search_path = ''`, xác thực `auth.uid()` và role. Hai hàm tra cứu công dân là ngoại lệ có kiểm soát: implementation nội bộ chỉ trả whitelist sau khi so khớp secret; wrapper public vẫn là `SECURITY INVOKER`.
 2. Bật RLS không đồng nghĩa đã an toàn. Tất cả bảng workflow đều bật RLS; không cấp quyền ghi trực tiếp. Ghi dữ liệu chỉ qua RPC để kiểm tra vai trò + cập nhật trạng thái + ghi nhật ký trong cùng transaction.
 3. Quyền xem được giới hạn theo vai trò và quan hệ hồ sơ. Operator xem toàn bộ; intake xem để tiếp nhận; processor chỉ xem hồ sơ được giao; transfer coordinator chỉ xem hồ sơ có nhiệm vụ theo dõi; reviewer xem hồ sơ có bước thẩm định.
 4. Nhật ký không có RPC sửa/xóa. Event được tạo cùng transaction với hành động nghiệp vụ; nếu insert event lỗi thì toàn bộ transaction lỗi.
@@ -396,7 +396,7 @@ $fn$;
 revoke all on function ninh_xa_internal.require_workflow_role(text) from public, anon, authenticated;
 
 -- 7. RPC: operator explicitly classifies unresolved legacy reports; no implicit closure/transfer.
-create or replace function public.workflow_classify_legacy_report(
+create or replace function ninh_xa_internal.workflow_classify_legacy_report(
   p_report_id uuid, p_target_status text, p_reason text
 ) returns void
 language plpgsql security definer
@@ -453,7 +453,7 @@ end;
 $fn$;
 
 -- 7. RPC: operator assigns a primary processor. Previous primary assignment is ended, never deleted.
-create or replace function public.workflow_assign_report(
+create or replace function ninh_xa_internal.workflow_assign_report(
   p_report_id uuid, p_assignee_id uuid, p_note text default null
 ) returns uuid
 language plpgsql security definer
@@ -485,7 +485,7 @@ end;
 $fn$;
 
 -- RPC: processor submits an outcome. A new outcome invalidates no history; it returns workflow to review.
-create or replace function public.workflow_submit_outcome(
+create or replace function ninh_xa_internal.workflow_submit_outcome(
   p_report_id uuid, p_outcome_text text, p_evidence_note text default null
 ) returns uuid
 language plpgsql security definer
@@ -514,7 +514,7 @@ end;
 $fn$;
 
 -- RPC: reviewer checks a specific outcome; current operator account may also hold reviewer role.
-create or replace function public.workflow_review_outcome(
+create or replace function ninh_xa_internal.workflow_review_outcome(
   p_report_id uuid, p_outcome_id uuid, p_decision text, p_note text default null
 ) returns uuid
 language plpgsql security definer
@@ -548,7 +548,7 @@ $fn$;
 
 -- RPC: operator approves closure only against a positive review of the latest submitted outcome.
 -- The same account may review and approve in the current phase. The setting can enforce separation later.
-create or replace function public.workflow_approve_closure(
+create or replace function ninh_xa_internal.workflow_approve_closure(
   p_report_id uuid, p_review_id uuid, p_reason text
 ) returns uuid
 language plpgsql security definer
@@ -602,7 +602,7 @@ end;
 $fn$;
 
 -- RPC: only operator reopens; old closure and events remain untouched.
-create or replace function public.workflow_reopen_report(
+create or replace function ninh_xa_internal.workflow_reopen_report(
   p_report_id uuid, p_reason text
 ) returns uuid
 language plpgsql security definer
@@ -628,7 +628,7 @@ end;
 $fn$;
 
 -- RPC: transfer record creation, tracked by an assigned coordinator.
-create or replace function public.workflow_create_transfer(
+create or replace function ninh_xa_internal.workflow_create_transfer(
   p_report_id uuid, p_coordinator_id uuid, p_agency_name text,
   p_reference text default null, p_expected_response_at timestamptz default null
 ) returns uuid
@@ -669,7 +669,7 @@ end;
 $fn$;
 
 -- RPC: coordinator records dispatch/acknowledgement/response; no automatic closure.
-create or replace function public.workflow_update_transfer(
+create or replace function ninh_xa_internal.workflow_update_transfer(
   p_transfer_id uuid, p_status text, p_response_summary text default null
 ) returns void
 language plpgsql security definer
@@ -747,7 +747,7 @@ end;
 $fn$;
 
 -- RPC: operator applies a per-case deadline; existing deadlines are preserved as history.
-create or replace function public.workflow_apply_deadline(
+create or replace function ninh_xa_internal.workflow_apply_deadline(
   p_report_id uuid, p_policy_id uuid, p_due_at timestamptz, p_reason text default null
 ) returns uuid
 language plpgsql security definer
@@ -768,25 +768,154 @@ begin
 end;
 $fn$;
 
--- 8. RPC grants: functions are intentionally callable only by signed-in users; body checks auth.uid + role.
-revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon;
-revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
-revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon;
-revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon;
-revoke all on function public.workflow_approve_closure(uuid,uuid,text) from public, anon;
-revoke all on function public.workflow_reopen_report(uuid,text) from public, anon;
-revoke all on function public.workflow_create_transfer(uuid,uuid,text,text,timestamptz) from public, anon;
-revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon;
-revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon;
+-- Public RPCs are SECURITY INVOKER wrappers around non-exposed privileged functions.
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_classify_legacy_report(
+  p_report_id uuid, p_target_status text, p_reason text
+)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_classify_legacy_report($1, $2, $3);
+$wrapper$;
 
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_assign_report(
+  p_report_id uuid, p_assignee_id uuid, p_note text default null
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_assign_report($1, $2, $3);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_submit_outcome(
+  p_report_id uuid, p_outcome_text text, p_evidence_note text default null
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_submit_outcome($1, $2, $3);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_review_outcome(
+  p_report_id uuid, p_outcome_id uuid, p_decision text, p_note text default null
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_review_outcome($1, $2, $3, $4);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_approve_closure(
+  p_report_id uuid, p_review_id uuid, p_reason text
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_approve_closure($1, $2, $3);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_reopen_report(
+  p_report_id uuid, p_reason text
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_reopen_report($1, $2);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_create_transfer(
+  p_report_id uuid, p_coordinator_id uuid, p_agency_name text,
+  p_reference text default null, p_expected_response_at timestamptz default null
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_create_transfer($1, $2, $3, $4, $5);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_update_transfer(
+  p_transfer_id uuid, p_status text, p_response_summary text default null
+)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_update_transfer($1, $2, $3);
+$wrapper$;
+
+-- Public invoker wrapper; privileged implementation remains in the non-exposed internal schema.
+create or replace function public.workflow_apply_deadline(
+  p_report_id uuid, p_policy_id uuid, p_due_at timestamptz, p_reason text default null
+)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $wrapper$
+  select ninh_xa_internal.workflow_apply_deadline($1, $2, $3, $4);
+$wrapper$;
+
+-- The internal schema must remain excluded from Supabase Data API exposed schemas.
+grant usage on schema ninh_xa_internal to authenticated, anon;
+-- Privileged implementation functions require explicit grants; public wrappers are invoker-only.
+revoke all on function ninh_xa_internal.workflow_classify_legacy_report(uuid,text,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_classify_legacy_report(uuid,text,text) to authenticated;
+revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.workflow_classify_legacy_report(uuid,text,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_assign_report(uuid,uuid,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_assign_report(uuid,uuid,text) to authenticated;
+revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_submit_outcome(uuid,text,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_submit_outcome(uuid,text,text) to authenticated;
+revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.workflow_submit_outcome(uuid,text,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_review_outcome(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_review_outcome(uuid,uuid,text,text) to authenticated;
+revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon, authenticated;
 grant execute on function public.workflow_review_outcome(uuid,uuid,text,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_approve_closure(uuid,uuid,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_approve_closure(uuid,uuid,text) to authenticated;
+revoke all on function public.workflow_approve_closure(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.workflow_approve_closure(uuid,uuid,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_reopen_report(uuid,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_reopen_report(uuid,text) to authenticated;
+revoke all on function public.workflow_reopen_report(uuid,text) from public, anon, authenticated;
 grant execute on function public.workflow_reopen_report(uuid,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_create_transfer(uuid,uuid,text,text,timestamptz) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_create_transfer(uuid,uuid,text,text,timestamptz) to authenticated;
+revoke all on function public.workflow_create_transfer(uuid,uuid,text,text,timestamptz) from public, anon, authenticated;
 grant execute on function public.workflow_create_transfer(uuid,uuid,text,text,timestamptz) to authenticated;
+revoke all on function ninh_xa_internal.workflow_update_transfer(uuid,text,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_update_transfer(uuid,text,text) to authenticated;
+revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.workflow_update_transfer(uuid,text,text) to authenticated;
+revoke all on function ninh_xa_internal.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon, authenticated;
+grant execute on function ninh_xa_internal.workflow_apply_deadline(uuid,uuid,timestamptz,text) to authenticated;
+revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon, authenticated;
 grant execute on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) to authenticated;
 
 commit;
@@ -883,7 +1012,7 @@ Cần quyết định riêng ai được cấp/thu hồi vai trò sau giai đo�
 - [x] Ánh xạ legacy: received→new, verifying→checking, processing→in_progress; resolved/transferred giữ NULL, có RPC phân loại thủ công với reason và audit; các thao tác workflow fail-closed khi status còn NULL.
 - [x] RPC `workflow_create_related_report` sinh report_code/secret server-side; secret trả một lần, chỉ lưu SHA-256, không sao chép contact/secret hồ sơ nguồn.
 - [x] Toàn bộ ma trận 38 tình huống, concurrency tests và backup/restore CI pass tại commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`.
-- [ ] Chưa chạy Supabase Security/Performance Advisors trên Supabase branch/project biệt lập.
+- [ ] Chưa hoàn tất chạy Supabase Security/Performance Advisors trên Supabase local stack biệt lập; workflow CI mới đang được xác minh.
 - [ ] Chưa peer-review độc lập toàn bộ SECURITY DEFINER/RLS/grants.
 - [ ] Chưa tạo migration trong `supabase/migrations` bằng Supabase CLI; candidate hiện vẫn ở docs.
 - [ ] Chưa gán vai trò cho tài khoản điều hành; UUID chưa được xác minh và phê duyệt riêng.
