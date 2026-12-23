@@ -18,13 +18,17 @@ test -s "$AFTER_DUMP"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $BEFORE_DB"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $AFTER_DB"
 
-# Restore application/Auth schemas. Supabase Storage metadata and object binaries
-# are intentionally outside this workflow restore check and remain a separate release gate.
+# Restore application schemas against a synthetic Auth contract. This does NOT validate
+# Supabase-managed Auth users or Storage metadata/binaries; those remain separate release gates.
 RESTORE_SCHEMAS=(--schema=public --schema=ninh_xa_internal)
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
-pg_restore --exit-on-error --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
-pg_restore --exit-on-error --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
+# New databases contain a default public schema. Remove it so the dump can recreate
+# the schema without pg_restore --clean trying to drop policies on tables not yet restored.
+psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
+psql "$AFTER_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
+pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
+pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
@@ -38,6 +42,8 @@ psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
          and contact='CONTACT-SENTINEL-7'
          and lookup_secret_hash=repeat('7',64)
      )
+     and not has_table_privilege('anon','public.reports','SELECT')
+     and has_table_privilege('authenticated','public.reports','SELECT')
 " | grep -qx t || {
   echo "RESTORE-01 failed: pre-workflow schema or legacy data mismatch"
   exit 1
@@ -58,6 +64,14 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
        where report_id='77777777-7777-4777-8777-777777777777'
          and event_type='legacy_report_classified'
      )
+     and (select relrowsecurity from pg_class where oid='public.reports'::regclass)
+     and (select relrowsecurity from pg_class where oid='public.report_events'::regclass)
+     and not has_table_privilege('anon','public.reports','SELECT')
+     and has_table_privilege('authenticated','public.reports','SELECT')
+     and not has_function_privilege('anon','public.workflow_assign_report(uuid,uuid,text)','EXECUTE')
+     and has_function_privilege('authenticated','public.workflow_assign_report(uuid,uuid,text)','EXECUTE')
+     and has_function_privilege('anon','public.lookup_report_status(text,text)','EXECUTE')
+     and not has_function_privilege('anon','ninh_xa_internal.workflow_assign_report(uuid,uuid,text)','EXECUTE')
 " | grep -qx t || {
   echo "RESTORE-02 failed: post-workflow schema, state or audit data mismatch"
   exit 1
