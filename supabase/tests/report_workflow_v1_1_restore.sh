@@ -3,8 +3,8 @@ set -euo pipefail
 
 : "${DATABASE_URL:?DATABASE_URL is required}"
 
-BEFORE_DUMP="${WORKFLOW_BACKUP_BEFORE:-/tmp/nx-workflow-before.dump}"
-AFTER_DUMP="${WORKFLOW_BACKUP_AFTER:-/tmp/nx-workflow-after.dump}"
+BEFORE_DUMP="${WORKFLOW_BACKUP_BEFORE:-/tmp/nx-supabase-before.dump}"
+AFTER_DUMP="${WORKFLOW_BACKUP_AFTER:-/tmp/nx-supabase-after.dump}"
 BEFORE_DB="nx_restore_before"
 AFTER_DB="nx_restore_after"
 BASE_URL="${DATABASE_URL%/*}"
