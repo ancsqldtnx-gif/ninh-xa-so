@@ -459,6 +459,15 @@ grant select on public.user_roles, public.workflow_settings, public.report_assig
   public.report_events, public.report_relations, public.report_public_updates
 to authenticated;
 
+-- Reports remain row-scoped by RLS, and browser roles must never read the citizen lookup hash.
+-- Revoke table-wide SELECT inherited from the legacy schema; re-grant only UI-safe columns.
+revoke select on table public.reports from public, anon, authenticated;
+revoke select (lookup_secret_hash) on table public.reports from public, anon, authenticated;
+grant select (
+  id, report_code, category, description, location_text, contact,
+  status, created_at, updated_at, workflow_status
+) on table public.reports to authenticated;
+
 -- Extend the existing restrictive reports policy so workflow roles can read only
 -- cases within their assignment/review scope. Legacy admin_members retain full access.
 drop policy if exists "restrict report reads to admins" on public.reports;

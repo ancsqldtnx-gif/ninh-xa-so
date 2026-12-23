@@ -387,6 +387,15 @@ grant select on public.user_roles, public.workflow_settings, public.report_assig
   public.report_events, public.report_relations, public.report_public_updates
 to authenticated;
 
+-- Reports remain row-scoped by RLS, and browser roles must never read the citizen lookup hash.
+-- Revoke table-wide SELECT inherited from the legacy schema; re-grant only UI-safe columns.
+revoke select on table public.reports from public, anon, authenticated;
+revoke select (lookup_secret_hash) on table public.reports from public, anon, authenticated;
+grant select (
+  id, report_code, category, description, location_text, contact,
+  status, created_at, updated_at, workflow_status
+) on table public.reports to authenticated;
+
 create policy workflow_roles_read_self_or_admin on public.user_roles
 for select to authenticated
 using (user_id = (select auth.uid()) or ninh_xa_internal.has_workflow_role('system_admin'));

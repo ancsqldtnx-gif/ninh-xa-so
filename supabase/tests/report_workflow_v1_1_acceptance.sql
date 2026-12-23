@@ -626,4 +626,35 @@ end
 $priv08_intake$;
 reset role;
 
-select 'workflow V1.1 extended acceptance tests passed' as result;
+-- PRIV-09: authenticated staff can read only UI-safe report columns, never the lookup hash.
+do $priv09_acl$
+begin
+  if has_table_privilege('anon','public.reports','SELECT')
+     or has_table_privilege('authenticated','public.reports','SELECT') then
+    raise exception 'PRIV-09 failed: table-wide SELECT remains on reports';
+  end if;
+  if has_column_privilege('anon','public.reports','lookup_secret_hash','SELECT')
+     or has_column_privilege('authenticated','public.reports','lookup_secret_hash','SELECT') then
+    raise exception 'PRIV-09 failed: browser role can read lookup_secret_hash';
+  end if;
+  if not has_column_privilege('authenticated','public.reports','id','SELECT')
+     or not has_column_privilege('authenticated','public.reports','report_code','SELECT')
+     or not has_column_privilege('authenticated','public.reports','workflow_status','SELECT') then
+    raise exception 'PRIV-09 failed: authenticated workflow UI lost required safe columns';
+  end if;
+end
+$priv09_acl$;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $priv09_safe_read$
+begin
+  if not exists(select 1 from public.reports
+    where id='99999999-9999-4999-8999-999999999999') then
+    raise exception 'PRIV-09 failed: operator cannot read a permitted report using safe columns';
+  end if;
+end
+$priv09_safe_read$;
+reset role;
+
+select 'workflow V1.1 extended 44-case acceptance tests passed' as result;
