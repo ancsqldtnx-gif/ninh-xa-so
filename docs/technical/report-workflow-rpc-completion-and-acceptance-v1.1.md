@@ -87,7 +87,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
 8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
 
-## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống gốc + PRIV-06 bổ sung)
+## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống gốc + 2 kiểm tra bảo mật bổ sung)
 Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
 
 | ID | Tình huống | Kết quả mong đợi |
@@ -175,7 +175,7 @@ Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
 - [x] Lock order report-first cho task/transfer/public update; transfer draft không đổi trạng thái case; cancel khôi phục trạng thái trước chuyển.
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
-- [x] Test matrix 38 tình huống gốc và backup/restore CI pass tại commit đã nêu.
+- [x] Test matrix 38 tình huống gốc và backup/restore CI pass tại commit đã nêu; PRIV-06/AUDIT-04 là hai kiểm tra bổ sung, chưa xác nhận restore mới.
 - [ ] PRIV-06 bổ sung đã được thêm vào acceptance SQL; chờ chạy CI/Supabase biệt lập để xác nhận.
 - [ ] AUDIT-04 đã được thêm để kiểm tra payload event không lặp UUID bảng con/nhân sự; chờ chạy CI để xác nhận.
 - [ ] Supabase local-stack Advisors/integration CI và peer-review độc lập đang được bổ sung; chưa có kết quả pass.
