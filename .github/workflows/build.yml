@@ -170,7 +170,7 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Create pre-workflow backup for RESTORE-01
-        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-before.dump
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Apply combined workflow V1.1 migration candidate to isolated CI database
@@ -191,7 +191,7 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
 
       - name: Create post-workflow backup for RESTORE-02
-        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-after.dump
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-after.dump
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Restore both snapshots into isolated databases
