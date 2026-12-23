@@ -739,7 +739,8 @@ end;
 $fn$;
 
 -- 8. RPC grants: functions are intentionally callable only by signed-in users; body checks auth.uid + role.
-revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon;\nrevoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
+revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon;
+revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
 revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon;
 revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon;
 revoke all on function public.workflow_approve_closure(uuid,uuid,text) from public, anon;
@@ -748,7 +749,8 @@ revoke all on function public.workflow_create_transfer(uuid,uuid,text,text,times
 revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon;
 revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon;
 
-grant execute on function public.workflow_classify_legacy_report(uuid,text,text) to authenticated;\ngrant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
+grant execute on function public.workflow_classify_legacy_report(uuid,text,text) to authenticated;
+grant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
 grant execute on function public.workflow_submit_outcome(uuid,text,text) to authenticated;
 grant execute on function public.workflow_review_outcome(uuid,uuid,text,text) to authenticated;
 grant execute on function public.workflow_approve_closure(uuid,uuid,text) to authenticated;
