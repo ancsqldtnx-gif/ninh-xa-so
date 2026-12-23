@@ -1748,9 +1748,9 @@ footer{font-size:12px}
 
 /* Correct the orbit treatment: diffuse layered back-glow, not a sharp travelling streak. */
 .hero.hero-slogan-clean .nx-orbit{
-  background:
-    radial-gradient(ellipse at 52% 58%,#ffe7a018 0%,#ffd36b14 24%,#ffc95a0b 46%,transparent 74%),
-    radial-gradient(ellipse at 50% 88%,#ffd36b18 0%,#ffc95a0b 38%,transparent 74%);
+  /* Place the moving highlight directly over the smallest circle, not behind it. */
+  z-index:2;
+  background:transparent;
 }
 .hero.hero-slogan-clean .nx-orbit::after{
   background:
