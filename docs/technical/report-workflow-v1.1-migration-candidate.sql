@@ -29,6 +29,32 @@ begin
 end;
 $fn$;
 
+
+
+-- 1. Workflow state độc lập, nullable cho hồ sơ cũ.
+alter table public.reports
+  add column if not exists workflow_status text;
+
+alter table public.reports
+  add constraint reports_workflow_status_check
+  check (workflow_status is null or workflow_status in (
+    'new','checking','awaiting_assignment','in_progress',
+    'awaiting_citizen','awaiting_agency','awaiting_review',
+    'awaiting_closure','closed','paused','rejected'
+  ));
+
+-- Map only legacy states with an unambiguous workflow equivalent.
+-- resolved/transferred remain NULL for explicit human review; never auto-close them.
+update public.reports
+set workflow_status = case status
+  when 'received' then 'new'
+  when 'verifying' then 'checking'
+  when 'processing' then 'in_progress'
+  else null
+end
+where workflow_status is null;
+
+-- Secret-gated citizen lookup maps internal workflow states only after workflow_status exists.
 create or replace function ninh_xa_internal.lookup_report_status(
   p_report_code text, p_secret_hash text
 ) returns table(report_code text, status text, updated_at timestamptz)
@@ -69,29 +95,6 @@ $wrapper$;
 
 revoke all on function public.lookup_report_status(text,text) from public, anon, authenticated;
 grant execute on function public.lookup_report_status(text,text) to anon, authenticated;
-
--- 1. Workflow state độc lập, nullable cho hồ sơ cũ.
-alter table public.reports
-  add column if not exists workflow_status text;
-
-alter table public.reports
-  add constraint reports_workflow_status_check
-  check (workflow_status is null or workflow_status in (
-    'new','checking','awaiting_assignment','in_progress',
-    'awaiting_citizen','awaiting_agency','awaiting_review',
-    'awaiting_closure','closed','paused','rejected'
-  ));
-
--- Map only legacy states with an unambiguous workflow equivalent.
--- resolved/transferred remain NULL for explicit human review; never auto-close them.
-update public.reports
-set workflow_status = case status
-  when 'received' then 'new'
-  when 'verifying' then 'checking'
-  when 'processing' then 'in_progress'
-  else null
-end
-where workflow_status is null;
 
 create or replace function ninh_xa_internal.set_initial_report_workflow_status()
 returns trigger
@@ -397,7 +400,7 @@ using (ninh_xa_internal.can_view_workflow_report(report_id));
 create policy workflow_relations_read_scope on public.report_relations
 for select to authenticated
 using (ninh_xa_internal.can_view_workflow_report(report_id)
-  or ninh_xa_internal.can_view_workflow_report(related_report_id));
+  and ninh_xa_internal.can_view_workflow_report(related_report_id));
 
 create policy workflow_public_updates_read_scope on public.report_public_updates
 for select to authenticated
