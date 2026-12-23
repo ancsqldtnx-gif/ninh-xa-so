@@ -65,6 +65,10 @@ jobs:
             exit 1
           fi
           echo "Supabase project URL matches the intended project; the configured public key was accepted by Auth health endpoint."
+      - name: Generate app icons without modifying the source logo
+        run: |
+          python3 -m pip install --user Pillow
+          python3 scripts/generate-app-icons.py
       - name: Build preview
         run: npm run build
         env:
