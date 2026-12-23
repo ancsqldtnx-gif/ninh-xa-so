@@ -30,8 +30,15 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 for db_url in "$BEFORE_URL" "$AFTER_URL"; do
   psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS public AUTHORIZATION pg_database_owner; CREATE SCHEMA IF NOT EXISTS ninh_xa_internal; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
 done
-pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
-pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
+# DEFAULT ACL entries are cluster/platform-role configuration, not database objects.
+# The isolated PostgreSQL target does not own Supabase's supabase_admin role; omit only
+# those entries while retaining table, schema, function and sequence ACLs from each dump.
+BEFORE_LIST="/tmp/nx-supabase-before.restore.list"
+AFTER_LIST="/tmp/nx-supabase-after.restore.list"
+pg_restore --list "$BEFORE_DUMP" | awk '!/DEFAULT ACL/' > "$BEFORE_LIST"
+pg_restore --list "$AFTER_DUMP" | awk '!/DEFAULT ACL/' > "$AFTER_LIST"
+pg_restore --use-list="$BEFORE_LIST" --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
+pg_restore --use-list="$AFTER_LIST" --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
 echo "RESTORE-01 diagnostic:"
