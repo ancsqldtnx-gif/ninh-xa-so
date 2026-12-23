@@ -138,7 +138,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 ### Legacy report compatibility rule
 - Existing received maps to workflow new; verifying maps to checking; processing maps to in_progress.
 - Existing resolved and transferred remain workflow_status IS NULL; they are not silently treated as closed or actively transferred because the old record does not prove a two-step closure or a current agency-transfer record.
-- Workflow assignment, task creation, transfer creation and deadline application reject unclassified legacy rows. They must be reviewed and classified through a separately approved operator workflow before processing continues.
+- Workflow assignment, task creation, transfer creation and deadline application reject unclassified legacy rows. The operator-only RPC workflow_classify_legacy_report records a reason and an audit event, and permits only checking, awaiting_assignment, in_progress or paused; it cannot classify an old report directly as closed or awaiting_agency. Existing workflow records require separate reconciliation.
 - The original reports.status, report code, contact and lookup secret hash remain unchanged.
 
 ## 6. Cổng nghiệm thu trước khi xin duyệt migration
@@ -171,7 +171,7 @@ Commit `c1b0c8cc16ef2895175f5feab31c67832a3d9232`:
 - Đây là test harness PostgreSQL tương thích Supabase tối thiểu, không phải Supabase project biệt lập đầy đủ. Chưa thay thế kiểm thử restore backup, kiểm thử trên snapshot dữ liệu đã ẩn danh, Supabase Security/Performance Advisors hoặc peer-review độc lập.
 
 ### 6.2 Trạng thái implement
-- [x] SQL bổ sung: role management (chỉ sau bootstrap system_admin), task, deadline policy, public update và public lookup whitelist.
+- [x] SQL bổ sung: role management (chỉ sau bootstrap system_admin), task, deadline policy, public update, public lookup whitelist và RPC phân loại hồ sơ legacy có kiểm soát.
 - [x] SQL hardening: report-first lock order cho cập nhật transfer; không cho transfer làm sống lại hồ sơ đã đóng; kiểm tra trạng thái khi tạo transfer; kiểm tra thời hạn tương lai và tương thích category.
 - [x] CI tự động chạy SQL draft trên PostgreSQL 17 và kiểm thử concurrency.
 - [x] `workflow_create_related_report`: server-side code/secret generation, secret một lần, hash SHA-256, không copy contact, audit không chứa secret plaintext.
