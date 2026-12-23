@@ -11,9 +11,9 @@ begin;
 create table public.workflow_admin_events (
   id uuid primary key default gen_random_uuid(),
   actor_id uuid not null references auth.users(id) on delete restrict,
-  subject_user_id uuid not null references auth.users(id) on delete restrict,
-  event_type text not null check (event_type in ('role_activated','role_deactivated')),
-  role_key text not null check (role_key in
+  subject_user_id uuid references auth.users(id) on delete restrict,
+  event_type text not null check (event_type in ('role_activated','role_deactivated','deadline_policy_created','deadline_policy_deactivated')),
+  role_key text check (role_key is null or role_key in
     ('system_admin','operator','intake','processor','transfer_coordinator','reviewer')),
   reason text not null check (char_length(btrim(reason)) between 3 and 1000),
   created_at timestamptz not null default now()
@@ -106,8 +106,12 @@ end;
 $fn$;
 
 -- Create task: only operator assigns; recipient must have a task-capable active role.
+alter table public.report_tasks
+  add column if not exists task_type text not null default 'processing'
+  check (task_type in ('processing','agency_followup'));
+
 create or replace function public.workflow_create_task(
-  p_report_id uuid, p_assignee_id uuid, p_title text,
+  p_report_id uuid, p_assignee_id uuid, p_task_type text, p_title text,
   p_description text default null, p_due_at timestamptz default null
 ) returns uuid
 language plpgsql
@@ -126,6 +130,9 @@ begin
   if v_status in ('closed','rejected') then
     raise exception 'Cannot create task for a closed or rejected report' using errcode = '22023';
   end if;
+  if p_task_type not in ('processing','agency_followup') then
+    raise exception 'Invalid task type' using errcode = '22023';
+  end if;
   if p_title is null or char_length(btrim(p_title)) not between 3 and 180 then
     raise exception 'Task title must be 3..180 characters' using errcode = '22023';
   end if;
@@ -135,14 +142,15 @@ begin
   if not exists (
     select 1 from public.user_roles
     where user_id = p_assignee_id and is_active
-      and role_key in ('processor','transfer_coordinator')
+      and role_key = case when p_task_type = 'agency_followup'
+                           then 'transfer_coordinator' else 'processor' end
   ) then
     raise exception 'Assignee must have an active processor or transfer_coordinator role'
       using errcode = '22023';
   end if;
 
-  insert into public.report_tasks(report_id, title, description, assignee_id, created_by, due_at)
-  values (p_report_id, btrim(p_title), nullif(btrim(p_description), ''),
+  insert into public.report_tasks(report_id, task_type, title, description, assignee_id, created_by, due_at)
+  values (p_report_id, p_task_type, btrim(p_title), nullif(btrim(p_description), ''),
           p_assignee_id, v_actor, p_due_at)
   returning id into v_task;
   insert into public.report_events(report_id, actor_id, event_type, details)
@@ -223,6 +231,9 @@ begin
   insert into public.deadline_policies(name, category, duration_hours, created_by)
   values (btrim(p_name), nullif(btrim(p_category), ''), p_duration_hours, v_actor)
   returning id into v_id;
+  insert into public.workflow_admin_events(actor_id, subject_user_id, event_type, role_key, reason)
+  values (v_actor, null, 'deadline_policy_created', null,
+          'Deadline policy ' || v_id::text || ' created: ' || btrim(p_name));
   return v_id;
 end;
 $fn$;
@@ -244,7 +255,7 @@ begin
   if not found then raise exception 'Deadline policy not found' using errcode = 'P0002'; end if;
   update public.deadline_policies set is_active = false where id = p_policy_id;
   insert into public.workflow_admin_events(actor_id, subject_user_id, event_type, role_key, reason)
-  values (v_actor, v_actor, 'role_deactivated', 'system_admin',
+  values (v_actor, null, 'deadline_policy_deactivated', null,
           'Deadline policy ' || p_policy_id::text || ': ' || btrim(p_reason));
 end;
 $fn$;
@@ -393,7 +404,7 @@ $fn$;
 -- RPC ACLs: no implicit PUBLIC/anon execution. All SECURITY DEFINER entry points
 -- still verify auth.uid() and roles in their bodies.
 revoke all on function public.workflow_admin_set_user_role(uuid,text,boolean,text) from public, anon;
-revoke all on function public.workflow_create_task(uuid,uuid,text,text,timestamptz) from public, anon;
+revoke all on function public.workflow_create_task(uuid,uuid,text,text,text,timestamptz) from public, anon;
 revoke all on function public.workflow_update_task(uuid,text,text) from public, anon;
 revoke all on function public.workflow_admin_create_deadline_policy(text,text,integer) from public, anon;
 revoke all on function public.workflow_admin_deactivate_deadline_policy(uuid,text) from public, anon;
@@ -404,7 +415,7 @@ revoke all on function public.workflow_unpublish_public_update(uuid,text) from p
 revoke all on function public.lookup_report_public_updates(text,text) from public, anon, authenticated;
 
 grant execute on function public.workflow_admin_set_user_role(uuid,text,boolean,text) to authenticated;
-grant execute on function public.workflow_create_task(uuid,uuid,text,text,timestamptz) to authenticated;
+grant execute on function public.workflow_create_task(uuid,uuid,text,text,text,timestamptz) to authenticated;
 grant execute on function public.workflow_update_task(uuid,text,text) to authenticated;
 grant execute on function public.workflow_admin_create_deadline_policy(text,text,integer) to authenticated;
 grant execute on function public.workflow_admin_deactivate_deadline_policy(uuid,text) to authenticated;
