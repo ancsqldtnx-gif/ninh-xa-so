@@ -527,9 +527,9 @@ export default function App() {
         </div>
       </section>
 
-      <nav className="tabs">
-        <button className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Người dân</button>
-        <button className={tab === 'admin' ? 'active' : ''} onClick={() => {setTab('admin');setNotice('')}}>Quản trị</button>
+      <nav className="tabs portal-switch" aria-label="Chọn khu vực">
+        <button type="button" className={tab === 'public' ? 'active' : ''} onClick={() => {setTab('public');setNotice('')}}>Người dân</button>
+        <button type="button" className={tab === 'admin' ? 'active' : ''} onClick={() => {setTab('admin');setNotice('')}}>Quản lý</button>
       </nav>
 
       {!isConfigured && <div className="alert warning">Ứng dụng chưa kết nối cơ sở dữ liệu. Hãy làm theo README để cấu hình Supabase trước khi nhận phản ánh thật.</div>}
