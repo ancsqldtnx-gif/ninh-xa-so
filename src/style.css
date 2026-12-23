@@ -2377,3 +2377,40 @@ footer{font-size:12px}
   .workflow-queue-grid,.workflow-report-grid{grid-template-columns:1fr}
   .workflow-transfer-states{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Nested navigation inside the workflow preview; no live data or mutation controls. */
+.workflow-subtabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:0 0 14px;
+  padding:5px;
+  border:1px solid #e5eaf2;
+  border-radius:11px;
+  background:#f8f9fc;
+}
+.workflow-subtabs button{
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  color:#68758c;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.45;
+}
+.workflow-subtabs button.active{
+  border-color:#e2e8f4;
+  background:#fff;
+  color:#2448b7;
+  box-shadow:0 2px 7px #20345b0d;
+}
+.workflow-detail-panel{min-height:220px}
+.workflow-detail-panel h4{margin:0 0 8px;color:#2b3a56;font-size:14px}
+.workflow-detail-panel ul{margin:10px 0;padding-left:19px;color:#68758b;font-size:12px;line-height:1.85}
+.workflow-detail-panel .workflow-empty-state{margin-top:16px}
+@media(max-width:520px){
+  .workflow-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workflow-subtabs button{min-width:0;padding:8px 9px;overflow-wrap:anywhere}
+}
