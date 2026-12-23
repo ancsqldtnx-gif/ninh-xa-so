@@ -488,4 +488,22 @@ end
 $priv06$;
 reset role;
 
+-- AUDIT-04: scoped audit events must not duplicate internal child/staff identifiers.
+do $audit04$
+declare v_leaking_events integer;
+begin
+  select count(*) into v_leaking_events
+  from public.report_events
+  where details ?| array[
+    'assignment_id','assignee_id','outcome_id','review_id','closure_id',
+    'transfer_id','coordinator_id','task_id','deadline_id','policy_id',
+    'public_update_id','source_report_id','related_report_id'
+  ];
+  if v_leaking_events <> 0 then
+    raise exception 'AUDIT-04 failed: % audit event(s) contain child/staff/cross-case identifiers',
+      v_leaking_events;
+  end if;
+end
+$audit04$;
+
 select 'workflow V1.1 extended acceptance tests passed' as result;
