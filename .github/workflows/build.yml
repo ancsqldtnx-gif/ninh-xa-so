@@ -129,7 +129,7 @@ jobs:
             exit 1
           fi
           grep -q 'PGRST106' /tmp/nx-internal-schema-response.json
-      - name: Run workflow smoke and 46-case acceptance tests
+      - name: Run workflow smoke and 47-case acceptance tests
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_acceptance.sql
@@ -200,7 +200,7 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
-      - name: Run workflow V1.1 extended 46-case acceptance coverage
+      - name: Run workflow V1.1 extended 47-case acceptance coverage
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/report_workflow_v1_1_acceptance.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
