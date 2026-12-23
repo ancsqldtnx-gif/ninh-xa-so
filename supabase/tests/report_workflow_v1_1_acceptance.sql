@@ -34,7 +34,12 @@ begin
     and report_code='NXS-7777777777' and status='resolved'
     and contact='CONTACT-SENTINEL-7' and lookup_secret_hash=repeat('7',64)
     and workflow_status is null) then
-    raise exception 'DATA-01/02 failed: resolved sentinel changed or was automatically classified';
+    raise exception 'DATA-01/02 resolved sentinel mismatch: row_exists=%, status_ok=%, contact_ok=%, secret_hash_ok=%, workflow_is_null=%',
+      exists(select 1 from public.reports where id='77777777-7777-4777-8777-777777777777'),
+      coalesce((select status='resolved' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select contact='CONTACT-SENTINEL-7' from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select lookup_secret_hash=repeat('7',64) from public.reports where id='77777777-7777-4777-8777-777777777777'),false),
+      coalesce((select workflow_status is null from public.reports where id='77777777-7777-4777-8777-777777777777'),false);
   end if;
   if not exists(select 1 from public.reports where id='88888888-8888-4888-8888-888888888888'
     and report_code='NXS-8888888888' and status='transferred'
