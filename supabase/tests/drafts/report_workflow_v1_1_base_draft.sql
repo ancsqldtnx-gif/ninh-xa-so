@@ -366,6 +366,62 @@ end;
 $fn$;
 revoke all on function ninh_xa_internal.require_workflow_role(text) from public, anon, authenticated;
 
+-- 7. RPC: operator explicitly classifies unresolved legacy reports; no implicit closure/transfer.
+create or replace function public.workflow_classify_legacy_report(
+  p_report_id uuid, p_target_status text, p_reason text
+) returns void
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare
+  v_actor uuid;
+  v_legacy_status text;
+begin
+  v_actor := ninh_xa_internal.require_workflow_role('operator');
+  perform 1 from public.reports where id = p_report_id for update;
+  if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
+
+  select status, workflow_status into v_legacy_status, p_target_status
+  from public.reports where id = p_report_id;
+  if p_target_status is null then
+    raise exception 'Target workflow status is required' using errcode = '22023';
+  end if;
+  if p_target_status not in ('checking','awaiting_assignment','in_progress','paused') then
+    raise exception 'Legacy reports may only be classified to checking, awaiting_assignment, in_progress or paused'
+      using errcode = '22023';
+  end if;
+  if v_legacy_status not in ('resolved','transferred') then
+    raise exception 'Only legacy resolved/transferred reports require manual classification'
+      using errcode = '22023';
+  end if;
+  if (select workflow_status from public.reports where id = p_report_id) is not null then
+    raise exception 'Report has already been classified' using errcode = '23505';
+  end if;
+  if p_reason is null or char_length(btrim(p_reason)) not between 10 and 1000 then
+    raise exception 'Classification reason must be 10..1000 characters' using errcode = '22023';
+  end if;
+  if exists(select 1 from public.report_assignments where report_id = p_report_id)
+     or exists(select 1 from public.report_tasks where report_id = p_report_id)
+     or exists(select 1 from public.report_transfers where report_id = p_report_id)
+     or exists(select 1 from public.report_outcomes where report_id = p_report_id)
+     or exists(select 1 from public.report_reviews where report_id = p_report_id)
+     or exists(select 1 from public.report_closures where report_id = p_report_id) then
+    raise exception 'Legacy report has workflow records and requires a dedicated reconciliation'
+      using errcode = '23514';
+  end if;
+
+  update public.reports
+  set workflow_status = p_target_status, updated_at = now()
+  where id = p_report_id;
+
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+  values (
+    p_report_id,v_actor,'legacy_report_classified',null,p_target_status,
+    jsonb_build_object('legacy_status',v_legacy_status,'reason',btrim(p_reason))
+  );
+end;
+$fn$;
+
 -- 7. RPC: operator assigns a primary processor. Previous primary assignment is ended, never deleted.
 create or replace function public.workflow_assign_report(
   p_report_id uuid, p_assignee_id uuid, p_note text default null
@@ -682,7 +738,7 @@ end;
 $fn$;
 
 -- 8. RPC grants: functions are intentionally callable only by signed-in users; body checks auth.uid + role.
-revoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
+revoke all on function public.workflow_classify_legacy_report(uuid,text,text) from public, anon;\nrevoke all on function public.workflow_assign_report(uuid,uuid,text) from public, anon;
 revoke all on function public.workflow_submit_outcome(uuid,text,text) from public, anon;
 revoke all on function public.workflow_review_outcome(uuid,uuid,text,text) from public, anon;
 revoke all on function public.workflow_approve_closure(uuid,uuid,text) from public, anon;
@@ -691,7 +747,7 @@ revoke all on function public.workflow_create_transfer(uuid,uuid,text,text,times
 revoke all on function public.workflow_update_transfer(uuid,text,text) from public, anon;
 revoke all on function public.workflow_apply_deadline(uuid,uuid,timestamptz,text) from public, anon;
 
-grant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
+grant execute on function public.workflow_classify_legacy_report(uuid,text,text) to authenticated;\ngrant execute on function public.workflow_assign_report(uuid,uuid,text) to authenticated;
 grant execute on function public.workflow_submit_outcome(uuid,text,text) to authenticated;
 grant execute on function public.workflow_review_outcome(uuid,uuid,text,text) to authenticated;
 grant execute on function public.workflow_approve_closure(uuid,uuid,text) to authenticated;
