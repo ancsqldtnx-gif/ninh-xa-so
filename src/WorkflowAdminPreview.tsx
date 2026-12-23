@@ -23,6 +23,7 @@ const groups: { title: string; items: { key: SectionKey; label: string; descript
     title: 'ĐIỀU HÀNH NGHIỆP VỤ',
     items: [
       { key: 'overview', label: 'Tổng quan điều hành', description: 'Theo dõi hàng đợi, hồ sơ quá hạn và tiến độ xử lý.' },
+      { key: 'inbox', label: 'Hộp thư phản ánh', description: 'Tiếp nhận, đọc và sàng lọc hồ sơ người dân gửi đến.' },
       { key: 'assignment', label: 'Phân công & xử lý', description: 'Giao người phụ trách, nhiệm vụ và theo dõi kết quả.' },
       { key: 'transfer', label: 'Chuyển cơ quan & theo dõi', description: 'Ghi nhận nơi tiếp nhận, đầu mối phối hợp và phản hồi.' },
       { key: 'audit', label: 'Nhật ký & kiểm tra', description: 'Theo dõi lịch sử thao tác, kết quả kiểm tra và phê duyệt.' },
