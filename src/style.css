@@ -1100,3 +1100,26 @@ footer{font-size:12px}
     max-width:calc(100% - 76px);
   }
 }
+
+
+/* Increase only the NX watermark by about 1.5x while keeping a balanced, intentional overlap. */
+.hero.hero-slogan-clean::after{
+  width:440px;
+  right:-1%;
+  font-size:clamp(192px,24vw,315px);
+  text-align:center;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    width:190px;
+    right:-14px;
+    top:50%;
+    font-size:145px;
+    text-align:center;
+    transform:translateY(-50%);
+  }
+  .hero.hero-slogan-clean .hero-copy{
+    width:calc(100% - 108px);
+    max-width:calc(100% - 108px);
+  }
+}
