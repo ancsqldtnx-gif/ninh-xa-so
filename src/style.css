@@ -2058,3 +2058,52 @@ footer{font-size:12px}
     width:calc(100% - 158px);
   }
 }
+
+/* Contact hub: public call cards and the protected content editor. */
+.contact-public{min-width:0;display:grid;gap:16px;align-content:start}
+.contact-public .intro-panel{height:100%}
+.contact-cards-panel h2{margin:0 0 8px}
+.contact-cards-panel h3{margin:22px 0 11px;font-size:14px;color:#263754}
+.contact-card-list{display:grid;gap:12px}
+.contact-call-card{min-width:0;display:flex;align-items:center;gap:13px;padding:16px 18px;border-radius:17px;color:#fff;text-decoration:none;box-shadow:0 8px 18px #15274418;transition:transform .18s,box-shadow .18s}
+.contact-call-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px #15274424}
+.contact-red{background:linear-gradient(120deg,#d72a31,#b91f27)}
+.contact-green{background:linear-gradient(120deg,#159b58,#087c45)}
+.contact-gold{background:linear-gradient(120deg,#c88b12,#a96a05)}
+.contact-blue{background:linear-gradient(120deg,#3565c9,#2449a6)}
+.contact-call-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:21px}
+.contact-call-copy{min-width:0;display:grid;gap:4px;flex:1}
+.contact-call-copy strong{font-size:14px;line-height:1.35}
+.contact-call-copy small,.contact-call-action small{font-size:11px;color:#ffffffd9;line-height:1.4}
+.contact-call-action{display:grid;gap:5px;justify-items:end;text-align:right}
+.contact-call-action strong{font-size:clamp(17px,2vw,23px);line-height:1.2;overflow-wrap:anywhere}
+.contact-warning{margin-top:18px;padding:14px 16px;border:1px solid #f2d2a1;border-radius:13px;background:#fff8e9;color:#8a5510;font-size:12px;line-height:1.6}
+.contact-editor{display:grid;gap:22px}
+.contact-editor .dash-head{align-items:flex-start}
+.contact-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.contact-editor-grid label,.contact-editor>label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#40506c}
+.contact-editor-grid input,.contact-editor-grid textarea,.contact-editor-grid select,.contact-editor>label input{width:100%;min-width:0;padding:11px 12px;border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#26344d;font:inherit;font-size:13px;font-weight:500}
+.contact-editor-grid textarea{resize:vertical;line-height:1.55}
+.contact-editor-grid .wide,.contact-editor>label.wide{grid-column:1/-1}
+.contact-editor-row{display:flex;align-items:flex-start;gap:10px;margin:10px 0}
+.contact-editor-row textarea{flex:1}
+.contact-editor-list{display:grid;gap:16px}
+.contact-edit-card{padding:16px;border:1px solid #e1e7f0;border-radius:14px;background:#f9faff}
+.contact-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.contact-edit-heading strong{font-size:13px}
+.danger-outline{color:#a32c35;border-color:#efc5c8}
+.contact-editor-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #e6eaf1}
+.contact-preview{display:grid;gap:14px}
+.contact-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #dce5fa;border-radius:12px;background:#f2f6ff}
+.contact-preview-bar strong{font-size:13px;color:#284cae}
+@media(max-width:760px){
+  .contact-editor-grid{grid-template-columns:minmax(0,1fr)}
+  .contact-editor-grid .wide,.contact-editor>label.wide{grid-column:auto}
+  .contact-editor .dash-head{flex-direction:column;align-items:stretch}
+  .contact-editor-actions>*{flex:1 1 100%}
+  .contact-call-card{padding:13px;gap:10px}
+  .contact-call-icon{width:36px;height:36px;flex-basis:36px}
+  .contact-call-copy strong{font-size:12px}
+  .contact-call-action strong{font-size:17px}
+  .contact-call-action small{font-size:10px}
+}
