@@ -126,7 +126,7 @@ begin
   perform 1 from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
   select workflow_status into v_status from public.reports where id = p_report_id;
-  if v_status in ('closed','rejected') then
+  if v_status is null or v_status in ('closed','rejected') then
     raise exception 'Cannot create task for a closed or rejected report' using errcode = '22023';
   end if;
   if p_task_type not in ('processing','agency_followup') then
@@ -277,12 +277,18 @@ declare
   v_actor uuid;
   v_deadline uuid;
   v_category text;
+  v_workflow_status text;
   v_policy public.deadline_policies%rowtype;
 begin
   v_actor := ninh_xa_internal.require_workflow_role('operator');
   perform 1 from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found' using errcode = 'P0002'; end if;
-  select category into v_category from public.reports where id = p_report_id;
+  select category, workflow_status into v_category, v_workflow_status
+  from public.reports where id = p_report_id;
+  if v_workflow_status is null then
+    raise exception 'Legacy report requires manual workflow classification before applying a deadline'
+      using errcode = '22023';
+  end if;
   if p_due_at is null or p_due_at <= now() then
     raise exception 'Deadline must be in the future' using errcode = '22023';
   end if;
