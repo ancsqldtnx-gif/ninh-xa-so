@@ -18,9 +18,11 @@ test -s "$AFTER_DUMP"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $BEFORE_DB"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $AFTER_DB"
 
-# Restore the application/Auth database schemas only. Supabase Storage object data
-# lives outside PostgreSQL and is intentionally covered by a separate restore test.
+# Restore application/Auth schemas. Supabase Storage metadata and object binaries
+# are intentionally outside this workflow restore check and remain a separate release gate.
 RESTORE_SCHEMAS=(--schema=auth --schema=public --schema=ninh_xa_internal --schema=extensions)
+psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
+psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --exit-on-error --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
