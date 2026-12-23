@@ -87,7 +87,7 @@ Tài liệu SQL/RLS/RPC draft hiện đã có SQL cho phân công hồ sơ, gử
 7. Phải rà soát policy hiện tại trên public.reports; không nới hoặc thay policy hiện hữu chỉ để tiện workflow.
 8. Public status lookup tiếp tục dùng secret hash hiện tại; không để lộ hash hoặc cho phép enumerate report code.
 
-## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống)
+## 5. Bộ kiểm thử chấp nhận mở rộng (38 tình huống gốc + PRIV-06 bổ sung)
 Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tương đương; test role phải dùng JWT claim/session thực tế, không chỉ SET ROLE đơn giản.
 
 | ID | Tình huống | Kết quả mong đợi |
@@ -122,6 +122,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | PRIV-03 | public update chưa publish | Công dân không đọc được |
 | PRIV-04 | public update đã publish | Công dân chỉ đọc đúng nội dung công khai |
 | PRIV-05 | public response | Không có contact, secret, internal note, assignment |
+| PRIV-06 | người chỉ xem được một đầu quan hệ hồ sơ | Không đọc được quan hệ, dấu hiệu tồn tại hồ sơ kia hoặc ID qua `report_events` |
 | DATA-01 | migration trên snapshot dữ liệu cũ | Không đổi report id/code/status/contact/hash |
 | DATA-02 | hồ sơ cũ resolved/transferred | Không tự map thành closed |
 | DATA-03 | hồ sơ mới | workflow_status new; legacy status behavior unchanged |
@@ -173,8 +174,10 @@ Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
 - [x] Lock order report-first cho task/transfer/public update; transfer draft không đổi trạng thái case; cancel khôi phục trạng thái trước chuyển.
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
-- [x] Test matrix 38 tình huống và backup/restore CI pass.
+- [x] Test matrix 38 tình huống gốc và backup/restore CI pass tại commit đã nêu.
+- [ ] PRIV-06 bổ sung đã được thêm vào acceptance SQL; chờ chạy CI/Supabase biệt lập để xác nhận.
 - [ ] Supabase local-stack Advisors/integration CI và peer-review độc lập đang được bổ sung; chưa có kết quả pass.
+- [ ] PRIV-06 chống rò rỉ metadata qua audit event: đã sửa candidate và thêm test; chưa có kết quả chạy.
 - [ ] UI workflow chưa tích hợp; không có app source/UI changes trong các commit hiện tại.
 - [ ] Chưa tạo file migration trong supabase/migrations bằng Supabase CLI; candidate đang ở docs/technical/report-workflow-v1.1-migration-candidate.sql.
 
