@@ -427,35 +427,59 @@ begin
   end if;
 end $$;
 
--- SECURITY DEFINER RPCs must pin search_path and have no anonymous/PUBLIC execution.
+-- Public RPCs must be SECURITY INVOKER; privileged implementations stay in the unexposed schema.
 do $security$
 declare r record;
 begin
   for r in
-    select p.oid, p.proname, p.prosecdef, p.proconfig
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and p.proname like 'workflow_%'
+    select p.oid,p.proname,p.prosecdef,p.proconfig
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname like 'workflow_%'
+  loop
+    if r.prosecdef then
+      raise exception 'SECURITY check failed: public.% must not be SECURITY DEFINER',r.proname;
+    end if;
+    if not coalesce(r.proconfig @> array['search_path=""']::text[],false) then
+      raise exception 'SECURITY check failed: public.% does not pin an empty search_path (%)',r.proname,r.proconfig;
+    end if;
+    if has_function_privilege('anon',r.oid,'EXECUTE') then
+      raise exception 'SECURITY check failed: anon can execute public.%',r.proname;
+    end if;
+    if not has_function_privilege('authenticated',r.oid,'EXECUTE') then
+      raise exception 'SECURITY check failed: authenticated cannot execute public.%',r.proname;
+    end if;
+  end loop;
+  for r in
+    select p.oid,p.proname,p.prosecdef,p.proconfig
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='ninh_xa_internal' and p.proname like 'workflow_%'
   loop
     if not r.prosecdef then
-      raise exception 'SECURITY check failed: public.% is not SECURITY DEFINER', r.proname;
+      raise exception 'SECURITY check failed: internal workflow.% must be SECURITY DEFINER',r.proname;
     end if;
-    if not coalesce(r.proconfig @> array['search_path=""']::text[], false) then
-      raise exception 'SECURITY check failed: public.% does not pin an empty search_path (%).', r.proname, r.proconfig;
+    if not coalesce(r.proconfig @> array['search_path=""']::text[],false) then
+      raise exception 'SECURITY check failed: internal workflow.% does not pin empty search_path',r.proname;
     end if;
-    if has_function_privilege('anon', r.oid, 'EXECUTE') then
-      raise exception 'SECURITY check failed: anon can execute public.%', r.proname;
+    if has_function_privilege('anon',r.oid,'EXECUTE') then
+      raise exception 'SECURITY check failed: anon can execute internal workflow.%',r.proname;
     end if;
-    if not has_function_privilege('authenticated', r.oid, 'EXECUTE') then
-      raise exception 'SECURITY check failed: authenticated cannot execute public.%', r.proname;
+    if not has_function_privilege('authenticated',r.oid,'EXECUTE') then
+      raise exception 'SECURITY check failed: authenticated cannot execute internal workflow.%',r.proname;
     end if;
   end loop;
   if has_function_privilege('anon','ninh_xa_internal.require_workflow_role(text)','EXECUTE')
      or has_function_privilege('authenticated','ninh_xa_internal.require_workflow_role(text)','EXECUTE') then
     raise exception 'SECURITY check failed: private role assertion helper is callable by browser roles';
   end if;
-  if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE') then
+  if not has_function_privilege('anon','public.lookup_report_public_updates(text,text)','EXECUTE')
+     or not has_function_privilege('anon','ninh_xa_internal.lookup_report_public_updates(text,text)','EXECUTE') then
     raise exception 'SECURITY check failed: secret-gated public lookup is not callable by anon';
+  end if;
+  if (select prosecdef from pg_proc where oid='public.lookup_report_public_updates(text,text)'::regprocedure) then
+    raise exception 'SECURITY check failed: public lookup wrapper must be SECURITY INVOKER';
+  end if;
+  if not (select prosecdef from pg_proc where oid='ninh_xa_internal.lookup_report_public_updates(text,text)'::regprocedure) then
+    raise exception 'SECURITY check failed: internal secret-gated lookup must be SECURITY DEFINER';
   end if;
 end
 $security$;
