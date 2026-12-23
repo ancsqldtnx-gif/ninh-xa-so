@@ -1,0 +1,96 @@
+name: Deploy isolated staging to Cloudflare Workers
+
+on:
+  push:
+    branches:
+      - "dev/staging-report-case-management"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ninh-xa-so-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Require staging-only credentials
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_VITE_SUPABASE_ANON_KEY }}
+          EXPECTED_PROJECT_REF: ${{ secrets.STAGING_SUPABASE_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY EXPECTED_PROJECT_REF; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing staging-only secret: $name"
+              exit 1
+            fi
+          done
+          actual_ref="$(printf '%s' "$VITE_SUPABASE_URL" | sed -E 's#https://([^.]+)\\.supabase\\.co/?#\\1#')"
+          if [ "$actual_ref" != "$EXPECTED_PROJECT_REF" ]; then
+            echo "::error::Staging Supabase URL does not match the expected staging project ref."
+            exit 1
+          fi
+          if [ "$EXPECTED_PROJECT_REF" = "utmjwnkdtptqdnndqkpj" ]; then
+            echo "::error::Refusing to deploy staging against the production Supabase project."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify isolated staging Supabase Auth endpoint
+        shell: bash
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output /tmp/staging-health.json --write-out '%{http_code}' \
+            --header "apikey: $VITE_SUPABASE_ANON_KEY" \
+            "${VITE_SUPABASE_URL%/}/auth/v1/health" || true)"
+          if [ "$status" != "200" ]; then
+            echo "::error::Staging Supabase health check failed: HTTP ${status:-no-response}"
+            exit 1
+          fi
+      - name: Build staging application
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_VITE_SUPABASE_ANON_KEY }}
+      - name: Deploy isolated staging Worker
+        run: npx --yes wrangler@4 deploy --config wrangler.staging.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify staging HTML and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://ninh-xa-so-staging.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev"
+          if [ -z "${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}" ]; then
+            echo "::error::Set staging environment variable CLOUDFLARE_WORKERS_SUBDOMAIN."
+            exit 1
+          fi
+          status="$(curl --silent --show-error --output /tmp/staging.html --write-out '%{http_code}' "$origin/?smoke=$(date +%s)" || true)"
+          if [ "$status" != "200" ] || ! grep -qi '<html' /tmp/staging.html; then
+            echo "::error::Staging Worker did not return HTML (HTTP ${status:-no-response})"
+            exit 1
+          fi
+          js_path="$(grep -oE 'src="/assets/[^"]+\\.js[^"]*"' /tmp/staging.html | head -1 | cut -d '"' -f2 || true)"
+          css_path="$(grep -oE 'href="/assets/[^"]+\\.css[^"]*"' /tmp/staging.html | head -1 | cut -d '"' -f2 || true)"
+          test -n "$js_path" && test -n "$css_path"
+          curl --fail --silent --show-error "$origin$js_path" -o /tmp/staging.js
+          curl --fail --silent --show-error "$origin$css_path" -o /tmp/staging.css
+          test -s /tmp/staging.js && test -s /tmp/staging.css
+          echo "Staging HTML, JavaScript and CSS are reachable at $origin"
