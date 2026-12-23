@@ -1,25 +1,41 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
-## Kết quả CI mới nhất — 23/12/2026, 10:46 UTC
+## Kết quả CI và Preview mới nhất — 23/12/2026, 10:52 UTC
 
-Run `51312547325`, commit `a6bc7b20d998d8004fc6f887d4da2806459ef34c`: cả ba job đều thành công:
+Run `51313733565`, commit `a07feac89c622589e77b1f6c8a7110a25081adb7`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success.
 - PostgreSQL migration test: success; 45-case acceptance, concurrency và backup/restore hai snapshot đều success.
 - Supabase local integration: success; CLI v3, migration, smoke, Data API isolation, 45-case acceptance, concurrency, backup/restore và Security/Performance Advisors đều hoàn tất. Advisors trả về `No issues found`.
-- Preview deployment: success ở run `51312547234`. Đây là deployment nhánh Preview; chưa có thay đổi giao diện workflow.
+- Preview deployment: success ở run `51313733590`.
 
-Các hardening mới đã được kiểm thử:
+### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
+
+- Giữ nguyên 3 mục quản trị cấp cao: `Hộp thư phản ánh`, `Quản trị bảng tin`, `Kênh liên hệ`.
+- Bên trong bảng điều hành quy trình có 7 phân hệ xem trước: Tổng quan điều hành; Phân công & xử lý; Chuyển cơ quan & theo dõi; Nhật ký & kiểm tra; Nhân sự & phân quyền; Báo cáo & thống kê; Danh mục & cấu hình.
+- Danh sách hồ sơ hiện chỉ hiển thị trạng thái; đã bỏ thao tác UPDATE trực tiếp từ trình duyệt để thống nhất với nguyên tắc mọi thay đổi workflow phải đi qua RPC có audit.
+- Phân hệ workflow Preview không gọi RPC, không truy vấn bảng workflow, không tạo dữ liệu mẫu và không ghi dữ liệu. Đây là bản duyệt cấu trúc UI, chưa phải giao diện nghiệp vụ đã kết nối.
+- Chưa kiểm tra trực quan trên thiết bị thật; deployment và build đã thành công, cần người duyệt mở Preview để xác nhận bố cục thực tế.
+
+### Kết quả hardening bảo mật
+
 - Thu hồi quyền SELECT toàn bảng và chỉ cấp SELECT cho các cột nghiệp vụ an toàn; browser roles không đọc được `lookup_secret_hash`.
 - Thu hồi UPDATE trực tiếp; mọi thay đổi trạng thái hồ sơ phải đi qua RPC có audit.
-- Citizen INSERT chỉ được cấp quyền theo cột cần thiết; RLS buộc trạng thái ban đầu `received/new`, không cho client tự đặt ID/trạng thái hệ thống.
-- RESTORE-02 xác minh quyền theo cột thay vì đòi SELECT toàn bảng.
+- Citizen INSERT chỉ được cấp quyền theo cột cần thiết; RLS buộc trạng thái ban đầu `received/new`, không cho client tự đặt ID hoặc trạng thái hệ thống.
+- RESTORE-02 xác minh quyền theo cột sau khi thu hồi SELECT toàn bảng.
+- Rà soát tĩnh: 14/14 bảng workflow có RLS; 32 hàm SECURITY DEFINER đều đặt `search_path = ''`; 34 hàm nội bộ đều có `REVOKE ALL`; 21 public wrappers đều SECURITY INVOKER; không phát hiện policy `USING (true)` trong candidate.
+- CI xác nhận schema nội bộ không được expose qua Supabase Data API.
 
-Tất cả kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập của CI. Không có migration hoặc ghi dữ liệu lên Supabase dùng chung, không thay đổi Production hay dữ liệu công dân thật.
+Toàn bộ kiểm thử trên chạy trong PostgreSQL/Supabase local cô lập của CI. Không có migration hoặc ghi dữ liệu lên Supabase dùng chung, không thay đổi Production hay dữ liệu công dân thật.
 
-Rà soát quyền tra cứu công dân:
-- Combined migration candidate cấp `EXECUTE` cho `anon` trên hàm nội bộ tra cứu có secret gate và public wrapper; smoke test xác nhận secret đúng trả nội dung đã publish, secret sai không trả nội dung.
-- File supplementary SQL độc lập từng lệch grant; đã đồng bộ để phản ánh đúng quyền tối thiểu của hàm tra cứu, không cấp quyền đọc bảng.
-- Không thay đổi quyền hay schema trên Supabase dùng chung.
+### Các giới hạn phải giữ trước khi bật workflow thật
+
+- Migration candidate chưa được đưa vào `supabase/migrations` và chưa chạy trên Supabase dùng chung.
+- Chưa bootstrap vai trò cho tài khoản thật; quyết định hiện tại vẫn là một tài khoản operator + reviewer. Chưa tự gán system_admin.
+- UI workflow chưa kết nối RPC; trước khi migration được phép chạy, phải hoàn tất tích hợp các thao tác phân công, kết quả, kiểm tra, duyệt đóng, chuyển cơ quan và thời hạn qua RPC.
+- `contact` hiện là cột đọc được bởi người dùng có quyền xem hồ sơ; trước khi mở rộng nhiều tài khoản, cần quyết định có giới hạn riêng thông tin liên hệ theo vai trò hay không.
+- Quyền vai trò hiện được thực thi bằng các kiểm tra role trong RLS/RPC; chưa có bảng `role_permissions` cho phép cấu hình quyền động. Không được làm giao diện giả định có thể chỉnh ma trận quyền cho đến khi thiết kế này được quyết định.
+- Cần chốt biện pháp rate-limit riêng cho tiếp nhận/tra cứu công khai trước khi mở rộng tải thật.
+- Chưa có kiểm thử E2E UI với backend workflow thật; CI hiện chứng minh migration và quyền trong môi trường biệt lập, không chứng minh luồng người dùng đã hoạt động với Supabase dùng chung.
 
 ## Cập nhật cổng bảo mật RLS và Advisors — 23/12/2026
 
@@ -72,7 +88,7 @@ Các lỗi trước đây đã được xử lý:
 - Không chạy migration trên Supabase dùng chung.
 - Không thay đổi Production hoặc dữ liệu thật.
 - Không tạo Supabase branch trả phí.
-- Chưa tích hợp UI workflow.
+- Đã tích hợp UI cấu trúc trên Preview; chưa kết nối RPC hoặc dữ liệu workflow.
 - Các thay đổi hiện tại chỉ ở Preview branch và test/docs; chưa phải migration phát hành.
 > Trạng thái: tài liệu thiết kế bổ sung, chưa phải migration SQL được phép chạy.
 > Branch: dev/ninh-xa-so-next
