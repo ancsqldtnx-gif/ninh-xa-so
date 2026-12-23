@@ -73,6 +73,10 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feature_migration_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Create pre-workflow backup for RESTORE-01
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-before.dump
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Apply workflow V1.1 SQL drafts to isolated CI database
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/drafts/report_workflow_v1_1_base_draft.sql
@@ -85,5 +89,14 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Run workflow V1.1 concurrent assignment and closure tests
         run: bash supabase/tests/report_workflow_v1_1_concurrency.sh
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+
+      - name: Create post-workflow backup for RESTORE-02
+        run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-workflow-after.dump
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Restore both snapshots into isolated databases
+        run: bash supabase/tests/report_workflow_v1_1_restore.sh
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
