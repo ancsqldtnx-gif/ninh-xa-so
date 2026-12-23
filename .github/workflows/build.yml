@@ -139,10 +139,11 @@ jobs:
           pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-after.dump
           bash supabase/tests/report_workflow_v1_1_restore.sh
       - name: Run Supabase local Security and Performance Advisors
-        run: supabase db advisors
+        run: supabase db advisors --fail-on error
       - name: Stop isolated Supabase local stack
         if: always()
-        run: supabase stop --no-backup
+        timeout-minutes: 2
+        run: timeout 90s supabase stop --no-backup || true
 
   database-migration-test:
     if: github.event_name == 'push'
