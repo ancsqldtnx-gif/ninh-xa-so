@@ -485,7 +485,7 @@ begin
   update public.reports set workflow_status='in_progress', updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(p_report_id,v_actor,'assigned',v_from,'in_progress',
-      jsonb_build_object('assignment_id',v_assignment,'assignee_id',p_assignee_id));
+      '{}'::jsonb);
   return v_assignment;
 end;
 $fn$;
@@ -514,7 +514,7 @@ begin
     values(p_report_id,v_actor,btrim(p_outcome_text),nullif(btrim(p_evidence_note),'')) returning id into v_outcome;
   update public.reports set workflow_status='awaiting_review',updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
-    values(p_report_id,v_actor,'outcome_submitted',v_from,'awaiting_review',jsonb_build_object('outcome_id',v_outcome));
+    values(p_report_id,v_actor,'outcome_submitted',v_from,'awaiting_review','{}'::jsonb);
   return v_outcome;
 end;
 $fn$;
@@ -547,7 +547,7 @@ begin
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(p_report_id,v_actor,case when p_decision='approved' then 'review_approved' else 'review_returned' end,
       v_from,case when p_decision='approved' then 'awaiting_closure' else 'in_progress' end,
-      jsonb_build_object('review_id',v_review,'outcome_id',p_outcome_id,'decision',p_decision));
+      jsonb_build_object('decision',p_decision));
   return v_review;
 end;
 $fn$;
@@ -602,7 +602,7 @@ begin
   update public.reports set workflow_status='closed',updated_at=now() where id=p_report_id;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(p_report_id,v_actor,'closure_approved',v_from,'closed',
-      jsonb_build_object('closure_id',v_closure,'review_id',p_review_id,'outcome_id',v_review.outcome_id));
+      '{}'::jsonb);
   return v_closure;
 end;
 $fn$;
@@ -669,7 +669,7 @@ begin
     returning id into v_transfer;
   -- A draft is not yet sent; the case remains in its current processing state.
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
-    values(p_report_id,v_actor,'transfer_created',v_from,v_from,jsonb_build_object('transfer_id',v_transfer,'coordinator_id',p_coordinator_id));
+    values(p_report_id,v_actor,'transfer_created',v_from,v_from,'{}'::jsonb);
   return v_transfer;
 end;
 $fn$;
@@ -748,7 +748,7 @@ begin
   end if;
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
     values(v_report_id,v_actor,'transfer_status_changed',v_report_status,v_next_report_status,
-      jsonb_build_object('transfer_id',p_transfer_id,'from',v_transfer.status,'to',p_status));
+      jsonb_build_object('from',v_transfer.status,'to',p_status));
 end;
 $fn$;
 
