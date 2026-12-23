@@ -140,6 +140,8 @@ create table public.report_transfers (
   acknowledged_at timestamptz,
   expected_response_at timestamptz,
   response_received_at timestamptz,
+  previous_workflow_status text not null check (previous_workflow_status in
+    ('new','checking','awaiting_assignment','in_progress')),
   status text not null default 'draft'
     check (status in ('draft','sent','acknowledged','responded','overdue','cancelled')),
   response_summary text,
@@ -588,8 +590,8 @@ begin
     where report_id=p_report_id and status in ('draft','sent','acknowledged','overdue')) then
     raise exception 'An active agency transfer already exists for this report' using errcode='23505';
   end if;
-  insert into public.report_transfers(report_id,coordinator_id,agency_name,transfer_reference,expected_response_at)
-    values(p_report_id,p_coordinator_id,btrim(p_agency_name),nullif(btrim(p_reference),''),p_expected_response_at)
+  insert into public.report_transfers(report_id,coordinator_id,agency_name,transfer_reference,expected_response_at,previous_workflow_status)
+    values(p_report_id,p_coordinator_id,btrim(p_agency_name),nullif(btrim(p_reference),''),p_expected_response_at,v_from)
     returning id into v_transfer;
   -- A draft is not yet sent; the case remains in its current processing state.
   insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
@@ -609,6 +611,7 @@ declare
   v_actor uuid;
   v_report_id uuid;
   v_report_status text;
+  v_next_report_status text;
   v_transfer public.report_transfers%rowtype;
 begin
   v_actor := (select auth.uid());
@@ -657,13 +660,19 @@ begin
     response_received_at=case when p_status='responded' then coalesce(response_received_at,now()) else response_received_at end,
     response_summary=coalesce(nullif(btrim(p_response_summary),''),response_summary)
     where id=p_transfer_id;
+  v_next_report_status := v_report_status;
   if p_status='sent' then
-    update public.reports set workflow_status='awaiting_agency',updated_at=now() where id=v_report_id;
-  elsif p_status in ('responded','cancelled') then
-    update public.reports set workflow_status='in_progress',updated_at=now() where id=v_report_id;
+    v_next_report_status := 'awaiting_agency';
+  elsif p_status='responded' then
+    v_next_report_status := 'in_progress';
+  elsif p_status='cancelled' then
+    v_next_report_status := coalesce(v_transfer.previous_workflow_status,'in_progress');
   end if;
-  insert into public.report_events(report_id,actor_id,event_type,details)
-    values(v_report_id,v_actor,'transfer_status_changed',
+  if v_next_report_status <> v_report_status then
+    update public.reports set workflow_status=v_next_report_status,updated_at=now() where id=v_report_id;
+  end if;
+  insert into public.report_events(report_id,actor_id,event_type,from_status,to_status,details)
+    values(v_report_id,v_actor,'transfer_status_changed',v_report_status,v_next_report_status,
       jsonb_build_object('transfer_id',p_transfer_id,'from',v_transfer.status,'to',p_status));
 end;
 $fn$;
