@@ -119,6 +119,61 @@ begin
   end;
 end $$;
 
+-- An assigned processor cannot submit an outcome while a sent agency transfer is awaiting response.
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_assign_report(
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+ '22222222-2222-4222-8222-222222222222','Transfer lifecycle test'
+);
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+select public.workflow_create_transfer(
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+ '33333333-3333-4333-8333-333333333333',
+ 'Cơ quan kiểm thử','REF-SMOKE',now() + interval '1 day'
+);
+do $transfer_capture$
+begin
+  if not exists(select 1 from public.report_transfers
+    where report_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' and status='draft') then
+    raise exception 'STATE-08 failed: draft transfer missing';
+  end if;
+end
+$transfer_capture$;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+select public.workflow_update_transfer(
+ (select id from public.report_transfers where report_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' order by created_at desc limit 1),
+ 'sent',null
+);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $awaiting_agency$
+begin
+  begin
+    perform public.workflow_submit_outcome(
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      'Không được gửi kết quả khi cơ quan chưa phản hồi.',null
+    );
+    raise exception 'STATE-08 failed: outcome accepted while awaiting agency';
+  exception when invalid_parameter_value then null;
+  end;
+end
+$awaiting_agency$;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
+select public.workflow_update_transfer(
+ (select id from public.report_transfers where report_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' order by created_at desc limit 1),
+ 'acknowledged',null
+);
+select public.workflow_update_transfer(
+ (select id from public.report_transfers where report_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' order by created_at desc limit 1),
+ 'responded','Cơ quan đã phản hồi trong kiểm thử.'
+);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select public.workflow_submit_outcome(
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+ 'Đã tiếp nhận phản hồi của cơ quan và hoàn thành xử lý.',null
+);
+reset role;
+
 -- Processor can submit outcome only for the assigned case, not a different report.
 set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
