@@ -75,7 +75,7 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Apply workflow V1.1 SQL drafts to isolated CI database
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-sql-rls-rpc-draft-v1.1.md
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/drafts/report_workflow_v1_1_base_draft.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-supplementary-rpcs-v1.1.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
