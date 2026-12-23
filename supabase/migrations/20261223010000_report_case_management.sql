@@ -188,3 +188,56 @@ insert into public.report_events(report_id,event_type,from_status,to_status,titl
 select r.id,'received',null,r.status,'Tiếp nhận phản ánh','Tự động ghi nhận hồ sơ đã tồn tại khi khởi tạo phân hệ quản lý.','internal',null,r.created_at
 from public.reports r
 where not exists (select 1 from public.report_events e where e.report_id=r.id);
+
+
+-- Atomic leader review: review record, status transition and audit event commit together.
+create or replace function public.review_report_case(
+  p_report_id uuid,
+  p_outcome text,
+  p_note text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  old_status text;
+  next_status text;
+begin
+  if not ninh_xa_internal.current_user_is_admin() then
+    raise exception 'not_authorized';
+  end if;
+  if p_outcome not in ('approve_close','request_more','reject_close','reopen') then
+    raise exception 'invalid_review_outcome';
+  end if;
+  if char_length(btrim(coalesce(p_note,''))) < 3 then
+    raise exception 'review_note_required';
+  end if;
+  select status into old_status from public.reports
+    where id=p_report_id for update;
+  if old_status is null then raise exception 'report_not_found'; end if;
+  if p_outcome='approve_close' and old_status not in ('review_pending','result_received') then
+    raise exception 'review_required_before_close';
+  end if;
+  next_status := case when p_outcome='approve_close' then 'completed' else 'processing' end;
+  insert into public.report_reviews(report_id,reviewer_id,outcome,note)
+    values(p_report_id,(select auth.uid()),p_outcome,btrim(p_note));
+  update public.reports set status=next_status where id=p_report_id;
+  insert into public.report_events(report_id,event_type,from_status,to_status,title,detail,visibility,actor_id)
+    values(
+      p_report_id,
+      case when p_outcome='reopen' then 'reopened' else 'reviewed' end,
+      old_status,next_status,
+      case p_outcome
+        when 'approve_close' then 'Lãnh đạo duyệt hoàn tất theo dõi'
+        when 'request_more' then 'Yêu cầu bổ sung thông tin'
+        when 'reject_close' then 'Chưa chấp thuận đóng hồ sơ'
+        else 'Mở lại hồ sơ'
+      end,
+      btrim(p_note),'internal',(select auth.uid())
+    );
+end;
+$$;
+revoke all on function public.review_report_case(uuid,text,text) from public, anon, authenticated;
+grant execute on function public.review_report_case(uuid,text,text) to authenticated;
