@@ -267,3 +267,27 @@ begin
   end if;
 end $assert$;
 reset role;
+
+-- Remove deliberately unsafe legacy policies after the regression assertions.
+-- Advisors must inspect the clean candidate schema, not test-only contamination.
+drop policy if exists "ci broad reports read" on public.reports;
+drop policy if exists "ci broad reports update" on public.reports;
+drop policy if exists "ci broad storage read" on storage.objects;
+drop policy if exists "ci broad storage insert" on storage.objects;
+drop policy if exists "ci broad announcements read" on public.public_announcements;
+drop policy if exists "ci broad announcements update" on public.public_announcements;
+revoke select on public.reports from anon;
+
+do $cleanup_assert$
+begin
+  if exists (
+    select 1 from pg_policies
+    where policyname like 'ci broad %'
+  ) then
+    raise exception 'CI test-only broad RLS policies were not fully cleaned up';
+  end if;
+  if has_table_privilege('anon','public.reports','SELECT') then
+    raise exception 'CI cleanup left anonymous SELECT on reports';
+  end if;
+end
+$cleanup_assert$;
