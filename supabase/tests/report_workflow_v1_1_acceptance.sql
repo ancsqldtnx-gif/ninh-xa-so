@@ -255,7 +255,7 @@ do $state01_06$
 begin
   begin
     perform public.workflow_assign_report(
-      'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       '22222222-2222-4222-8222-222222222222','closed report assignment'
     );
     raise exception 'STATE-01 failed: closed report assigned';
