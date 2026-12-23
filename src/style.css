@@ -2058,3 +2058,14 @@ footer{font-size:12px}
     width:calc(100% - 158px);
   }
 }
+
+
+/* Slightly reduce only the NX watermark lettering; preserve its gold glow layer. */
+.hero.hero-slogan-clean::after{
+  font-size:clamp(182px,22.8vw,299px);
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::after{
+    font-size:138px;
+  }
+}
