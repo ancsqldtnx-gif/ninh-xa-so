@@ -463,40 +463,40 @@ begin
   end if;
 end $$;
 
--- Citizen lookup must reflect public workflow status, not stale legacy status values.
+-- Citizen lookup must reflect public workflow states, not stale legacy status values.
+-- These IDs are deliberately separate from pre-migration and concurrency sentinels.
 insert into public.reports(
   id,report_code,category,description,location_text,status,lookup_secret_hash,workflow_status
 ) values
- ('77777777-7777-4777-8777-777777777777','NXS-7777000007','Khác',
-  'Hồ sơ kiểm thử ánh xạ trạng thái đã đóng.','Khu vực kiểm thử 7',
-  'received',repeat('7',64),'closed'),
- ('88888888-8888-4888-8888-888888888888','NXS-8888000008','Khác',
-  'Hồ sơ kiểm thử trạng thái bị từ chối.','Khu vực kiểm thử 8',
-  'processing',repeat('8',64),'rejected'),
- ('99999999-9999-4999-8999-999999999999','NXS-9999000009','Khác',
-  'Hồ sơ kiểm thử đã chuyển cơ quan.','Khu vực kiểm thử 9',
-  'processing',repeat('9',64),'awaiting_agency'),
- ('12121212-1212-4212-8212-121212121212','NXS-1212000010','Khác',
-  'Hồ sơ kiểm thử đang xác minh.','Khu vực kiểm thử 10',
-  'received',repeat('1',64),'checking')
-on conflict (id) do update set workflow_status=excluded.workflow_status;
+ ('16161616-1616-4161-8161-161616161616','NXS-1616161616','Khác',
+  'Hồ sơ kiểm thử ánh xạ trạng thái đã đóng.','Khu vực kiểm thử 16',
+  'received',repeat('6',64),'closed'),
+ ('17171717-1717-4171-8171-171717171717','NXS-1717171717','Khác',
+  'Hồ sơ kiểm thử trạng thái bị từ chối.','Khu vực kiểm thử 17',
+  'processing',repeat('7',64),'rejected'),
+ ('18181818-1818-4181-8181-181818181818','NXS-1818181818','Khác',
+  'Hồ sơ kiểm thử trạng thái chờ cơ quan.','Khu vực kiểm thử 18',
+  'processing',repeat('8',64),'awaiting_agency'),
+ ('19191919-1919-4191-8191-191919191919','NXS-1919191919','Khác',
+  'Hồ sơ kiểm thử trạng thái đang xác minh.','Khu vực kiểm thử 19',
+  'received',repeat('9',64),'checking');
 
 do $public_status$
 begin
-  if (select status from public.lookup_report_status('NXS-7777000007',repeat('7',64))) <> 'resolved' then
+  if (select status from public.lookup_report_status('NXS-1616161616',repeat('6',64))) <> 'resolved' then
     raise exception 'PUBLIC-STATUS-01 failed: closed workflow was not mapped to resolved';
   end if;
-  if (select status from public.lookup_report_status('NXS-8888000008',repeat('8',64))) <> 'rejected' then
+  if (select status from public.lookup_report_status('NXS-1717171717',repeat('7',64))) <> 'rejected' then
     raise exception 'PUBLIC-STATUS-02 failed: rejected workflow was not disclosed accurately';
   end if;
-  if (select status from public.lookup_report_status('NXS-9999000009',repeat('9',64))) <> 'transferred' then
+  if (select status from public.lookup_report_status('NXS-1818181818',repeat('8',64))) <> 'transferred' then
     raise exception 'PUBLIC-STATUS-03 failed: awaiting_agency was not mapped to transferred';
   end if;
-  if (select status from public.lookup_report_status('NXS-1212000010',repeat('1',64))) <> 'verifying' then
+  if (select status from public.lookup_report_status('NXS-1919191919',repeat('9',64))) <> 'verifying' then
     raise exception 'PUBLIC-STATUS-04 failed: checking was not mapped to verifying';
   end if;
   if exists (
-    select 1 from public.lookup_report_status('NXS-7777000007',repeat('0',64))
+    select 1 from public.lookup_report_status('NXS-1616161616',repeat('0',64))
   ) then
     raise exception 'PUBLIC-STATUS-05 failed: lookup returned data for an incorrect secret';
   end if;
