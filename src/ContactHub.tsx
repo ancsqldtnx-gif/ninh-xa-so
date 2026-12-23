@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib'
+import DescriptionTextarea from './DescriptionTextarea'
 
 type Contact = {
   id: string
@@ -154,19 +155,19 @@ export default function ContactHub({ mode = 'public' }: { mode?: 'public' | 'adm
       {editorTab === 'overview' && <div className="contact-editor-grid">
         <label>Nhãn khu vực<input value={draft.eyebrow} onChange={e => update('eyebrow', e.target.value)} /></label>
         <label>Tiêu đề chính<input value={draft.title} onChange={e => update('title', e.target.value)} /></label>
-        <label className="wide">Mô tả kênh tiếp nhận<textarea rows={4} value={draft.description} onChange={e => update('description', e.target.value)} /></label>
+        <label className="wide">Mô tả kênh tiếp nhận<DescriptionTextarea rows={4} value={draft.description} onChange={e => update('description', e.target.value)} /></label>
         <label>Tiêu đề khu vực liên hệ<input value={draft.channelsTitle} onChange={e => update('channelsTitle', e.target.value)} /></label>
-        <label>Mô tả khu vực liên hệ<input value={draft.channelsDescription} onChange={e => update('channelsDescription', e.target.value)} /></label>
+        <label>Mô tả khu vực liên hệ<DescriptionTextarea rows={2} value={draft.channelsDescription} onChange={e => update('channelsDescription', e.target.value)} /></label>
       </div>}
       {editorTab === 'guidance' && <div className="contact-editor-grid">
         <label className="wide">Tiêu đề hướng dẫn<input value={draft.guidanceTitle} onChange={e => update('guidanceTitle', e.target.value)} /></label>
-        <div className="wide"><strong>Các bước hướng dẫn</strong>{draft.guidanceItems.map((item, index) => <div className="contact-editor-row" key={index}><textarea rows={2} value={item} onChange={e => update('guidanceItems', draft.guidanceItems.map((v, i) => i === index ? e.target.value : v))} /><button className="outline danger-outline" onClick={() => update('guidanceItems', draft.guidanceItems.filter((_, i) => i !== index))}>Xóa bước</button></div>)}<button className="outline" onClick={() => update('guidanceItems', [...draft.guidanceItems, ''])}>+ Thêm bước hướng dẫn</button></div>
-        <label className="wide">Lưu ý về quyền riêng tư<textarea rows={4} value={draft.privacyText} onChange={e => update('privacyText', e.target.value)} /></label>
+        <div className="wide"><strong>Các bước hướng dẫn</strong>{draft.guidanceItems.map((item, index) => <div className="contact-editor-row" key={index}><DescriptionTextarea rows={2} value={item} onChange={e => update('guidanceItems', draft.guidanceItems.map((v, i) => i === index ? e.target.value : v))} /><button className="outline danger-outline" onClick={() => update('guidanceItems', draft.guidanceItems.filter((_, i) => i !== index))}>Xóa bước</button></div>)}<button className="outline" onClick={() => update('guidanceItems', [...draft.guidanceItems, ''])}>+ Thêm bước hướng dẫn</button></div>
+        <label className="wide">Lưu ý về quyền riêng tư<DescriptionTextarea rows={4} value={draft.privacyText} onChange={e => update('privacyText', e.target.value)} /></label>
       </div>}
       {editorTab === 'emergency' && <div className="contact-editor-grid">
         <label className="wide">Tiêu đề trường hợp khẩn cấp<input value={draft.emergencyTitle} onChange={e => update('emergencyTitle', e.target.value)} /></label>
-        <label className="wide">Nội dung hướng dẫn khẩn cấp<textarea rows={5} value={draft.emergencyText} onChange={e => update('emergencyText', e.target.value)} /></label>
-        <label className="wide">Cảnh báo cuối khu vực liên hệ<input value={draft.warningText} onChange={e => update('warningText', e.target.value)} /></label>
+        <label className="wide">Nội dung hướng dẫn khẩn cấp<DescriptionTextarea rows={5} value={draft.emergencyText} onChange={e => update('emergencyText', e.target.value)} /></label>
+        <label className="wide">Cảnh báo cuối khu vực liên hệ<DescriptionTextarea rows={2} value={draft.warningText} onChange={e => update('warningText', e.target.value)} /></label>
       </div>}
       {editorTab === 'reports' && <div className="contact-editor-list">
         <div className="dash-head"><div><h3>Đầu mối tiếp nhận phản ánh</h3><p className="muted">Quản lý các cán bộ hoặc bộ phận phụ trách tiếp nhận phản ánh dân sinh.</p></div><button className="primary" onClick={() => addContact('report')}>+ Thêm đầu mối</button></div>
@@ -209,7 +210,7 @@ function ContactEditorCard({ item, updateContact, removeContact }: {
     <div className="contact-editor-grid">
       <label>Tên đơn vị / đầu mối<input value={item.name} onChange={e => updateContact(item.id, 'name', e.target.value)} placeholder="Ví dụ: Tổ trưởng TDP" /></label>
       <label>Số điện thoại<input type="tel" value={item.phone} onChange={e => updateContact(item.id, 'phone', e.target.value)} placeholder="Nhập số điện thoại" /></label>
-      <label>Mô tả chức năng<input value={item.description} onChange={e => updateContact(item.id, 'description', e.target.value)} placeholder="Ví dụ: Tiếp nhận phản ánh dân sinh" /></label>
+      <label>Mô tả chức năng<DescriptionTextarea rows={2} value={item.description} onChange={e => updateContact(item.id, 'description', e.target.value)} placeholder="Ví dụ: Tiếp nhận phản ánh dân sinh" /></label>
       <label>Biểu tượng (emoji)<input value={item.icon} onChange={e => updateContact(item.id, 'icon', e.target.value)} maxLength={8} /></label>
       <label>Màu sắc<select value={item.color} onChange={e => updateContact(item.id, 'color', e.target.value)}>{colors.map(color => <option key={color} value={color}>{color === 'red' ? 'Đỏ' : color === 'green' ? 'Xanh lá' : color === 'gold' ? 'Vàng' : 'Xanh dương'}</option>)}</select></label>
     </div>
