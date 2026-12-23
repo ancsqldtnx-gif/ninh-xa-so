@@ -87,6 +87,11 @@ psql "$AFTER_URL" -v ON_ERROR_STOP=1 -Atqc "
   select to_regclass('public.reports') is not null
      and to_regclass('public.user_roles') is not null
      and to_regclass('public.report_events') is not null
+     and not exists (
+       select 1 from public.user_roles ur
+       left join auth.users u on u.id=ur.user_id
+       where u.id is null
+     )
      and exists (
        select 1 from public.reports
        where id='77777777-7777-4777-8777-777777777777'
