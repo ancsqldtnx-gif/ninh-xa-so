@@ -4,27 +4,27 @@ set -euo pipefail
 : "${DATABASE_URL:?DATABASE_URL is required}"
 OPERATOR="11111111-1111-4111-8111-111111111111"
 PROCESSOR="22222222-2222-4222-8222-222222222222"
-REPORT_ASSIGN="12121212-1212-4121-8121-121212121212"
-REPORT_APPROVE="13131313-1313-4131-8131-131313131313"
-REPORT_TRANSFER="14141414-1414-4141-8141-141414141414"
-REPORT_OUTCOME="15151515-1515-4151-8151-151515151515"
+REPORT_ASSIGN="21212121-2121-4212-8212-212121212121"
+REPORT_APPROVE="23232323-2323-4232-8232-232323232323"
+REPORT_TRANSFER="24242424-2424-4242-8242-242424242424"
+REPORT_OUTCOME="25252525-2525-4252-8252-252525252525"
 COORDINATOR="33333333-3333-4333-8333-333333333333"
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL
 insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
-values ('$REPORT_ASSIGN','NXS-1212121212','Khác',
+values ('$REPORT_ASSIGN','NXS-2121212121','Khác',
         'Hồ sơ kiểm thử cạnh tranh phân công độc lập.',
         'Khu vực kiểm thử F',repeat('f',64));
 insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
-values ('$REPORT_APPROVE','NXS-1313131313','Khác',
+values ('$REPORT_APPROVE','NXS-2323232323','Khác',
         'Hồ sơ kiểm thử cạnh tranh phê duyệt đủ độ dài nội dung.',
         'Khu vực kiểm thử C',repeat('c',64));
 insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
-values ('$REPORT_TRANSFER','NXS-1414141414','Khác',
+values ('$REPORT_TRANSFER','NXS-2424242424','Khác',
         'Hồ sơ kiểm thử cạnh tranh chuyển cơ quan đủ độ dài nội dung.',
         'Khu vực kiểm thử E',repeat('e',64));
 insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
-values ('$REPORT_OUTCOME','NXS-1515151515','Khác',
+values ('$REPORT_OUTCOME','NXS-2525252525','Khác',
         'Hồ sơ kiểm thử hai kết quả gửi đồng thời đủ độ dài nội dung.',
         'Khu vực kiểm thử F',repeat('f',64));
 SQL
