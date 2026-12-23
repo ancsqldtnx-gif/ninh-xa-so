@@ -409,12 +409,12 @@ $priv01_05$;
 -- STATE-10: policy deactivation/change does not rewrite a deadline already applied to a case.
 set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
-select public.workflow_admin_create_deadline_policy('CI immutable deadline','Khác',24) as policy_id gset
+select public.workflow_admin_create_deadline_policy('CI immutable deadline','Khác',24) as policy_id \gset
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select public.workflow_apply_deadline(
   '99999999-9999-4999-8999-999999999999', :'policy_id',
   now()+interval '24 hours','Initial policy application'
-) as deadline_id gset
+) as deadline_id \gset
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
 select public.workflow_admin_deactivate_deadline_policy(:'policy_id','Policy changed after application');
 reset role;
