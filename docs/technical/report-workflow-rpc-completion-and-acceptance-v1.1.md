@@ -117,6 +117,7 @@ Mỗi test phải chạy trên DB biệt lập có schema/roles/extensions tươ
 | AUDIT-01 | event insert bị ép lỗi | Transaction nghiệp vụ rollback |
 | AUDIT-02 | client sửa/xóa event | Bị từ chối |
 | AUDIT-03 | review/closure bị client sửa/xóa | Bị từ chối |
+| AUDIT-04 | event JSON chứa UUID của assignment/task/transfer/outcome/review/closure/deadline/public update hoặc nhân sự | Không chứa; chi tiết được đọc từ bảng con theo RLS hồ sơ |
 | PRIV-01 | public lookup | Chỉ trả fields whitelist |
 | PRIV-02 | public lookup thử secret sai | Không trả thông tin hồ sơ |
 | PRIV-03 | public update chưa publish | Công dân không đọc được |
@@ -176,8 +177,10 @@ Commit `e9ac6bd48923473881c3f107d6f8093f4e1f58e4`:
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] Test matrix 38 tình huống gốc và backup/restore CI pass tại commit đã nêu.
 - [ ] PRIV-06 bổ sung đã được thêm vào acceptance SQL; chờ chạy CI/Supabase biệt lập để xác nhận.
+- [ ] AUDIT-04 đã được thêm để kiểm tra payload event không lặp UUID bảng con/nhân sự; chờ chạy CI để xác nhận.
 - [ ] Supabase local-stack Advisors/integration CI và peer-review độc lập đang được bổ sung; chưa có kết quả pass.
-- [ ] PRIV-06 chống rò rỉ metadata qua audit event: đã sửa candidate và thêm test; chưa có kết quả chạy.
+- [ ] PRIV-06 chống rò rỉ metadata quan hệ hai hồ sơ qua audit event: đã sửa candidate và thêm test; chưa có kết quả chạy.
+- [ ] AUDIT-04 giảm thiểu UUID nội bộ trong payload event: đã sửa candidate và thêm test; chưa có kết quả chạy.
 - [ ] UI workflow chưa tích hợp; không có app source/UI changes trong các commit hiện tại.
 - [ ] Chưa tạo file migration trong supabase/migrations bằng Supabase CLI; candidate đang ở docs/technical/report-workflow-v1.1-migration-candidate.sql.
 
