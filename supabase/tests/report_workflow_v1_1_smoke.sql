@@ -351,9 +351,22 @@ begin
 end
 $unrelated_reviewer_cannot_read_closure$;
 reset role;
-update public.user_roles set is_active=false
+delete from public.user_roles
 where user_id='55555555-5555-4555-8555-555555555555' and role_key='reviewer';
--- Restore the intended operator identity and role for the publication workflow.
+-- Explicitly restore and assert the operator fixture before continuing unrelated smoke tests.
+update public.user_roles set is_active=true
+where user_id='11111111-1111-4111-8111-111111111111' and role_key='operator';
+do $operator_fixture_restored$
+begin
+  if not exists (
+    select 1 from public.user_roles
+    where user_id='11111111-1111-4111-8111-111111111111'
+      and role_key='operator' and is_active
+  ) then
+    raise exception 'CI fixture error: operator role is not active after reviewer isolation test';
+  end if;
+end
+$operator_fixture_restored$;
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 
