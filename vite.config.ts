@@ -22,7 +22,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['images/ninh-xa-logo.JPG'],
       manifest: {
         name: 'NINH XÁ SỐ',
         short_name: 'Ninh Xá Số',
@@ -33,8 +33,7 @@ export default defineConfig({
         scope: '/',
         start_url: '/',
         icons: [
-          { src: '/pwa-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-          { src: '/pwa-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+          { src: '/images/ninh-xa-logo.JPG', sizes: '2048x2048', type: 'image/jpeg', purpose: 'any' }
         ]
       }
     }),
