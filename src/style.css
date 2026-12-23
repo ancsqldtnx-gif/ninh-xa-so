@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .update-control{min-width:145px;max-width:190px}
 .update-control .update-hint{width:100%}
 .update-inline-status{margin:5px 0 0;color:#8993a5;font-size:10px;line-height:1.4;text-align:right}
-.update-inline-status.is-available{padding:6px 8px;border:1px solid #f1d0ad;border-radius:8px;background:#fff7ed;color:#9a541f;font-weight:700}
+.update-inline-status.is-available{color:#9a541f;font-weight:700}
 .update-control:has(.update-inline-status.is-available) .update-hint{background:#244bbd;border-color:#244bbd;color:#fff}
 main{padding-bottom:8px}
 .hero.hero-slogan-clean{
@@ -1024,4 +1024,48 @@ footer{font-size:12px}
 @media(prefers-reduced-motion:reduce){
   .hero.hero-slogan-clean::before,
   .hero.hero-slogan-clean::after{animation:none!important}
+}
+
+
+/* Restore the original static circular slogan backdrop; remove recent orbit and glow experiments. */
+.hero.hero-slogan-clean::before{
+  z-index:0;
+  right:5%;
+  top:50%;
+  width:350px;
+  height:350px;
+  transform:translateY(-50%);
+  border:1px solid #ffffff30;
+  border-radius:50%;
+  background:none;
+  box-shadow:0 0 0 24px #ffffff08,0 0 0 58px #ffffff07,0 0 0 94px #ffffff05;
+  filter:none;
+  animation:none!important;
+  will-change:auto;
+}
+.hero.hero-slogan-clean::after{
+  z-index:1;
+  right:5%;
+  top:50%;
+  width:350px;
+  text-align:center;
+  transform:translateY(-53%);
+  animation:none!important;
+  text-shadow:none;
+}
+@media(max-width:760px){
+  .hero.hero-slogan-clean::before{
+    right:-80px;
+    width:260px;
+    height:260px;
+    animation:none!important;
+  }
+  .hero.hero-slogan-clean::after{
+    right:-80px;
+    width:260px;
+    text-align:center;
+    transform:translateY(-53%);
+    animation:none!important;
+    text-shadow:none;
+  }
 }
