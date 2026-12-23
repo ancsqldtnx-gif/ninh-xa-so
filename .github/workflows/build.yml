@@ -30,6 +30,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate app icons without modifying the source logo
+        run: |
+          python3 -m pip install --user Pillow
+          python3 scripts/generate-app-icons.py
       - name: Fail on moderate or higher dependency advisories
         run: npm audit --audit-level=moderate
       - name: Typecheck and build
