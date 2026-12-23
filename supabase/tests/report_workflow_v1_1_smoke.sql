@@ -295,6 +295,60 @@ begin
   end if;
 end $$;
 
+-- SECURITY-01: every exposed SECURITY DEFINER RPC must revoke EXECUTE from PUBLIC.
+do $public_acl$
+declare r record;
+begin
+  for r in
+    select p.oid, p.proname, p.proacl, p.proowner
+    from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and (p.proname like 'workflow_%' or p.proname='lookup_report_public_updates')
+      and p.prosecdef
+  loop
+    if exists (
+      select 1
+      from aclexplode(coalesce(r.proacl,acldefault('f',r.proowner))) acl
+      where acl.grantee=0 and acl.privilege_type='EXECUTE'
+    ) then
+      raise exception 'SECURITY-01 failed: PUBLIC retains EXECUTE on public.%',r.proname;
+    end if;
+  end loop;
+end
+$public_acl$;
+
+-- SECURITY-02: system_admin is configuration-only; operator cannot administer roles.
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
+do $admin_scope$
+begin
+  begin
+    perform public.workflow_assign_report(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      '22222222-2222-4222-8222-222222222222',
+      'system_admin must not act as operator'
+    );
+    raise exception 'SECURITY-02 failed: system_admin gained operator permission';
+  exception when insufficient_privilege then null;
+  end;
+end
+$admin_scope$;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $operator_scope$
+begin
+  begin
+    perform public.workflow_admin_set_user_role(
+      '22222222-2222-4222-8222-222222222222','processor',false,
+      'operator must not administer roles'
+    );
+    raise exception 'SECURITY-02 failed: operator gained system_admin permission';
+  exception when insufficient_privilege then null;
+  end;
+end
+$operator_scope$;
+reset role;
+
 -- Direct browser mutation of append-only history must fail.
 do $$
 begin
