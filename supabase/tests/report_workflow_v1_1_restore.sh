@@ -23,11 +23,12 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $AFTER_DB"
 RESTORE_SCHEMAS=(--schema=public --schema=ninh_xa_internal)
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
-# New databases contain a default public schema. Remove it so the dump can recreate
-# the schema without pg_restore --clean trying to drop policies on tables not yet restored.
+
+# PostgreSQL creates the public schema in each new database. Keep it in place:
+# pg_restore's schema filter restores objects into that namespace, and dropping it
+# makes the archive's function/table entries fail before the application objects load.
 for db_url in "$BEFORE_URL" "$AFTER_URL"; do
-  psql "$db_url" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
-  psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA public AUTHORIZATION pg_database_owner; CREATE SCHEMA IF NOT EXISTS ninh_xa_internal; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
+  psql "$db_url" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS public AUTHORIZATION pg_database_owner; CREATE SCHEMA IF NOT EXISTS ninh_xa_internal; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT USAGE ON SCHEMA ninh_xa_internal TO anon, authenticated, service_role'
 done
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
 pg_restore --exit-on-error --no-owner "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
