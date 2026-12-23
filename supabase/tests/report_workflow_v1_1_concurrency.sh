@@ -33,7 +33,7 @@ fi
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$OPERATOR',false); select public.workflow_assign_report('$REPORT_APPROVE','$PROCESSOR','prepare concurrent approval');"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$PROCESSOR',false); select public.workflow_submit_outcome('$REPORT_APPROVE','Kết quả xử lý dùng cho kiểm thử đồng thời phê duyệt.',null);"
 outcome_id="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "select id from public.report_outcomes where report_id='$REPORT_APPROVE' order by created_at desc,id desc limit 1")"
-review_id="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "set role authenticated; select set_config('request.jwt.claim.sub','$OPERATOR',false); select public.workflow_review_outcome('$REPORT_APPROVE','$outcome_id','approved','review for concurrent approval')" | tail -n 1 | tr -d '[:space:]')"
+review_id="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "set role authenticated; select set_config('request.jwt.claim.sub','$OPERATOR',false); select public.workflow_review_outcome('$REPORT_APPROVE','$outcome_id','approved','review for concurrent approval')" | tail -n 1 | tr -d '[:space:]')"
 if [[ ! "$review_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
   echo "Could not capture review id: $review_id"
   exit 1
