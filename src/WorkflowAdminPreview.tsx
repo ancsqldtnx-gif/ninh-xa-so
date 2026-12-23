@@ -11,21 +11,6 @@ type Props = {
   onLogout: () => void
 }
 
-const groups: { title: string; items: { key: SectionKey; label: string }[] }[] = [
-  {
-    title: 'TỔNG QUAN',
-    items: [{ key: 'overview', label: 'Tổng quan điều hành' }],
-  },
-  {
-    title: 'QUẢN TRỊ HỆ THỐNG',
-    items: [
-      { key: 'staff', label: 'Nhân sự & phân quyền' },
-      { key: 'reports', label: 'Báo cáo & thống kê' },
-      { key: 'catalog', label: 'Danh mục & cấu hình' },
-    ],
-  },
-]
-
 const sections: Record<Exclude<SectionKey, 'intake' | 'overview'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
   coordination: {
     eyebrow: 'ĐIỀU PHỐI NGHIỆP VỤ',
@@ -79,31 +64,27 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
 
   return (
     <div className="workflow-admin-preview">
-      <aside className="workflow-admin-sidebar" aria-label="Điều hướng nghiệp vụ quản trị">
+      <header className="workflow-admin-header">
         <div className="workflow-admin-account">
           <span className="workflow-admin-account-label">TÀI KHOẢN ĐIỀU HÀNH</span>
           <strong>{sessionEmail}</strong>
-          <button type="button" className="workflow-admin-logout" onClick={onLogout}>Đăng xuất</button>
         </div>
-        {groups.map(group => (
-          <div className="workflow-admin-nav-group" key={group.title}>
-            <p>{group.title}</p>
-            {group.items.map(item => (
-              <button
-                type="button"
-                key={item.key}
-                className={active === item.key ? 'active' : ''}
-                aria-current={active === item.key ? 'page' : undefined}
-                onClick={() => setActive(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        ))}
-      </aside>
+        <button type="button" className="workflow-admin-logout" onClick={onLogout}>Đăng xuất</button>
+      </header>
 
       <div className="workflow-admin-main">
+        <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
+          <button type="button" role="tab" aria-selected={active === 'overview'} className={active === 'overview' ? 'active' : ''} onClick={() => setActive('overview')}>Tổng quan điều hành</button>
+          <button type="button" role="tab" aria-selected={['intake', 'coordination', 'followup'].includes(active)} className={['intake', 'coordination', 'followup'].includes(active) ? 'active' : ''} onClick={() => setActive('intake')}>Hộp thư phản ánh</button>
+          <button type="button" role="tab" aria-selected={['staff', 'reports', 'catalog'].includes(active)} className={['staff', 'reports', 'catalog'].includes(active) ? 'active' : ''} onClick={() => setActive('staff')}>Quản trị hệ thống</button>
+        </nav>
+        {['staff', 'reports', 'catalog'].includes(active) && (
+          <nav className="workflow-subtabs workflow-system-tabs" aria-label="Các mục quản trị hệ thống" role="tablist">
+            <button type="button" role="tab" aria-selected={active === 'staff'} className={active === 'staff' ? 'active' : ''} onClick={() => setActive('staff')}>Nhân sự &amp; phân quyền</button>
+            <button type="button" role="tab" aria-selected={active === 'reports'} className={active === 'reports' ? 'active' : ''} onClick={() => setActive('reports')}>Báo cáo &amp; thống kê</button>
+            <button type="button" role="tab" aria-selected={active === 'catalog'} className={active === 'catalog' ? 'active' : ''} onClick={() => setActive('catalog')}>Danh mục &amp; cấu hình</button>
+          </nav>
+        )}
         {['intake', 'coordination', 'followup'].includes(active) && (
           <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
             <button type="button" role="tab" aria-selected={active === 'intake'} className={active === 'intake' ? 'active' : ''} onClick={() => setActive('intake')}>Tiếp nhận</button>
