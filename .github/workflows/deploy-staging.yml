@@ -77,11 +77,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          origin="https://ninh-xa-so-staging.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev"
-          if [ -z "${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}" ]; then
-            echo "::error::Set staging environment variable CLOUDFLARE_WORKERS_SUBDOMAIN."
-            exit 1
-          fi
+          origin="https://ninh-xa-so-staging.ancsqldtnx.workers.dev"
           status="$(curl --silent --show-error --output /tmp/staging.html --write-out '%{http_code}' "$origin/?smoke=$(date +%s)" || true)"
           if [ "$status" != "200" ] || ! grep -qi '<html' /tmp/staging.html; then
             echo "::error::Staging Worker did not return HTML (HTTP ${status:-no-response})"
