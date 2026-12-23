@@ -1079,14 +1079,24 @@ footer{font-size:12px}
 }
 
 
-/* Refine only the NX watermark: slightly smaller and shifted right while keeping it fully visible. */
+/* Refine only the NX watermark placement to keep it clear of the brand copy. */
 .hero.hero-slogan-clean::after{
-  font-size:clamp(145px,19.8vw,257px);
-  right:2%;
+  width:300px;
+  right:1%;
+  font-size:clamp(128px,16vw,210px);
+  text-align:center;
 }
 @media(max-width:760px){
   .hero.hero-slogan-clean::after{
-    font-size:140px;
-    right:-8px;
+    width:112px;
+    right:3px;
+    top:50%;
+    font-size:88px;
+    text-align:center;
+    transform:translateY(-50%);
+  }
+  .hero.hero-slogan-clean .hero-copy{
+    width:calc(100% - 76px);
+    max-width:calc(100% - 76px);
   }
 }
