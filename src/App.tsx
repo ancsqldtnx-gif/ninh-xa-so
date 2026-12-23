@@ -3,6 +3,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 import ReportLookup from './ReportLookup'
 import Announcements from './Announcements'
 import ReportImages from './ReportImages'
+import ContactHub from './ContactHub'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
@@ -13,7 +14,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
   const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news'>('submit')
-  const [adminSection, setAdminSection] = useState<'inbox' | 'announcements'>('inbox')
+  const [adminSection, setAdminSection] = useState<'inbox' | 'announcements' | 'contacts'>('inbox')
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -545,13 +546,7 @@ export default function App() {
         <button role="tab" aria-selected={publicSection === 'lookup'} className={publicSection === 'lookup' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('lookup') }}>Tra cứu</button>
         <button role="tab" aria-selected={publicSection === 'news'} className={publicSection === 'news' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('news') }}>Bảng tin</button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
-        <div className="panel intro-panel">
-          <p className="eyebrow">KÊNH TIẾP NHẬN THÔNG TIN, PHẢN ÁNH</p><h2>Lắng nghe ý kiến, cùng xây dựng Ninh Xá.</h2>
-          <p>Kênh này tiếp nhận thông tin về an ninh, trật tự, vệ sinh môi trường, trật tự đô thị và các vấn đề dân sinh tại địa phương. TDP ghi nhận, rà soát, xác minh bước đầu; đồng thời phối hợp hoặc chuyển thông tin đến cơ quan có thẩm quyền khi cần thiết.</p>
-          <div className="notice-card"><strong>Cách gửi phản ánh hiệu quả</strong><p><b>1. Chọn đúng lĩnh vực</b> và ghi rõ địa điểm xảy ra sự việc.</p><p><b>2. Trình bày khách quan</b>: nêu thời gian, diễn biến và tình trạng hiện tại; đính kèm hình ảnh nếu có.</p><p><b>3. Lưu mã tiếp nhận và mã bí mật</b> sau khi gửi để tra cứu, theo dõi thông tin phản ánh.</p></div>
-          <div className="notice-card"><strong>Trường hợp khẩn cấp</strong><p>Không chờ phản hồi qua kênh trực tuyến. Gọi 113 khi cần hỗ trợ về an ninh, trật tự; 114 khi xảy ra cháy, sự cố cứu nạn; 115 khi cần cấp cứu y tế.</p></div>
-          <div className="privacy-note"><span aria-hidden="true">•</span><p>Vui lòng chỉ cung cấp thông tin cần thiết. Không đăng tải công khai dữ liệu cá nhân, hình ảnh nhạy cảm hoặc nội dung quy kết khi chưa được kiểm chứng. Hãy mô tả sự việc bằng thông tin cụ thể, khách quan.</p></div>
-        </div>
+        <ContactHub />
         <div className="panel form-panel">
           {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
             <button className="outline copy-button" onClick={() => void copyValue(sentCode, 'Mã tiếp nhận')}>Sao chép mã tiếp nhận</button>
@@ -592,10 +587,11 @@ export default function App() {
         <><nav className="tabs section-tabs" aria-label="Mục quản trị" role="tablist">
           <button role="tab" aria-selected={adminSection === 'inbox'} className={adminSection === 'inbox' ? 'active' : ''} onClick={() => setAdminSection('inbox')}>Hộp thư phản ánh</button>
           <button role="tab" aria-selected={adminSection === 'announcements'} className={adminSection === 'announcements' ? 'active' : ''} onClick={() => setAdminSection('announcements')}>Quản trị bảng tin</button>
+          <button role="tab" aria-selected={adminSection === 'contacts'} className={adminSection === 'contacts' ? 'active' : ''} onClick={() => setAdminSection('contacts')}>Kênh liên hệ</button>
         </nav>{adminSection === 'inbox' ? <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2><p className="muted">{sessionEmail}</p></div><button className="outline" onClick={logout}>Đăng xuất</button></div>
           <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
           {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái xử lý</label><select value={r.status} onChange={e=>void updateStatus(r.id,e.target.value as ReportStatus)}>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></div></article>)}</div>}
-        </div> : <Announcements showAdminTools />}</>}
+        </div> : adminSection === 'announcements' ? <Announcements showAdminTools /> : <ContactHub mode="admin" />}</>}
       </section>}
     </main>
     <footer><span>NINH XÁ SỐ · BẢN THỬ NGHIỆM 0.1</span><span>Tiếp nhận và phối hợp xử lý đúng thẩm quyền</span></footer>
