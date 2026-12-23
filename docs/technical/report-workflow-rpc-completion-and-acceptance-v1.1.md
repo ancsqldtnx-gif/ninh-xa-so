@@ -1,19 +1,20 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
 
-## Kết quả CI và Preview mới nhất — 23/12/2026, 11:15 UTC
+## Kết quả CI và Preview mới nhất — 23/12/2026, 11:21 UTC
 
-Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`: cả ba job đều thành công:
+Run `51319277791`, commit `04a713e6225fddb3ffbd77b84ff9f3436fa3c116`: cả ba job đều thành công:
 - Build/typecheck/Cloudflare dry-run: success (11/11 bước).
 - PostgreSQL migration test: success (19/19 bước); smoke, 49-case acceptance, concurrency và backup/restore hai snapshot đều success.
-- Supabase local integration: success (23/23 bước) với CLI v3, migration, smoke, Data API isolation, 49-case acceptance, concurrency, backup/restore và Security/Performance Advisors. Advisors trả về `No issues found`.
-- Preview deployment: success ở run `51318020109`.
+- Supabase local integration: success (23/23 bước) với CLI v3; migration, Data API isolation, smoke, 49-case acceptance, concurrency, backup/restore và Security/Performance Advisors đều success. Advisors trả về `No issues found`.
+- Preview deployment: success ở run `51319277793`.
 
 ### UI Preview đã tích hợp — chưa kết nối nghiệp vụ
 
 - Giữ nguyên 3 mục quản trị cấp cao: `Hộp thư phản ánh`, `Quản trị bảng tin`, `Kênh liên hệ`.
 - Bên trong bảng điều hành quy trình có 7 phân hệ xem trước: Tổng quan điều hành; Phân công & xử lý; Chuyển cơ quan & theo dõi; Nhật ký & kiểm tra; Nhân sự & phân quyền; Báo cáo & thống kê; Danh mục & cấu hình.
 - Danh sách hồ sơ hiện chỉ hiển thị trạng thái; đã bỏ thao tác UPDATE trực tiếp từ trình duyệt để thống nhất với nguyên tắc mọi thay đổi workflow phải đi qua RPC có audit.
-- Phân hệ workflow Preview không gọi RPC, không truy vấn bảng workflow, không tạo dữ liệu mẫu và không ghi dữ liệu. Đây là bản duyệt cấu trúc UI, chưa phải giao diện nghiệp vụ đã kết nối.
+- Phân hệ workflow Preview có bộ chọn hồ sơ lấy từ danh sách hộp thư đã tải; chỉ truyền mã hồ sơ, lĩnh vực, trạng thái legacy và ngày tạo. Không đưa contact/mô tả vào component này; danh sách tối đa 200 hồ sơ, chưa phân trang.
+- Phân hệ workflow Preview không gọi RPC, không truy vấn bảng workflow, không tạo dữ liệu mẫu và không ghi dữ liệu. Số liệu báo cáo chỉ đếm các hồ sơ đã tải theo trạng thái legacy, không suy diễn workflow state. Đây là bản duyệt cấu trúc UI, chưa phải giao diện nghiệp vụ đã kết nối.
 - Chưa kiểm tra trực quan trên thiết bị thật; deployment và build đã thành công, cần người duyệt mở Preview để xác nhận bố cục thực tế.
 
 ### Kết quả hardening bảo mật
@@ -298,7 +299,7 @@ Run `51318020104`, commit `0655ea67a7dff8da5d9d8335581b2a465f855be7`:
 - [x] Outcome không được gửi khi hồ sơ đang chờ cơ quan phản hồi; chỉ tiếp tục sau khi cơ quan responded hoặc transfer được hủy.
 - [x] Related report: server-side code/secret generation, secret một lần, hash SHA-256, không sao chép contact/secret.
 - [x] AUTH-11: task update kiểm tra role đúng với `processing`/`agency_followup`; STATE-12: không áp dụng deadline cho hồ sơ đã đóng.
-- [x] PRIV-11: thu hồi role chặn quyền đọc hồ sơ và child tables ngoài phạm vi role còn hoạt động; kiểm tra processor/coordinator riêng và trường hợp không còn role. Đạt trên PostgreSQL và Supabase local CI run `51318020104`.
+- [x] PRIV-11: thu hồi role chặn quyền đọc hồ sơ và child tables ngoài phạm vi role còn hoạt động; kiểm tra processor/coordinator riêng và trường hợp không còn role. Đạt trên PostgreSQL và Supabase local CI run `51319277791`.
 - [ ] Intake role hiện chỉ có quyền đọc hàng đợi new/checking/awaiting_assignment; chưa có RPC riêng để intake chuyển new → checking/awaiting_assignment. Giai đoạn một tài khoản operator hiện tại vẫn xử lý được; nếu tách nhân sự tiếp nhận sau này phải bổ sung RPC và test state transition.
 - [ ] Chưa bootstrap system_admin. Vì vậy quản lý vai trò và tạo/deactivate deadline policy chưa sẵn sàng sử dụng cho đến khi xác minh UUID và phê duyệt tài khoản kỹ thuật.
 - [ ] Citizen submit hiện vẫn dùng direct INSERT tương thích luồng cũ; mã hồ sơ và secret được tạo ở client bằng crypto.getRandomValues (secret 24 bytes) rồi SHA-256. Cần xem xét RPC tạo hồ sơ server-side ở giai đoạn hardening tiếp theo; không phải lý do để expose hash.
@@ -320,5 +321,5 @@ File `docs/technical/report-workflow-rollback-v1.1.sql` là rollback không phá
 - Supabase dùng chung: chưa thay đổi schema, dữ liệu, grants hoặc role.
 - Production: không thay đổi.
 - Preview: nhánh `dev/ninh-xa-so-next`; gồm candidate SQL, tests, tài liệu, CI và giao diện cấu trúc quản trị xem trước. Chưa tích hợp RPC, chưa có thao tác workflow ghi dữ liệu.
-- Preview deployment ở commit `0655ea67a7dff8da5d9d8335581b2a465f855be7` (run `51318020109`): success.
+- Preview deployment ở commit `04a713e6225fddb3ffbd77b84ff9f3436fa3c116` (run `51319277793`): success.
 - Chưa có migration được phép chạy lên Supabase dùng chung; chưa có phê duyệt triển khai.
