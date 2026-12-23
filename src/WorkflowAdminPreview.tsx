@@ -123,7 +123,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               {counts.map(item => <article key={item.status}><span>{statusLabels[item.status]}</span><strong>{item.count}</strong><small>Trong danh sách đang tải</small></article>)}
             </div>
             <div className="workflow-panel">
-              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => setActive('inbox')}>Mở hộp thư</button></div>
+              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => setActive('intake')}>Mở tiếp nhận</button></div>
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
