@@ -1,4 +1,61 @@
 # NINH XÁ SỐ — Đặc tả hoàn thiện RPC và kiểm thử V1.1
+
+## Cập nhật cổng bảo mật RLS và Advisors — 23/12/2026
+
+Phần này là trạng thái mới nhất, thay thế các dòng trạng thái cũ nếu có mâu thuẫn.
+
+### Truy nguyên 6 cảnh báo Advisors
+
+Lần Supabase local thành công trước đó (run `51305750455`) phát hiện đúng 6 cảnh báo:
+- 4 cảnh báo `Multiple Permissive Policies`: do các policy `ci broad ...` được tạo có chủ đích trong `feature_migration_smoke.sql` nhưng không được dọn sau kiểm thử.
+- 2 cảnh báo `RLS Policy Always True`: do hai policy CI-only `ci broad ... update` trên `reports` và `public_announcements`.
+- Không có bằng chứng 6 policy này được migration candidate tạo ra. Tuy nhiên, để test làm bẩn trạng thái DB trước Advisors là lỗi CI cần khắc phục.
+
+Đã sửa:
+- Smoke test xóa toàn bộ 6 policy CI-only sau khi hoàn tất các kiểm tra, thu hồi SELECT tạm cấp cho `anon`, và tự xác nhận không còn policy `ci broad %`.
+- Candidate gộp quyền đọc `reports` thành một permissive policy, bỏ policy legacy trùng và policy workflow bị khai báo lặp.
+- Thêm RLS-01 kiểm tra chỉ còn một permissive SELECT policy cho `authenticated` trên `reports`.
+
+### Rà soát quyền đọc theo vai trò
+
+Candidate đã chuyển từ một predicate dùng chung sang predicate riêng theo bảng:
+- `report_assignments`: operator hoặc đúng người được giao.
+- `report_tasks`: operator, người được giao task hoặc người tạo task.
+- `report_transfers`: operator hoặc đúng điều phối viên của lần chuyển.
+- `report_outcomes`: operator, người nộp kết quả hoặc reviewer có quyền xem hồ sơ.
+- `report_reviews`: operator, reviewer ghi nhận quyết định hoặc người nộp outcome tương ứng.
+- `report_closures`: operator, người yêu cầu/duyệt đóng hoặc reviewer có quyền xem hồ sơ.
+- `report_deadlines`: operator hoặc processor đang được giao hồ sơ.
+- `report_events`: operator, actor của event trong phạm vi hồ sơ hoặc reviewer có quyền xem hồ sơ.
+- `report_relations`: chỉ đọc quan hệ khi người dùng có quyền xem cả hai hồ sơ.
+- `report_public_updates`: operator, tác giả, processor đang được giao hoặc reviewer có quyền xem hồ sơ.
+- `user_roles`: người dùng chỉ xem vai trò của mình; system_admin xem danh sách.
+- `workflow_settings` và `workflow_admin_events`: system_admin.
+
+Vai trò intake đã được giới hạn ở trạng thái `new`, `checking`, `awaiting_assignment`; không còn mặc nhiên đọc toàn bộ hồ sơ. System_admin không tự động được cấp quyền đọc hồ sơ công dân. Quyền operator hiện tại vẫn bao quát nghiệp vụ, phù hợp quyết định một tài khoản điều hành của anh.
+
+### Kiểm thử mới và trạng thái
+
+- Acceptance ban đầu: 38 kiểm tra.
+- Bổ sung trước đó: PRIV-06 và AUDIT-04.
+- Bổ sung hiện tại: RLS-01, PRIV-07 (processor/coordinator), PRIV-08 (intake).
+- Tổng dự kiến: 43 kiểm tra có nhãn.
+
+Run `51307299041` đã xác nhận candidate SQL áp dụng được và các kiểm tra trước PRIV-07 đi qua. Acceptance dừng tại một assertion PRIV-07 quá chặt vì tài khoản fixture `666...` đồng thời có vai trò reviewer và transfer_coordinator; điều này làm reviewer nhìn thấy hàng thuộc hàng đợi kiểm tra. Assertion đã được sửa để tôn trọng cả hai vai trò, và PRIV-08 được thêm sau đó. Run này không được tính là pass; Supabase local Advisors bị skip do dependency acceptance thất bại.
+
+**Cần chạy lại toàn bộ CI trên commit mới nhất** để xác nhận:
+1. 43 kiểm tra acceptance đều đạt.
+2. Backup/restore tiếp tục đạt.
+3. Supabase local stack hoàn tất migration, smoke, Data API check và Advisors.
+4. Sáu cảnh báo CI contamination biến mất; nếu còn cảnh báo khác, phải phân loại theo policy thực tế.
+
+### Giới hạn môi trường
+
+- Không chạy migration trên Supabase dùng chung.
+- Không thay đổi Production hoặc dữ liệu thật.
+- Không tạo Supabase branch trả phí.
+- Chưa tích hợp UI workflow.
+- Các thay đổi hiện tại chỉ ở Preview branch và test/docs; chưa phải migration phát hành.
 > Trạng thái: tài liệu thiết kế bổ sung, chưa phải migration SQL được phép chạy.
 > Branch: dev/ninh-xa-so-next
 > Quyết định tài khoản: một tài khoản điều hành chính ở giai đoạn hiện tại; tài khoản đó được mang operator + reviewer. Không bắt buộc tách người review/approve cho đến khi có quyết định thay đổi.
