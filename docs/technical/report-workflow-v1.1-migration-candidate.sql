@@ -305,7 +305,14 @@ set search_path = ''
 as $fn$
   select
     ninh_xa_internal.has_workflow_role('operator')
-    or ninh_xa_internal.has_workflow_role('intake')
+    or (
+      ninh_xa_internal.has_workflow_role('intake')
+      and exists (
+        select 1 from public.reports r
+        where r.id = p_report_id
+          and r.workflow_status in ('new','checking','awaiting_assignment')
+      )
+    )
     or (
       ninh_xa_internal.has_workflow_role('reviewer')
       and exists (
