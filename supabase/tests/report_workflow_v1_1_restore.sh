@@ -23,8 +23,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE $AFTER_DB"
 RESTORE_SCHEMAS=(--schema=public --schema=ninh_xa_internal)
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
 psql "$AFTER_URL" -v ON_ERROR_STOP=1 -f supabase/tests/restore_bootstrap.sql
-pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
-pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
+pg_restore --exit-on-error --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$BEFORE_URL" "$BEFORE_DUMP"
+pg_restore --exit-on-error --no-owner --no-privileges "${RESTORE_SCHEMAS[@]}" --dbname="$AFTER_URL" "$AFTER_DUMP"
 
 # RESTORE-01: pre-workflow snapshot remains a valid copy of the legacy schema.
 psql "$BEFORE_URL" -v ON_ERROR_STOP=1 -Atqc "
