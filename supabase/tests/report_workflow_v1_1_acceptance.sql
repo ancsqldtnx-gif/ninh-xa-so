@@ -657,4 +657,77 @@ end
 $priv09_safe_read$;
 reset role;
 
-select 'workflow V1.1 extended 44-case acceptance tests passed' as result;
+-- PRIV-10: citizen submission is column-limited; direct report updates are disabled.
+do $priv10_acl$
+begin
+  if has_table_privilege('anon','public.reports','INSERT')
+     or has_table_privilege('authenticated','public.reports','INSERT') then
+    raise exception 'PRIV-10 failed: table-wide INSERT remains on reports';
+  end if;
+  if not has_column_privilege('anon','public.reports','report_code','INSERT')
+     or not has_column_privilege('anon','public.reports','lookup_secret_hash','INSERT')
+     or not has_column_privilege('anon','public.reports','description','INSERT') then
+    raise exception 'PRIV-10 failed: citizen submit fields lost INSERT access';
+  end if;
+  if has_column_privilege('anon','public.reports','id','INSERT')
+     or has_column_privilege('anon','public.reports','status','INSERT')
+     or has_column_privilege('anon','public.reports','workflow_status','INSERT') then
+    raise exception 'PRIV-10 failed: citizen can supply server-managed report fields';
+  end if;
+  if has_table_privilege('authenticated','public.reports','UPDATE')
+     or has_column_privilege('authenticated','public.reports','status','UPDATE')
+     or has_column_privilege('authenticated','public.reports','workflow_status','UPDATE') then
+    raise exception 'PRIV-10 failed: browser can bypass audited report RPCs';
+  end if;
+end
+$priv10_acl$;
+
+set role anon;
+do $priv10_forbidden_insert$
+begin
+  begin
+    insert into public.reports(
+      report_code,lookup_secret_hash,category,description,location_text,workflow_status
+    ) values (
+      'NXS-8888888895',repeat('e',64),'Khác',
+      'Hồ sơ thử chèn trạng thái trái phép.','Khu vực kiểm thử', 'closed'
+    );
+    raise exception 'PRIV-10 failed: anonymous caller supplied workflow_status';
+  exception when insufficient_privilege then null;
+  end;
+end
+$priv10_forbidden_insert$;
+
+insert into public.reports(
+  report_code,lookup_secret_hash,category,description,location_text,contact
+) values (
+  'NXS-8888888894',repeat('d',64),'Khác',
+  'Hồ sơ công dân gửi hợp lệ sau khi giới hạn quyền cột.','Khu vực kiểm thử',null
+);
+reset role;
+
+do $priv10_default_state$
+begin
+  if not exists(select 1 from public.reports
+    where report_code='NXS-8888888894'
+      and status='received' and workflow_status='new') then
+    raise exception 'PRIV-10 failed: citizen insert did not receive server-managed initial state';
+  end if;
+end
+$priv10_default_state$;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+do $priv10_direct_update$
+begin
+  begin
+    update public.reports set workflow_status='closed'
+    where id='99999999-9999-4999-8999-999999999999';
+    raise exception 'PRIV-10 failed: authenticated operator directly changed workflow_status';
+  exception when insufficient_privilege then null;
+  end;
+end
+$priv10_direct_update$;
+reset role;
+
+select 'workflow V1.1 extended 45-case acceptance tests passed' as result;
