@@ -27,6 +27,34 @@ end
 $auth01$;
 reset role;
 
+-- RLS-01: the migration leaves one bounded permissive report-read policy and no CI-only policy.
+do $rls01$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count
+  from pg_policies
+  where schemaname='public' and tablename='reports'
+    and cmd='SELECT' and permissive='PERMISSIVE'
+    and 'authenticated'=any(roles);
+  if v_count <> 1 then
+    raise exception 'RLS-01 failed: expected exactly one authenticated permissive reports SELECT policy, found %',v_count;
+  end if;
+  if exists (
+    select 1 from pg_policies where policyname like 'ci broad %'
+  ) then
+    raise exception 'RLS-01 failed: CI-only broad policies leaked into workflow migration test state';
+  end if;
+  if exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='reports'
+      and policyname='admins can read reports'
+  ) then
+    raise exception 'RLS-01 failed: legacy duplicate reports SELECT policy was not consolidated';
+  end if;
+end
+$rls01$;
+
 -- DATA-01/02: legacy IDs, codes, statuses, contacts and hashes survive; old terminal states are not auto-closed.
 do $data_legacy$
 begin
