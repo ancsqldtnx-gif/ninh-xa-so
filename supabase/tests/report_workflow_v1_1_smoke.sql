@@ -7,7 +7,8 @@ insert into auth.users(id) values
  ('22222222-2222-4222-8222-222222222222'), -- processor
  ('33333333-3333-4333-8333-333333333333'), -- transfer coordinator
  ('44444444-4444-4444-8444-444444444444'), -- system admin fixture only
- ('55555555-5555-4555-8555-555555555555')  -- authenticated user without workflow role
+ ('55555555-5555-4555-8555-555555555555'), -- authenticated user without workflow role
+ ('66666666-6666-4666-8666-666666666666')  -- reviewer with no operator/admin membership
 on conflict do nothing;
 
 insert into public.admin_members(user_id)
@@ -19,6 +20,7 @@ insert into public.user_roles(user_id, role_key, is_active, assigned_by) values
  ('11111111-1111-4111-8111-111111111111','reviewer',true,'11111111-1111-4111-8111-111111111111'),
  ('22222222-2222-4222-8222-222222222222','processor',true,'11111111-1111-4111-8111-111111111111'),
  ('33333333-3333-4333-8333-333333333333','transfer_coordinator',true,'11111111-1111-4111-8111-111111111111'),
+ ('66666666-6666-4666-8666-666666666666','reviewer',true,'11111111-1111-4111-8111-111111111111'),
  ('44444444-4444-4444-8444-444444444444','system_admin',true,'44444444-4444-4444-8444-444444444444')
 on conflict (user_id,role_key) do update set is_active = excluded.is_active;
 
@@ -32,6 +34,21 @@ insert into public.reports(id,report_code,category,description,location_text,loo
 values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','NXS-DDDD000004','Khác',
         'Hồ sơ kiểm thử rollback khi nhật ký không ghi được.','Khu vực kiểm thử D',repeat('d',64))
 on conflict (id) do nothing;
+
+-- A reviewer without operator/admin membership must see only reports awaiting review.
+insert into public.reports(
+  id,report_code,category,description,location_text,status,lookup_secret_hash,workflow_status
+) values (
+ '21212121-2121-4212-8212-212121212121','NXS-2121212121','Khác',
+ 'Hồ sơ kiểm thử quyền reviewer theo trạng thái chờ duyệt.','Khu vực kiểm thử 21',
+ 'processing',repeat('2',64),'awaiting_review'
+);
+insert into public.report_outcomes(report_id,submitted_by,outcome_text)
+values (
+ '21212121-2121-4212-8212-212121212121',
+ '22222222-2222-4222-8222-222222222222',
+ 'Kết quả kiểm thử đủ điều kiện để reviewer xem xét.'
+);
 
 -- A relation is visible only when the viewer is authorized for both reports.
 insert into public.report_relations(report_id,related_report_id,relation_type,created_by)
@@ -117,8 +134,20 @@ select public.workflow_create_task(
  'processing','Xử lý nội dung kiểm thử','Task CI',now() + interval '1 day'
 );
 
--- Assigned processor cannot see a relation to a report outside their access scope.
+-- Assigned processor can read only their assigned report, not an unrelated case.
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+do $processor_scope$
+begin
+  if not exists(select 1 from public.reports where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then
+    raise exception 'PRIV-REPORT-01 failed: assigned processor cannot read assigned report';
+  end if;
+  if exists(select 1 from public.reports where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') then
+    raise exception 'PRIV-REPORT-02 failed: assigned processor can read unassigned report';
+  end if;
+end
+$processor_scope$;
+
+-- Assigned processor cannot see a relation to a report outside their access scope.
 do $relation_privacy$
 begin
   if exists (
@@ -142,6 +171,33 @@ begin
   end if;
 end
 $relation_operator$;
+
+-- Reviewer-only user can read a pending review case and its outcome, but not an unrelated case.
+set role authenticated;
+select set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',false);
+do $reviewer_scope$
+begin
+  if not exists (
+    select 1 from public.reports
+    where id='21212121-2121-4212-8212-212121212121'
+  ) then
+    raise exception 'PRIV-REVIEWER-01 failed: reviewer cannot read a pending-review report';
+  end if;
+  if not exists (
+    select 1 from public.report_outcomes
+    where report_id='21212121-2121-4212-8212-212121212121'
+  ) then
+    raise exception 'PRIV-REVIEWER-02 failed: reviewer cannot read pending outcome';
+  end if;
+  if exists (
+    select 1 from public.reports
+    where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  ) then
+    raise exception 'PRIV-REVIEWER-03 failed: reviewer can read unrelated report';
+  end if;
+end
+$reviewer_scope$;
+reset role;
 
 -- Operator cannot self-promote to system_admin through the public RPC.
 do $$
