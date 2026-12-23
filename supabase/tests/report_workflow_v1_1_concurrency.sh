@@ -4,12 +4,16 @@ set -euo pipefail
 : "${DATABASE_URL:?DATABASE_URL is required}"
 OPERATOR="11111111-1111-4111-8111-111111111111"
 PROCESSOR="22222222-2222-4222-8222-222222222222"
-REPORT_ASSIGN="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+REPORT_ASSIGN="ffffffff-ffff-4fff-8fff-ffffffffffff"
 REPORT_APPROVE="cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 REPORT_TRANSFER="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
 COORDINATOR="33333333-3333-4333-8333-333333333333"
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL
+insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
+values ('$REPORT_ASSIGN','NXS-FFFF000006','Khác',
+        'Hồ sơ kiểm thử cạnh tranh phân công độc lập.',
+        'Khu vực kiểm thử F',repeat('f',64));
 insert into public.reports(id,report_code,category,description,location_text,lookup_secret_hash)
 values ('$REPORT_APPROVE','NXS-CCCC000003','Khác',
         'Hồ sơ kiểm thử cạnh tranh phê duyệt đủ độ dài nội dung.',
