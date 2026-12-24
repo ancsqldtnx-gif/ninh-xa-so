@@ -208,9 +208,9 @@ function ContactEditorCard({ item, updateContact, removeContact }: {
   return <div className="contact-edit-card">
     <div className="contact-edit-heading"><strong>{item.name || 'Đầu mối mới'}</strong><button className="outline danger-outline" onClick={() => removeContact(item.id)}>Xóa đầu mối</button></div>
     <div className="contact-editor-grid">
-      <label>Tên đơn vị / đầu mối<input value={item.name} onChange={e => updateContact(item.id, 'name', e.target.value)} placeholder="Ví dụ: Tổ trưởng TDP" /></label>
-      <label>Số điện thoại<input type="tel" value={item.phone} onChange={e => updateContact(item.id, 'phone', e.target.value)} placeholder="Nhập số điện thoại" /></label>
-      <label>Mô tả chức năng<DescriptionTextarea rows={2} value={item.description} onChange={e => updateContact(item.id, 'description', e.target.value)} placeholder="Ví dụ: Tiếp nhận phản ánh dân sinh" /></label>
+      <label>Tên đơn vị / đầu mối<input value={item.name} onChange={e => updateContact(item.id, 'name', e.target.value)} /><small className="field-help">Ví dụ: Tổ trưởng TDP</small></label>
+      <label>Số điện thoại<input type="tel" value={item.phone} onChange={e => updateContact(item.id, 'phone', e.target.value)} /><small className="field-help">Nhập số điện thoại</small></label>
+      <label>Mô tả chức năng<DescriptionTextarea rows={2} value={item.description} onChange={e => updateContact(item.id, 'description', e.target.value)} /><small className="field-help">Ví dụ: Tiếp nhận phản ánh dân sinh</small></label>
       <label>Biểu tượng (emoji)<input value={item.icon} onChange={e => updateContact(item.id, 'icon', e.target.value)} maxLength={8} /></label>
       <label>Màu sắc<select value={item.color} onChange={e => updateContact(item.id, 'color', e.target.value)}>{colors.map(color => <option key={color} value={color}>{color === 'red' ? 'Đỏ' : color === 'green' ? 'Xanh lá' : color === 'gold' ? 'Vàng' : 'Xanh dương'}</option>)}</select></label>
     </div>
