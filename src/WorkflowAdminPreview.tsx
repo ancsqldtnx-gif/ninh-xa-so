@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { statusLabels, type Report, type ReportStatus } from './lib'
 import './workflow-admin-preview.css'
+import { EditableTabNav, TabEditor, useTabPreferences, type TabItem } from './WorkflowTabCustomization'
 
 type SectionKey = 'overview' | 'intake' | 'coordination' | 'followup' | 'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts'
 type PrimaryKey = 'overview' | 'inbox' | 'system'
@@ -76,6 +77,26 @@ const featureGroups: Partial<Record<SectionKey, { title: string; start: number; 
   ],
 }
 
+const tabGroups: Record<string, TabItem[]> = {
+  'Khu vực quản lý': [
+    { id: 'overview', label: 'Tổng quan', protected: true },
+    { id: 'inbox', label: 'Hộp thư phản ánh', protected: true },
+    { id: 'system', label: 'Quản trị hệ thống', protected: true },
+  ],
+  'Các bước quản lý phản ánh': [
+    { id: 'intake', label: 'Tiếp nhận', protected: true },
+    { id: 'coordination', label: 'Điều phối xử lý' },
+    { id: 'followup', label: 'Theo dõi kết quả' },
+  ],
+  'Các mục quản trị hệ thống': [
+    { id: 'staff', label: 'Nhân sự & phân quyền' },
+    { id: 'reports', label: 'Báo cáo & thống kê' },
+    { id: 'catalog', label: 'Danh mục & cấu hình', protected: true },
+    { id: 'announcements', label: 'Quản trị bảng tin' },
+    { id: 'contacts', label: 'Kênh liên hệ' },
+  ],
+}
+
 const statusOrder: ReportStatus[] = ['received', 'verifying', 'processing', 'transferred', 'resolved']
 
 function formatDate(value: string) {
@@ -84,6 +105,7 @@ function formatDate(value: string) {
 }
 
 export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode }: Props) {
+  const tabPrefs = useTabPreferences(sessionEmail)
   const [primary, setPrimary] = useState<PrimaryKey>('overview')
   const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup' | null>(null)
   const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts' | null>(null)
@@ -104,7 +126,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
       </header>
 
       <div className="workflow-admin-main">
-        <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
+        <EditableTabNav className="workflow-primary-tabs" group="Khu vực quản lý" items={tabGroups['Khu vực quản lý']} controller={tabPrefs}>
           <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => { setPrimary('overview'); setInboxSection(null); setSystemSection(null); setFeatureGroup(null) }}>
             <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
             <span>Tổng quan</span>
@@ -117,23 +139,24 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
             <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 14 4l2.1-.7 1.5 1.5-.7 2.1.8 2 .8 1.9-.8 2 .7 2.1-1.5 1.5-2.1-.7-2 .8-1.9.8-2-.8-2.1.7-1.5-1.5.7-2.1-.8-2-.8-1.9.8-2-.7-2.1 1.5-1.5 2.1.7z"/><circle cx="12" cy="12" r="3"/></svg>
             <span>Quản trị hệ thống</span>
           </button>
-        </nav>
+        </EditableTabNav>
         {primary === 'inbox' && (
-          <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
+          <EditableTabNav className="workflow-subtabs" group="Các bước quản lý phản ánh" items={tabGroups['Các bước quản lý phản ánh']} controller={tabPrefs}>
             <button type="button" role="tab" aria-selected={inboxSection === 'intake'} className={inboxSection === 'intake' ? 'active' : ''} onClick={() => { setInboxSection('intake'); setFeatureGroup(null) }}>Tiếp nhận</button>
             <button type="button" role="tab" aria-selected={inboxSection === 'coordination'} className={inboxSection === 'coordination' ? 'active' : ''} onClick={() => { setInboxSection('coordination'); setFeatureGroup(null) }}>Điều phối xử lý</button>
             <button type="button" role="tab" aria-selected={inboxSection === 'followup'} className={inboxSection === 'followup' ? 'active' : ''} onClick={() => { setInboxSection('followup'); setFeatureGroup(null) }}>Theo dõi kết quả</button>
-          </nav>
+          </EditableTabNav>
         )}
         {primary === 'system' && (
-          <nav className="workflow-subtabs workflow-system-tabs" aria-label="Các mục quản trị hệ thống" role="tablist">
+          <EditableTabNav className="workflow-subtabs workflow-system-tabs" group="Các mục quản trị hệ thống" items={tabGroups['Các mục quản trị hệ thống']} controller={tabPrefs}>
             <button type="button" role="tab" aria-selected={systemSection === 'staff'} className={systemSection === 'staff' ? 'active' : ''} onClick={() => { setSystemSection('staff'); setFeatureGroup(null) }}>Nhân sự &amp; phân quyền</button>
             <button type="button" role="tab" aria-selected={systemSection === 'reports'} className={systemSection === 'reports' ? 'active' : ''} onClick={() => { setSystemSection('reports'); setFeatureGroup(null) }}>Báo cáo &amp; thống kê</button>
             <button type="button" role="tab" aria-selected={systemSection === 'catalog'} className={systemSection === 'catalog' ? 'active' : ''} onClick={() => { setSystemSection('catalog'); setFeatureGroup(null) }}>Danh mục &amp; cấu hình</button>
             <button type="button" role="tab" aria-selected={systemSection === 'announcements'} className={systemSection === 'announcements' ? 'active' : ''} onClick={() => { setSystemSection('announcements'); setFeatureGroup(null) }}>Quản trị bảng tin</button>
             <button type="button" role="tab" aria-selected={systemSection === 'contacts'} className={systemSection === 'contacts' ? 'active' : ''} onClick={() => { setSystemSection('contacts'); setFeatureGroup(null) }}>Kênh liên hệ</button>
-          </nav>
+          </EditableTabNav>
         )}
+        <TabEditor groups={tabGroups} controller={tabPrefs} />
         <div className="workflow-module-content">
           <div className="workflow-module-panel" hidden={primary !== 'inbox' || inboxSection !== 'intake'}>{children}</div>
           <div className="workflow-module-panel" hidden={primary !== 'system' || systemSection !== 'announcements'}>{announcementsNode}</div>
@@ -171,6 +194,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
                 </section>
               ))}</div>
             </div>
+            {primary === 'system' && systemSection === 'catalog' && <div className="workflow-panel"><div className="workflow-panel-heading"><div><h3>Tùy chỉnh tab quản lý</h3><p>Quản lý tên, thứ tự và các tab đã ẩn.</p></div></div>{Object.keys(tabGroups).map(group => <button key={group} type="button" className="workflow-text-action" onClick={() => tabPrefs.open(group)}>{group} ⋮</button>)}</div>}
             {primary === 'system' && systemSection === 'staff' && <div className="workflow-panel workflow-account-panel"><h3>Tài khoản đang đăng nhập</h3><p>{sessionEmail}</p><small>Đã xác thực qua danh sách admin_members. Vai trò chi tiết chưa được cấu hình.</small></div>}
           </section>
         ) : null}
