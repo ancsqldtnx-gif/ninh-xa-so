@@ -375,6 +375,28 @@ export default function App() {
     }
   }
 
+  const [transferringId, setTransferringId] = useState<string | null>(null)
+
+  async function markTransferred(report: Report) {
+    if (!supabase || !isAdmin || transferringId) return
+    if (!window.confirm('Xác nhận phản ánh ' + report.report_code + ' đã được chuyển đến cơ quan có thẩm quyền?')) return
+    setTransferringId(report.id)
+    try {
+      const { data, error } = await supabase.from('reports')
+        .update({ status: 'transferred' })
+        .eq('id', report.id)
+        .select('id,status,updated_at')
+        .single()
+      if (error || !data || data.status !== 'transferred') throw new Error('Update failed')
+      setReports(current => current.map(item => item.id === report.id ? { ...item, status: 'transferred', updated_at: data.updated_at } : item))
+      setNotice('Đã cập nhật trạng thái: ' + report.report_code)
+    } catch {
+      setNotice('Không cập nhật được trạng thái. Vui lòng kiểm tra kết nối và quyền quản trị, sau đó làm mới để xác nhận.')
+    } finally {
+      setTransferringId(null)
+    }
+  }
+
   async function loadReports() {
     if (!supabase) return
     try {
@@ -598,7 +620,7 @@ export default function App() {
         >
           <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2></div></div>
             <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
-            {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span><small className="status-workflow-note">Cập nhật tại bảng điều hành quy trình sau khi kết nối nghiệp vụ.</small></div></article>)}</div>}
+            {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div></article>)}</div>}
           </div>
         </WorkflowAdminPreview>}
       </section>}
