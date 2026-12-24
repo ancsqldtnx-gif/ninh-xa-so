@@ -85,10 +85,11 @@ function formatDate(value: string) {
 
 export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode }: Props) {
   const [primary, setPrimary] = useState<PrimaryKey>('overview')
-  const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup'>('intake')
-  const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts'>('staff')
-  const selectedSection: SectionKey = primary === 'inbox' ? inboxSection : primary === 'system' ? systemSection : 'overview'
-  const selected = selectedSection === 'overview' || selectedSection === 'intake' || selectedSection === 'announcements' || selectedSection === 'contacts' ? null : sections[selectedSection]
+  const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup' | null>(null)
+  const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts' | null>(null)
+  const [featureGroup, setFeatureGroup] = useState<number | null>(null)
+  const selectedSection: SectionKey | null = primary === 'inbox' ? inboxSection : primary === 'system' ? systemSection : 'overview'
+  const selected = selectedSection === null || selectedSection === 'overview' || selectedSection === 'intake' || selectedSection === 'announcements' || selectedSection === 'contacts' ? null : sections[selectedSection]
   const counts = statusOrder.map(status => ({ status, count: reports.filter(report => report.status === status).length }))
   const latest = [...reports].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5)
 
@@ -104,33 +105,33 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
 
       <div className="workflow-admin-main">
         <nav className="workflow-primary-tabs" aria-label="Khu vực quản lý" role="tablist">
-          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => setPrimary('overview')}>
+          <button type="button" role="tab" aria-selected={primary === 'overview'} className={primary === 'overview' ? 'active' : ''} onClick={() => { setPrimary('overview'); setInboxSection(null); setSystemSection(null); setFeatureGroup(null) }}>
             <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
             <span>Tổng quan</span>
           </button>
-          <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => setPrimary('inbox')}>
+          <button type="button" role="tab" aria-selected={primary === 'inbox'} className={primary === 'inbox' ? 'active' : ''} onClick={() => { setPrimary('inbox'); setInboxSection(null); setSystemSection(null); setFeatureGroup(null) }}>
             <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h5l2 3h4l2-3h5M7 8h10"/></svg>
             <span>Hộp thư phản ánh</span>
           </button>
-          <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => setPrimary('system')}>
+          <button type="button" role="tab" aria-selected={primary === 'system'} className={primary === 'system' ? 'active' : ''} onClick={() => { setPrimary('system'); setInboxSection(null); setSystemSection(null); setFeatureGroup(null) }}>
             <svg className="workflow-primary-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 14 4l2.1-.7 1.5 1.5-.7 2.1.8 2 .8 1.9-.8 2 .7 2.1-1.5 1.5-2.1-.7-2 .8-1.9.8-2-.8-2.1.7-1.5-1.5.7-2.1-.8-2-.8-1.9.8-2-.7-2.1 1.5-1.5 2.1.7z"/><circle cx="12" cy="12" r="3"/></svg>
             <span>Quản trị hệ thống</span>
           </button>
         </nav>
         {primary === 'inbox' && (
           <nav className="workflow-subtabs" aria-label="Các bước quản lý phản ánh" role="tablist">
-            <button type="button" role="tab" aria-selected={inboxSection === 'intake'} className={inboxSection === 'intake' ? 'active' : ''} onClick={() => setInboxSection('intake')}>Tiếp nhận</button>
-            <button type="button" role="tab" aria-selected={inboxSection === 'coordination'} className={inboxSection === 'coordination' ? 'active' : ''} onClick={() => setInboxSection('coordination')}>Điều phối xử lý</button>
-            <button type="button" role="tab" aria-selected={inboxSection === 'followup'} className={inboxSection === 'followup' ? 'active' : ''} onClick={() => setInboxSection('followup')}>Theo dõi kết quả</button>
+            <button type="button" role="tab" aria-selected={inboxSection === 'intake'} className={inboxSection === 'intake' ? 'active' : ''} onClick={() => { setInboxSection('intake'); setFeatureGroup(null) }}>Tiếp nhận</button>
+            <button type="button" role="tab" aria-selected={inboxSection === 'coordination'} className={inboxSection === 'coordination' ? 'active' : ''} onClick={() => { setInboxSection('coordination'); setFeatureGroup(null) }}>Điều phối xử lý</button>
+            <button type="button" role="tab" aria-selected={inboxSection === 'followup'} className={inboxSection === 'followup' ? 'active' : ''} onClick={() => { setInboxSection('followup'); setFeatureGroup(null) }}>Theo dõi kết quả</button>
           </nav>
         )}
         {primary === 'system' && (
           <nav className="workflow-subtabs workflow-system-tabs" aria-label="Các mục quản trị hệ thống" role="tablist">
-            <button type="button" role="tab" aria-selected={systemSection === 'staff'} className={systemSection === 'staff' ? 'active' : ''} onClick={() => setSystemSection('staff')}>Nhân sự &amp; phân quyền</button>
-            <button type="button" role="tab" aria-selected={systemSection === 'reports'} className={systemSection === 'reports' ? 'active' : ''} onClick={() => setSystemSection('reports')}>Báo cáo &amp; thống kê</button>
-            <button type="button" role="tab" aria-selected={systemSection === 'catalog'} className={systemSection === 'catalog' ? 'active' : ''} onClick={() => setSystemSection('catalog')}>Danh mục &amp; cấu hình</button>
-            <button type="button" role="tab" aria-selected={systemSection === 'announcements'} className={systemSection === 'announcements' ? 'active' : ''} onClick={() => setSystemSection('announcements')}>Quản trị bảng tin</button>
-            <button type="button" role="tab" aria-selected={systemSection === 'contacts'} className={systemSection === 'contacts' ? 'active' : ''} onClick={() => setSystemSection('contacts')}>Kênh liên hệ</button>
+            <button type="button" role="tab" aria-selected={systemSection === 'staff'} className={systemSection === 'staff' ? 'active' : ''} onClick={() => { setSystemSection('staff'); setFeatureGroup(null) }}>Nhân sự &amp; phân quyền</button>
+            <button type="button" role="tab" aria-selected={systemSection === 'reports'} className={systemSection === 'reports' ? 'active' : ''} onClick={() => { setSystemSection('reports'); setFeatureGroup(null) }}>Báo cáo &amp; thống kê</button>
+            <button type="button" role="tab" aria-selected={systemSection === 'catalog'} className={systemSection === 'catalog' ? 'active' : ''} onClick={() => { setSystemSection('catalog'); setFeatureGroup(null) }}>Danh mục &amp; cấu hình</button>
+            <button type="button" role="tab" aria-selected={systemSection === 'announcements'} className={systemSection === 'announcements' ? 'active' : ''} onClick={() => { setSystemSection('announcements'); setFeatureGroup(null) }}>Quản trị bảng tin</button>
+            <button type="button" role="tab" aria-selected={systemSection === 'contacts'} className={systemSection === 'contacts' ? 'active' : ''} onClick={() => { setSystemSection('contacts'); setFeatureGroup(null) }}>Kênh liên hệ</button>
           </nav>
         )}
         <div className="workflow-module-content">
@@ -150,7 +151,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               {counts.map(item => <article key={item.status}><span>{statusLabels[item.status]}</span><strong>{item.count}</strong><small>Trong danh sách đang tải</small></article>)}
             </div>
             <div className="workflow-panel">
-              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setInboxSection('intake') }}>Mở tiếp nhận</button></div>
+              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setInboxSection('intake'); setSystemSection(null); setFeatureGroup(null) }}>Mở tiếp nhận</button></div>
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
@@ -163,10 +164,10 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
             <div className="workflow-preview-note"><strong>Chưa kích hoạt thao tác nghiệp vụ</strong><span>{selected.notice} Các nút ghi dữ liệu sẽ chỉ được mở sau khi migration, RPC, RLS và kiểm thử phân quyền được phê duyệt.</span></div>
             <div className="workflow-panel">
               <div className="workflow-panel-heading"><div><h3>Các nội dung của phân hệ</h3><p>Cấu trúc chức năng dự kiến</p></div><button type="button" className="workflow-disabled-action" disabled>Chưa khả dụng</button></div>
-              <div className="workflow-feature-groups">{(featureGroups[selectedSection] ?? [{ title: 'Nội dung chức năng', start: 0, end: selected.features.length }]).map(group => (
+              <div className="workflow-feature-groups">{selectedSection && (featureGroups[selectedSection] ?? [{ title: 'Nội dung chức năng', start: 0, end: selected.features.length }]).map((group, groupIndex) => (
                 <section className="workflow-feature-group" key={group.title}>
-                  <h4>{group.title}</h4>
-                  <div className="workflow-feature-grid">{selected.features.slice(group.start, group.end).map((feature, index) => <article key={feature}><span>{String(group.start + index + 1).padStart(2, '0')}</span><strong>{feature}</strong><small>Chờ kết nối backend và dữ liệu nghiệp vụ</small></article>)}</div>
+                  <button type="button" className="workflow-text-action" aria-expanded={featureGroup === groupIndex} onClick={() => setFeatureGroup(featureGroup === groupIndex ? null : groupIndex)}>{group.title} {featureGroup === groupIndex ? '−' : '+'}</button>
+                  {featureGroup === groupIndex && <div className="workflow-feature-grid">{selected.features.slice(group.start, group.end).map((feature, index) => <article key={feature}><span>{String(group.start + index + 1).padStart(2, '0')}</span><strong>{feature}</strong><small>Chờ kết nối backend và dữ liệu nghiệp vụ</small></article>)}</div>}
                 </section>
               ))}</div>
             </div>
