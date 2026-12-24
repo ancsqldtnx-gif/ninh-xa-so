@@ -95,3 +95,42 @@
 .workflow-feature-group h4{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--muted,#64748b)}
 .workflow-feature-group .workflow-feature-grid{margin:0}
 @media(max-width:560px){.workflow-primary-tabs button{flex-direction:column;gap:4px;padding:7px 3px;font-size:11px;line-height:1.25}.workflow-primary-icon{width:17px;height:17px}}
+
+/* Management navigation: one blue family, lighter at each nested level. */
+.workflow-admin-preview .workflow-primary-tabs button,
+.workflow-admin-preview .workflow-subtabs button {
+  border-radius: 9px;
+}
+.workflow-admin-preview .workflow-primary-tabs button {
+  background: #DCE5EF;
+  color: #334E68;
+}
+.workflow-admin-preview .workflow-primary-tabs button.active {
+  background: #174A78;
+  color: #fff;
+}
+.workflow-admin-preview .workflow-subtabs button {
+  background: #E1EDF7;
+  color: #315D80;
+}
+.workflow-admin-preview .workflow-subtabs button.active {
+  background: #4384B8;
+  color: #fff;
+}
+.workflow-admin-preview .workflow-feature-group > .workflow-text-action {
+  background: #EDF4FA;
+  color: #46647D;
+  border: 1px solid #C6D9E8;
+  border-radius: 9px;
+}
+.workflow-admin-preview .workflow-feature-group > .workflow-text-action[aria-expanded="true"] {
+  background: #BBD8EF;
+  color: #174A78;
+  border-color: #78A8CD;
+}
+.workflow-admin-preview .workflow-primary-tabs button:focus-visible,
+.workflow-admin-preview .workflow-subtabs button:focus-visible,
+.workflow-admin-preview .workflow-feature-group > .workflow-text-action:focus-visible {
+  outline: 2px solid #174A78;
+  outline-offset: 2px;
+}
