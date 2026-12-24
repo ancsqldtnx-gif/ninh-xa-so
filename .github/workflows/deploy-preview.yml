@@ -74,6 +74,19 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Configure preview HTML cache behavior
+        shell: bash
+        run: |
+          cat > dist/_headers <<'EOF'
+          /
+            Cache-Control: no-cache, no-store, must-revalidate
+          /index.html
+            Cache-Control: no-cache, no-store, must-revalidate
+          /sw.js
+            Cache-Control: no-cache, must-revalidate
+          /registerSW.js
+            Cache-Control: no-cache, must-revalidate
+          EOF
       - name: Build previous release for version-skew compatibility
         shell: bash
         env:
@@ -148,9 +161,9 @@ jobs:
         run: |
           set -euo pipefail
           origin="https://ninh-xa-so-preview.ancsqldtnx.workers.dev"
-          url="$origin/?smoke=$(date +%s)"
+          url="$origin/?smoke=${GITHUB_SHA}"
           for attempt in {1..12}; do
-            status="$(curl --silent --show-error --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
+            status="$(curl --silent --show-error --header "Cache-Control: no-cache" --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
             if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html; then
               break
             fi
@@ -164,6 +177,11 @@ jobs:
 
           js_path="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2 || true)"
           css_path="$(grep -oE 'href="/assets/[^"]+\.css[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2 || true)"
+          expected_js="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+          if [ "$js_path" != "$expected_js" ]; then
+            echo "::error::Public HTML references $js_path instead of current build $expected_js"
+            exit 1
+          fi
           echo "Resolved JS asset path: ${js_path:-missing}"
           echo "Resolved CSS asset path: ${css_path:-missing}"
           if [ -z "$js_path" ] || [ -z "$css_path" ]; then
