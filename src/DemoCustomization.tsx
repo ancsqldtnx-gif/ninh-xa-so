@@ -26,7 +26,7 @@ export default function DemoCustomization() {
   const [group, setGroup] = useState<Group>('home')
   const [draft, setDraft] = useState(fresh)
   const [published, setPublished] = useState(fresh)
-  const [previous, setPrevious] = useState<Record<Group, Item[]> | null>(null)
+  const [previous, setPrevious] = useState<Partial<Record<Group, Item[]>>>({})
   const [message, setMessage] = useState('')
   const [newName, setNewName] = useState('')
   const [nextId, setNextId] = useState(1)
@@ -43,15 +43,16 @@ export default function DemoCustomization() {
     change(next)
   }
   function publish() {
-    setPrevious(published)
+    setPrevious(old => ({ ...old, [group]: published[group].map(x => ({ ...x })) }))
     setPublished({ ...published, [group]: items.map(x => ({ ...x })) })
     setMessage('Đã công bố thử trong bộ nhớ của demo.')
   }
   function restore() {
-    if (!previous) return
-    setPublished({ ...published, [group]: previous[group].map(x => ({ ...x })) })
-    setDraft(old => ({ ...old, [group]: previous[group].map(x => ({ ...x })) }))
-    setPrevious(null)
+    const prior = previous[group]
+    if (!prior) return
+    setPublished({ ...published, [group]: prior.map(x => ({ ...x })) })
+    setDraft(old => ({ ...old, [group]: prior.map(x => ({ ...x })) }))
+    setPrevious(old => ({ ...old, [group]: undefined }))
     setMessage('Đã khôi phục nhóm đang chọn về bản công bố trước.')
   }
   return <div className="demo-content">
@@ -77,7 +78,7 @@ export default function DemoCustomization() {
     }}><label>Tên mục mới <input value={newName} onChange={e => setNewName(e.target.value)} required maxLength={100} /></label><button type="submit">Thêm mục giả</button></form>}
     <div className="demo-inline-actions">
       <button type="button" disabled={items.some(x => !x.name.trim())} onClick={publish}>Công bố thử nhóm này</button>
-      <button type="button" className="secondary" disabled={!previous} onClick={restore}>Khôi phục bản trước</button>
+      <button type="button" className="secondary" disabled={!previous[group]} onClick={restore}>Khôi phục bản trước</button>
       <button type="button" className="secondary" onClick={() => { setDraft(old => ({ ...old, [group]: published[group].map(x => ({ ...x })) })); setMessage('Đã hủy nháp của nhóm này.') }}>Hủy nháp nhóm</button>
     </div>
     {message && <p role="status">{message}</p>}
