@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { statusLabels, type Report, type ReportStatus } from './lib'
 import './workflow-admin-preview.css'
 import { EditableTabNav, TabEditor, useTabPreferences, type TabItem } from './WorkflowTabCustomization'
@@ -110,6 +110,10 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
   const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup' | null>(null)
   const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts' | null>(null)
   const [featureGroup, setFeatureGroup] = useState<number | null>(null)
+  useEffect(() => {
+    if (inboxSection && tabPrefs.prefs.hidden.includes(inboxSection)) setInboxSection(null)
+    if (systemSection && tabPrefs.prefs.hidden.includes(systemSection)) setSystemSection(null)
+  }, [tabPrefs.prefs.hidden, inboxSection, systemSection])
   const selectedSection: SectionKey | null = primary === 'inbox' ? inboxSection : primary === 'system' ? systemSection : 'overview'
   const selected = selectedSection === null || selectedSection === 'overview' || selectedSection === 'intake' || selectedSection === 'announcements' || selectedSection === 'contacts' ? null : sections[selectedSection]
   const counts = statusOrder.map(status => ({ status, count: reports.filter(report => report.status === status).length }))
