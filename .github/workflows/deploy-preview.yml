@@ -162,12 +162,15 @@ jobs:
           set -euo pipefail
           origin="https://ninh-xa-so-preview.ancsqldtnx.workers.dev"
           url="$origin/?smoke=${GITHUB_SHA}"
-          for attempt in {1..12}; do
-            status="$(curl --silent --show-error --header "Cache-Control: no-cache" --output /tmp/preview.html --write-out '%{http_code}' "$url" || true)"
-            if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html; then
+          expected_js="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+          test -n "$expected_js"
+          for attempt in {1..24}; do
+            status="$(curl --silent --show-error --header "Cache-Control: no-cache" --output /tmp/preview.html --write-out '%{http_code}' "$url&attempt=$attempt" || true)"
+            js_path="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/preview.html | head -1 | cut -d '"' -f2 || true)"
+            if [ "$status" = "200" ] && grep -qi '<html' /tmp/preview.html && [ "$js_path" = "$expected_js" ]; then
               break
             fi
-            echo "Preview not ready yet (attempt $attempt/12, HTTP ${status:-no-response}); retrying..."
+            echo "Waiting for current HTML (attempt $attempt/24, HTTP ${status:-no-response}, JS ${js_path:-missing})"
             sleep 5
           done
           if [ "${status:-}" != "200" ] || ! grep -qi '<html' /tmp/preview.html; then
