@@ -16,7 +16,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
-  const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news'>('submit')
+  const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news' | 'board'>('submit')
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -572,6 +572,10 @@ export default function App() {
           <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>
           <span>Bảng tin</span>
         </button>
+        <button role="tab" aria-selected={publicSection === 'board'} className={publicSection === 'board' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('board') }}>
+          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 9a3 3 0 0 0 0 6M20 9a3 3 0 0 1 0 6"/></svg>
+          <span>Ban quản trị</span>
+        </button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <ContactHub />
         <div className="panel form-panel">
@@ -606,7 +610,7 @@ export default function App() {
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
         </div>
-      </section> : publicSection === 'lookup' ? <ReportLookup /> : <Announcements />}</> : <section className="admin-area">
+      </section> : publicSection === 'lookup' ? <ReportLookup /> : publicSection === 'board' ? <section className="panel"><h2>Ban quản trị An ninh cơ sở và Quản lý đô thị – Tổ dân phố Ninh Xá</h2><p className="muted">Chưa có thông tin thành viên được công bố.</p></section> : <Announcements />}</> : <section className="admin-area">
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
         !adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
         adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
