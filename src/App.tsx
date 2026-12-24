@@ -569,8 +569,8 @@ export default function App() {
           <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi thông tin phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
-            <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} placeholder="Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết..." />
-            <label>Nội dung sự việc *</label><DescriptionTextarea name="description" required minLength={15} maxLength={3000} rows={5} placeholder="Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại." />
+            <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} aria-describedby="location-help" /><p className="field-help" id="location-help">Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết...</p>
+            <label>Nội dung sự việc *</label><DescriptionTextarea name="description" required minLength={15} maxLength={3000} rows={5} aria-describedby="description-help" /><p className="field-help" id="description-help">Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại.</p>
             <label>Hình ảnh, tài liệu minh họa</label><p className="field-help">Không bắt buộc · Tối đa 5 ảnh</p>
             <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
               const files = Array.from(e.target.files ?? [])
@@ -579,7 +579,7 @@ export default function App() {
             }} />
             <p className="field-help">JPG, PNG, WebP hoặc HEIC/HEIF (nếu thiết bị hỗ trợ), tối đa 15 MB/ảnh. Ảnh được nén và chỉ quản trị viên có quyền mới xem được.</p>
             {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
-            <label>Thông tin liên hệ để trao đổi</label><p className="field-help">Không bắt buộc</p><input name="contact" maxLength={120} placeholder="Số điện thoại hoặc phương thức liên hệ thuận tiện" />
+            <label>Thông tin liên hệ để trao đổi</label><p className="field-help">Không bắt buộc</p><input name="contact" maxLength={120} aria-describedby="contact-help" /><p className="field-help" id="contact-help">Số điện thoại hoặc phương thức liên hệ thuận tiện</p>
             <p className="consent">Khi gửi phản ánh, anh/chị xác nhận nội dung cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận, sử dụng thông tin cho mục đích rà soát, xác minh và phối hợp xử lý theo thẩm quyền.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
