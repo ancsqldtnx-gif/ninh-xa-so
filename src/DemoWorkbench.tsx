@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { demoAnnouncements, demoReports, type DemoAnnouncement, type DemoReport, type DemoStatus } from './demo-fixtures'
+import DemoCustomization from './DemoCustomization'
 import './demo-workbench.css'
 
 const statusLabels: Record<DemoStatus, string> = {
@@ -21,14 +22,16 @@ export default function DemoWorkbench() {
   const [lookupMessage, setLookupMessage] = useState('')
   const [newTitle, setNewTitle] = useState('Thông báo kiểm thử mới (giả lập)')
   const [newBody, setNewBody] = useState('Nội dung minh họa, không phải thông báo chính thức.')
-  const [activeTab, setActiveTab] = useState<'reports' | 'announcements' | 'contacts'>('reports')
+  const [activeTab, setActiveTab] = useState<'reports' | 'announcements' | 'contacts' | 'customization'>('reports')
   const [notice, setNotice] = useState('')
+  const [customizationVersion, setCustomizationVersion] = useState(0)
 
   const visibleReports = useMemo(() => filter === 'all' ? reports : reports.filter(item => item.status === filter), [filter, reports])
   const published = announcements.filter(item => item.status === 'published')
   const drafts = announcements.filter(item => item.status === 'draft')
 
   function reset() {
+    setCustomizationVersion(v => v + 1)
     setReports(demoReports.map(item => ({ ...item })))
     setAnnouncements(demoAnnouncements.map(item => ({ ...item })))
     setFilter('all')
@@ -96,6 +99,7 @@ export default function DemoWorkbench() {
           <button type="button" className={activeTab === 'reports' ? 'active' : ''} onClick={() => setActiveTab('reports')}>Phản ánh ({reports.length})</button>
           <button type="button" className={activeTab === 'announcements' ? 'active' : ''} onClick={() => setActiveTab('announcements')}>Bảng tin ({announcements.length})</button>
           <button type="button" className={activeTab === 'contacts' ? 'active' : ''} onClick={() => setActiveTab('contacts')}>Liên hệ mẫu</button>
+          <button type="button" className={activeTab === 'customization' ? 'active' : ''} onClick={() => setActiveTab('customization')}>Tùy biến hệ thống</button>
         </nav>
         {notice && <p className="demo-notice" role="status">{notice}</p>}
         {activeTab === 'reports' && <div className="demo-content">
@@ -112,6 +116,7 @@ export default function DemoWorkbench() {
           <div className="demo-public-news"><strong>Góc nhìn công khai trong demo</strong>{published.map(item => <p key={item.id}>{item.title}</p>)}</div>
         </div>}
         {activeTab === 'contacts' && <div className="demo-content"><p><strong>Nội dung liên hệ minh họa</strong></p><div className="demo-contact-grid"><article><b>Kênh phản ánh (giả)</b><p>Đầu mối tiếp nhận minh họa</p><small>Số điện thoại: 0000 000 000</small></article><article><b>Kênh khẩn cấp (giả)</b><p>Chỉ là dữ liệu mẫu, không sử dụng khi có tình huống thật.</p><small>Số điện thoại: 111</small></article><article><b>Ghi chú kiểm thử</b><p>Kiểm tra nội dung dài, thiếu thông tin và hiển thị trên màn hình nhỏ.</p><small>Không chứa dữ liệu cá nhân thật.</small></article></div></div>}
+        <div hidden={activeTab !== 'customization'}><DemoCustomization key={customizationVersion} /></div>
         <footer className="demo-footer"><span>Đang chạy cục bộ trong bộ nhớ trình duyệt</span><button type="button" className="secondary" onClick={reset}>Khôi phục dữ liệu demo</button><button type="button" onClick={() => setOpen(false)}>Đóng</button></footer>
       </section>
     </div>}
