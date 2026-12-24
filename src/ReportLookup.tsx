@@ -40,9 +40,11 @@ export default function ReportLookup() {
     <p className="muted">Nhập mã tiếp nhận và mã bí mật đã được cấp khi gửi. Không chia sẻ mã bí mật cho người khác.</p>
     <form onSubmit={lookup}>
       <label>Mã tiếp nhận</label>
-      <input value={code} onChange={e => setCode(e.target.value)} required maxLength={32} placeholder="Ví dụ: NXS-..." autoCapitalize="characters" />
+      <input value={code} onChange={e => setCode(e.target.value)} required maxLength={32} aria-describedby="lookup-code-help" autoCapitalize="characters" />
+      <p className="field-help" id="lookup-code-help">Ví dụ: NXS-...</p>
       <label>Mã bí mật tra cứu</label>
-      <input type="password" value={secret} onChange={e => setSecret(e.target.value)} required maxLength={80} autoComplete="off" placeholder="Mã bí mật đã lưu sau khi gửi" />
+      <input type="password" value={secret} onChange={e => setSecret(e.target.value)} required maxLength={80} autoComplete="off" aria-describedby="lookup-secret-help" />
+      <p className="field-help" id="lookup-secret-help">Mã bí mật đã lưu sau khi gửi</p>
       <button className="primary" disabled={busy || !isConfiguredForLookup()}>{busy ? 'Đang tra cứu…' : 'Tra cứu trạng thái'}</button>
     </form>
     {message && <p className="alert" role="status">{message}</p>}
