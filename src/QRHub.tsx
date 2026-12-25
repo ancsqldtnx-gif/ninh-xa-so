@@ -113,6 +113,16 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
       <span className="qr-planet-orbit qr-planet-orbit-h"><i className="qr-planet qr-planet-h"/></span>
       <span className="qr-planet-orbit qr-planet-orbit-i"><i className="qr-planet qr-planet-i"/></span>
       <span className="qr-planet-orbit qr-planet-orbit-j"><i className="qr-planet qr-planet-j"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-k"><i className="qr-planet qr-planet-k"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-l"><i className="qr-planet qr-planet-l"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-m"><i className="qr-planet qr-planet-m"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-n"><i className="qr-planet qr-planet-n"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-o"><i className="qr-planet qr-planet-o"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-p"><i className="qr-planet qr-planet-p"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-q"><i className="qr-planet qr-planet-q"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-r"><i className="qr-planet qr-planet-r"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-s"><i className="qr-planet qr-planet-s"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-t"><i className="qr-planet qr-planet-t"/></span>
      </div>
     </div>
    </div>
