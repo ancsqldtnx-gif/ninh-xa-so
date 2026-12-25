@@ -2678,3 +2678,34 @@ body:has(.install-guide-backdrop){overflow:hidden}
  .contact-public .contact-call-copy strong{font-size:14px}
  .contact-public .contact-call-action strong{font-size:17px}
 }
+
+
+/* QR Ninh Xá: isolated module styles; existing citizen and admin screens remain unchanged. */
+.qr-hub{display:grid;gap:15px}
+.qr-intro-panel h2{margin:0 0 9px;color:#1c2c4b;font-size:24px;font-weight:800}
+.qr-intro-panel>p:not(.eyebrow){max-width:760px;color:#64718a;font-size:13px;line-height:1.8}
+.qr-privacy-note{display:grid;gap:5px;margin-top:16px;padding:13px 15px;border:1px solid #dce5fb;border-left:3px solid #5272d5;border-radius:0 11px 11px 0;background:#f5f7ff}
+.qr-privacy-note strong{color:#344f9b;font-size:12px}
+.qr-privacy-note span{color:#64718a;font-size:12px;line-height:1.7}
+.qr-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qr-section-heading h3,.qr-manual-panel h3,.qr-result-panel h3,.qr-shortcuts h3{margin:0;color:#20365f;font-size:17px;font-weight:800}
+.qr-status-dot{padding:6px 10px;border:1px solid #dce9e1;border-radius:99px;background:#f2faf5;color:#287451;font-size:10px;font-weight:700}
+.qr-camera-frame{position:relative;width:min(100%,420px);aspect-ratio:1/1;margin:18px auto;display:grid;place-items:center;overflow:hidden;border:1px solid #dce3ef;border-radius:16px;background:radial-gradient(circle at center,#f9fbff,#edf2fa)}
+.qr-camera-frame video{width:100%;height:100%;object-fit:cover}
+.qr-camera-placeholder{display:grid;justify-items:center;gap:9px;color:#53678e}
+.qr-camera-placeholder>span{font-size:74px;line-height:1;color:#5272d5}
+.qr-camera-placeholder strong{font-size:13px}
+.qr-camera-placeholder small{color:#8792a5;font-size:11px}
+.qr-camera-frame.is-scanning::after{content:"";position:absolute;inset:17%;border:2px solid #6d8cff;border-radius:13px;box-shadow:0 0 0 999px #13274b22;pointer-events:none}
+.qr-scan-line{position:absolute;z-index:1;left:18%;right:18%;top:50%;height:2px;background:#ff986e;box-shadow:0 0 12px #ff986e;animation:qr-scan 1.8s ease-in-out infinite alternate}
+@keyframes qr-scan{from{transform:translateY(-65px)}to{transform:translateY(65px)}}
+.qr-actions,.qr-result-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.qr-file-button{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.qr-file-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.qr-manual-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:end}
+.qr-manual-panel form label{grid-column:1/-1}
+.qr-manual-panel form button{min-height:45px}
+.qr-result-value{padding:13px;border:1px solid #e1e7f1;border-radius:10px;background:#f8faff;color:#41516d;font-size:12px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+.qr-open-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border-radius:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.qr-shortcuts .field-help{margin-bottom:0}
+@media(max-width:640px){.qr-manual-panel form{grid-template-columns:1fr}.qr-manual-panel form button{width:100%;margin-top:9px}.qr-actions>*{flex:1 1 100%;width:100%}.qr-section-heading{align-items:flex-start}.qr-result-actions>*{flex:1 1 100%;text-align:center}}
