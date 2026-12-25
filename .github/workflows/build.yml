@@ -177,6 +177,7 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225004009_report_activity_baseline_and_archive_actor_retention.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225004131_report_transfer_agency_audit.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225015500_grant_report_transfer_agency_update.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225040000_qr_ninh_xa.sql
       - name: Verify existing Supabase features before workflow migration
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feature_migration_smoke.sql
       - name: Seed synthetic legacy workflow sentinels
