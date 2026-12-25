@@ -319,7 +319,6 @@
   flex:1 1 150px; min-width:0; text-align:center; line-height:1.4;
 }
 .workflow-admin-preview .workflow-system-tabs button.active {
-  border-color:var(--nx-accent,#284cae);
   box-shadow:none;
 }
 .workflow-admin-preview .system-workspace {
