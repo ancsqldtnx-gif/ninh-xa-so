@@ -186,7 +186,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
             </div>
           </section>
         ) : (primary === 'system' && (systemSection === 'staff' || systemSection === 'reports' || systemSection === 'catalog')) && selected ? (
-          <section className="workflow-screen">
+          <section className="workflow-screen system-workspace">
             <div className="workflow-screen-heading">
               <div><p className="eyebrow">{selected.eyebrow}</p><h2>{selected.title}</h2><p className="muted">{selected.summary}</p></div>
               <span className="workflow-preview-tag">BẢN XEM TRƯỚC</span>
