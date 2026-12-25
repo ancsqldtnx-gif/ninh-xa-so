@@ -291,6 +291,25 @@ reset role;
 
 
 -- QR Ninh Xa: administrators can create/manage dynamic codes; public visitors resolve only active public targets.
+do $qr_privileges$
+begin
+  if not has_column_privilege('authenticated', 'public.qr_codes', 'label', 'INSERT') then
+    raise exception 'admin must be able to insert QR labels';
+  end if;
+  if has_column_privilege('authenticated', 'public.qr_codes', 'code', 'INSERT') then
+    raise exception 'admin client must not choose opaque QR codes';
+  end if;
+  if has_column_privilege('authenticated', 'public.qr_codes', 'scan_count', 'INSERT') then
+    raise exception 'admin client must not forge QR scan counts';
+  end if;
+  if not has_column_privilege('authenticated', 'public.qr_codes', 'status', 'UPDATE') then
+    raise exception 'admin must be able to change QR status';
+  end if;
+  if has_column_privilege('authenticated', 'public.qr_codes', 'scan_count', 'UPDATE') then
+    raise exception 'admin client must not directly alter QR scan counts';
+  end if;
+end
+$qr_privileges$;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 insert into public.qr_codes(label, category, target_type, announcement_id, status)
