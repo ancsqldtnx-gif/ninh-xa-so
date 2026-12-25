@@ -384,16 +384,18 @@ export default function App() {
 
   async function markTransferred(report: Report) {
     if (!supabase || !isAdmin || transferringId) return
-    if (!window.confirm('Xác nhận phản ánh ' + report.report_code + ' đã được chuyển đến cơ quan có thẩm quyền?')) return
+    const agency = window.prompt('Nhập tên cơ quan/đơn vị tiếp nhận hồ sơ:')
+    if (!agency || agency.trim().length < 2 || agency.trim().length > 250) return
+    if (!window.confirm('Xác nhận phản ánh ' + report.report_code + ' đã được chuyển đến ' + agency.trim() + '?')) return
     setTransferringId(report.id)
     try {
       const { data, error } = await supabase.from('reports')
-        .update({ status: 'transferred' })
+        .update({ status: 'transferred', transfer_agency: agency.trim() })
         .eq('id', report.id)
         .select('id,status,updated_at')
         .single()
       if (error || !data || data.status !== 'transferred') throw new Error('Update failed')
-      setReports(current => current.map(item => item.id === report.id ? { ...item, status: 'transferred', updated_at: data.updated_at } : item))
+      setReports(current => current.map(item => item.id === report.id ? { ...item, status: 'transferred', transfer_agency: agency.trim(), updated_at: data.updated_at } : item))
       setNotice('Đã cập nhật trạng thái: ' + report.report_code)
     } catch {
       setNotice('Không cập nhật được trạng thái. Vui lòng kiểm tra kết nối và quyền quản trị, sau đó làm mới để xác nhận.')
