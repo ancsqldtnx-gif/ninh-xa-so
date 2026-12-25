@@ -101,7 +101,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
          <path d="M110 104 102 109v7l8 4 8-4v-7zM110 104v16M102 109l8 5 8-5"/>
         </g>
        </svg>
-       <div className="qr-clean-caption"><strong>MỘT ĐIỂM CHẠM</strong><span/> <small>MUÔN VÀN KẾT NỐI</small></div>
+       <div className="qr-clean-caption"><strong>MỘT ĐIỂM CHẠM</strong><span/> <small>VẠN KẾT NỐI</small></div>
       </div>
       <span className="qr-clean-spark qr-clean-spark-a"/>
       <span className="qr-clean-spark qr-clean-spark-b"/>
