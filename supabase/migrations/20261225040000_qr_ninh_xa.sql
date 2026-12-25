@@ -56,7 +56,7 @@ create policy "qr audit admin read" on public.qr_audit_logs for select to authen
 using (exists (select 1 from public.admin_members m where m.user_id = auth.uid()));
 
 create or replace function public.set_qr_code_updated_at()
-returns trigger language plpgsql security definer set search_path = public, pg_temp as $
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $qr_updated_at$
 begin
   -- Public QR resolution only increments the aggregate counter; it is not an admin edit.
   if tg_op = 'UPDATE' then
@@ -86,7 +86,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$qr_updated_at$;
 
 create or replace function public.audit_qr_code_change()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
