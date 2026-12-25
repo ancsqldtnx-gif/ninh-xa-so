@@ -2651,3 +2651,10 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .success-state .code-box{display:block;max-width:340px;margin:10px auto}
 .success-state .copy-button{margin:4px auto 12px}
 .success-state .small-muted{line-height:1.6}
+
+/* Citizen lookup: keep labels, inputs and guidance together. */
+.lookup-panel form .lookup-field { min-width:0; }
+.lookup-panel form .lookup-field label { display:block; }
+.lookup-panel form .lookup-field .field-help { margin-bottom:0; }
+.lookup-panel form button { grid-column:1 / -1; justify-self:start; }
+@media (max-width: 640px) { .lookup-panel form button { justify-self:stretch; } }
