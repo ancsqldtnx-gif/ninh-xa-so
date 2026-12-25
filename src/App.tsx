@@ -713,8 +713,7 @@ export default function App() {
                   <label>Lĩnh vực phản ánh<select value={reportCategory} onChange={e=>setReportCategory(e.target.value)}><option value="all">Tất cả lĩnh vực</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                   <button type="button" className="outline" onClick={()=>setShowReportFilters(false)}>Thu gọn</button>
                 </div>}
-                <div className="report-search-summary">
-                  <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh.</p>
+                <div className="report-search-summary report-search-actions">
                   {(reportSearch || filter !== 'all' || reportPeriod !== 'all' || reportCategory !== 'all') && <button type="button" className="outline" onClick={()=>{setReportSearch('');setFilter('all');setReportPeriod('all');setReportCategory('all')}}>Đặt lại</button>}
                   <button className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
                 </div>
