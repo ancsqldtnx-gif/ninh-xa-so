@@ -312,10 +312,11 @@ end
 $qr_privileges$;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
-insert into public.qr_codes(label, category, target_type, announcement_id, status)
-select 'QR bảng tin kiểm thử', 'Thông báo', 'announcement', id, 'active'
+insert into public.qr_codes(label, category, target_type, announcement_id)
+select 'QR bảng tin kiểm thử', 'Thông báo', 'announcement', id
 from public.public_announcements
 where title = 'Bản nháp sau chỉnh sửa' and is_published = true;
+update public.qr_codes set status = 'active' where label = 'QR bảng tin kiểm thử';
 do $qr_admin$
 begin
   if not exists (select 1 from public.qr_codes where label = 'QR bảng tin kiểm thử' and status = 'active') then
