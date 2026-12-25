@@ -82,8 +82,18 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
       <div className="qr-circuit-node qr-circuit-node-left"><span className="qr-circuit-node-icon">01</span><small>QUÉT MÃ</small></div>
       <div className="qr-circuit-node qr-circuit-node-right"><span className="qr-circuit-node-icon">02</span><small>KẾT NỐI</small></div>
       <div className="qr-circuit-core">
-       <div className="qr-circuit-core-top"><span/><span/><span/><small>NX · DIGITAL</small></div>
+       <div className="qr-circuit-core-top">
+        <svg className="qr-digital-mark" viewBox="0 0 28 28" aria-hidden="true">
+         <path d="M5 8.5 14 4l9 4.5v11L14 24l-9-4.5z" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+         <path d="M5.5 8.5 14 13l8.5-4.5M14 13v10" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+         <circle cx="14" cy="13" r="2.2" fill="#fff" stroke="currentColor" strokeWidth="1.5"/>
+         <circle cx="5.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="22.5" cy="8.5" r="1.5" fill="currentColor"/>
+        </svg>
+        <span className="qr-digital-heading">NINH XÁ SỐ</span>
+        <span className="qr-digital-status"><i/> KẾT NỐI SỐ</span>
+       </div>
        <svg className="qr-circuit-qr" viewBox="0 0 220 220">
+        <defs><linearGradient id="qrScanGlow" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#25b8ae" stopOpacity="0"/><stop offset=".5" stopColor="#25b8ae" stopOpacity=".9"/><stop offset="1" stopColor="#25b8ae" stopOpacity="0"/></linearGradient></defs>
         <rect x="8" y="8" width="204" height="204" rx="24" fill="#fff"/>
         <g fill="none" stroke="#214b9c" strokeWidth="12" strokeLinejoin="round">
          <rect x="27" y="27" width="54" height="54" rx="8"/><rect x="139" y="27" width="54" height="54" rx="8"/><rect x="27" y="139" width="54" height="54" rx="8"/>
@@ -96,8 +106,11 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
          <rect x="101" y="137" width="17" height="17" rx="3"/><rect x="133" y="137" width="17" height="17" rx="3"/><rect x="165" y="137" width="17" height="17" rx="3"/>
          <rect x="101" y="169" width="17" height="17" rx="3"/><rect x="133" y="169" width="17" height="17" rx="3"/><rect x="165" y="169" width="17" height="17" rx="3"/>
         </g>
-        <circle cx="110" cy="110" r="15" fill="#fff" stroke="#159b94" strokeWidth="3"/>
-        <path d="M103 110h14M110 103v14" stroke="#159b94" strokeWidth="4" strokeLinecap="round"/>
+        <circle cx="110" cy="110" r="17" fill="#fff" stroke="#159b94" strokeWidth="3"/>
+        <g fill="none" stroke="#159b94" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+         <path d="M110 104 102 109v7l8 4 8-4v-7zM110 104v16M102 109l8 5 8-5"/>
+        </g>
+        <circle className="qr-scan-beam" cx="110" cy="110" r="94" fill="none" stroke="url(#qrScanGlow)" strokeWidth="2.5" strokeDasharray="38 550"/>
        </svg>
        <div className="qr-circuit-core-bottom"><strong>QR NINH XÁ SỐ</strong><small>MỘT ĐIỂM CHẠM · VẠN KẾT NỐI</small></div>
       </div>
