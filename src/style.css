@@ -2571,3 +2571,15 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-search-tools input,.report-search-tools select{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:10px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#293850;font:inherit;font-size:12px}
 .report-refresh-button{min-height:42px}
 @media(max-width:640px){.report-search-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.report-search-field{grid-column:1/-1}.report-refresh-button{grid-column:1/-1;width:100%}}
+
+/* Compact report search and expandable filters */
+.report-search-tools{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.report-search-bar,.report-search-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-search-bar .report-search-field{flex:1 1 200px;min-width:0;display:grid;gap:5px;font-size:12px;font-weight:700}
+.report-search-bar input,.report-filter-panel select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:9px 12px;background:#fff;color:#293850;font:inherit}
+.report-search-bar button{align-self:end}
+.report-filter-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;border:1px solid #dce4ef;border-radius:12px}
+.report-filter-panel label{display:grid;gap:5px;font-size:12px;font-weight:700;min-width:0}
+.report-filter-panel button{justify-self:start}
+.report-search-summary .small-muted{margin:0;flex:1}
+@media(max-width:640px){.report-filter-panel{grid-template-columns:1fr}.report-search-bar .report-search-field{flex-basis:100%}.report-search-summary .report-refresh-button{width:auto;grid-column:auto}}
