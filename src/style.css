@@ -2745,3 +2745,69 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .qr-audit-history>div{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#52677e;font-size:11px}
 .qr-audit-history time{color:#8793a5;font-size:10px}
 @media(max-width:600px){.qr-admin-metrics{grid-template-columns:1fr 1fr}.qr-admin-metrics article:last-child{grid-column:1/-1}.qr-admin-form-grid{grid-template-columns:1fr}.qr-admin-preview{grid-template-columns:1fr}.qr-admin-preview .qr-admin-actions>*{flex:1 1 100%;width:100%}.qr-admin-row-main{align-items:flex-start;flex-direction:column}.qr-admin-row-main>button{width:100%}}
+
+
+/* Citizen portal typography system — aligned with QR Hub readability, without changing QR/admin layouts. */
+.app-shell:has(.portal-switch button:first-child.active) .brand-copy strong{font-size:20px;line-height:1.25}
+.app-shell:has(.portal-switch button:first-child.active) .brand-copy .brand-tagline>span{font-size:11px;line-height:1.45}
+.app-shell:has(.portal-switch button:first-child.active) .hero-slogan-clean .eyebrow{font-size:13px;line-height:1.55}
+.app-shell:has(.portal-switch button:first-child.active) .slogan-intro{font-size:16px;line-height:1.8}
+.app-shell:has(.portal-switch button:first-child.active) .slogan-section-label{font-size:13px;line-height:1.5}
+.app-shell:has(.portal-switch button:first-child.active) .slogan-pillars .hero-value strong{font-size:15px;line-height:1.55}
+.app-shell:has(.portal-switch button:first-child.active) .portal-switch button{font-size:15px;line-height:1.4;min-height:48px}
+.app-shell:has(.portal-switch button:first-child.active) .section-tabs button{font-size:14px;line-height:1.4;min-height:48px}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .intro-panel h2,
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .form-panel h2,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel h2,
+.app-shell:has(.portal-switch button:first-child.active) .announcements-panel h2{font-size:26px;line-height:1.4}
+.app-shell:has(.portal-switch button:first-child.active) .intro-panel>p:not(.eyebrow),
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel>p:not(.eyebrow){font-size:16px;line-height:1.8}
+.app-shell:has(.portal-switch button:first-child.active) .form-heading span{font-size:14px;line-height:1.5}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid label,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel label{font-size:15px;line-height:1.55}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .field-help,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel .field-help{font-size:15px;line-height:1.7}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid input,
+.app-shell:has(.portal-switch button:first-child.active) .content-grid select,
+.app-shell:has(.portal-switch button:first-child.active) .content-grid textarea,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel input,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel select{font-size:16px;line-height:1.6;min-height:48px}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .primary,
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .outline,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel button{font-size:16px;line-height:1.45;min-height:48px}
+.app-shell:has(.portal-switch button:first-child.active) .notice-card strong{font-size:15px;line-height:1.5}
+.app-shell:has(.portal-switch button:first-child.active) .notice-card p,
+.app-shell:has(.portal-switch button:first-child.active) .privacy-note p{font-size:14px;line-height:1.75}
+.app-shell:has(.portal-switch button:first-child.active) .consent{font-size:13px;line-height:1.8}
+.app-shell:has(.portal-switch button:first-child.active) .content-grid .small-muted,
+.app-shell:has(.portal-switch button:first-child.active) .lookup-panel .small-muted{font-size:14px;line-height:1.7}
+.app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card h3{font-size:20px;line-height:1.5}
+.app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card p{font-size:15px;line-height:1.8}
+.app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-meta{font-size:13px;line-height:1.6}
+.app-shell:has(.portal-switch button:first-child.active) .app-shell-board-heading{font-size:24px;line-height:1.45}
+.app-shell:has(.portal-switch button:first-child.active) main>footer{font-size:13px;line-height:1.8}
+@media(max-width:760px){
+ .app-shell:has(.portal-switch button:first-child.active) .brand-copy strong{font-size:16px}
+ .app-shell:has(.portal-switch button:first-child.active) .brand-copy .brand-tagline>span{font-size:9px}
+ .app-shell:has(.portal-switch button:first-child.active) .hero-slogan-clean .eyebrow{font-size:11px}
+ .app-shell:has(.portal-switch button:first-child.active) .slogan-intro{font-size:15px;line-height:1.75}
+ .app-shell:has(.portal-switch button:first-child.active) .slogan-section-label{font-size:12px}
+ .app-shell:has(.portal-switch button:first-child.active) .slogan-pillars .hero-value strong{font-size:14px}
+ .app-shell:has(.portal-switch button:first-child.active) .portal-switch button{font-size:14px;min-height:46px}
+ .app-shell:has(.portal-switch button:first-child.active) .section-tabs button{font-size:13px;min-height:46px}
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid .intro-panel h2,
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid .form-panel h2,
+ .app-shell:has(.portal-switch button:first-child.active) .lookup-panel h2,
+ .app-shell:has(.portal-switch button:first-child.active) .announcements-panel h2{font-size:23px}
+ .app-shell:has(.portal-switch button:first-child.active) .intro-panel>p:not(.eyebrow),
+ .app-shell:has(.portal-switch button:first-child.active) .lookup-panel>p:not(.eyebrow){font-size:15px;line-height:1.75}
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid label,
+ .app-shell:has(.portal-switch button:first-child.active) .lookup-panel label{font-size:14px}
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid .field-help,
+ .app-shell:has(.portal-switch button:first-child.active) .lookup-panel .field-help{font-size:14px;line-height:1.7}
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid .primary,
+ .app-shell:has(.portal-switch button:first-child.active) .content-grid .outline,
+ .app-shell:has(.portal-switch button:first-child.active) .lookup-panel button{font-size:15px}
+ .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card h3{font-size:18px}
+ .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card p{font-size:14px}
+}
