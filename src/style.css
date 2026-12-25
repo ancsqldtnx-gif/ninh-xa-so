@@ -2174,7 +2174,7 @@ footer{font-size:12px}
 .workflow-preview-tabs{display:flex;gap:5px;max-width:100%;margin:20px 0 18px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#f7f8fb;overflow-x:auto;scrollbar-width:none}
 .workflow-preview-tabs::-webkit-scrollbar{display:none}
 .workflow-preview-tabs button{flex:0 0 auto;min-height:40px;padding:9px 15px;border:0;border-radius:9px;background:transparent;color:#68758c;font-size:12px;font-weight:700;white-space:nowrap}
-.workflow-preview-tabs button.active{background:#fff;color:#2448b7;box-shadow:0 2px 8px #20345b12}
+.workflow-preview-tabs button.active{border-color:transparent;background:#edf2ff;color:#2b50c1;box-shadow:none}
 .workflow-preview-section-title{display:flex;justify-content:space-between;gap:14px;margin:5px 0 16px}
 .workflow-preview-section-title h3{margin:0 0 6px;color:#263653;font-size:17px}
 .workflow-preview-section-title p{margin:0;color:#77839a;font-size:12px;line-height:1.65}
