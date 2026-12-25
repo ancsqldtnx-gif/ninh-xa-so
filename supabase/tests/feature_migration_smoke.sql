@@ -317,8 +317,8 @@ select set_config('request.jwt.claim.sub', '', false);
 do $qr_public$
 declare v_code text; v_title text; v_count bigint;
 begin
-  if (select count(*) from public.qr_codes) <> 0 then
-    raise exception 'anonymous users must not read QR management rows directly';
+  if has_table_privilege('anon', 'public.qr_codes', 'SELECT') then
+    raise exception 'anonymous users must not have direct SELECT on QR management rows';
   end if;
   select code into v_code from ci_qr_code limit 1;
   -- Read the code only through a temporary fixture created by the privileged test harness.
