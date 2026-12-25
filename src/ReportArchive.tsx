@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { supabase, type Report } from './lib'
+import ReportImages from './ReportImages'
 
 type Activity = {
   id: number
@@ -87,6 +88,7 @@ type ArchivedReport = Report & { archived_at: string; archived_by: string | null
 
 export default function ReportArchivePanel({ onChanged }: { onChanged: () => void }) {
   const [items, setItems] = useState<ArchivedReport[]>([])
+  const [assignments, setAssignments] = useState<Record<string, { assignee: string; collaborators: string; work_status: string }>>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -97,7 +99,14 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
       .select('id,report_code,category,description,location_text,contact,status,created_at,updated_at,archived_at,archived_by,archive_reason')
       .not('archived_at', 'is', null).order('archived_at', { ascending: false }).limit(500)
     if (error) setMessage('Không tải được kho lưu trữ: ' + error.message)
-    else { setItems((data ?? []) as ArchivedReport[]); setMessage('') }
+    else {
+      const archived = (data ?? []) as ArchivedReport[]
+      setItems(archived); setMessage('')
+      if (archived.length) {
+        const { data: workflow } = await supabase.from('report_workflow').select('report_id,assignee,collaborators,work_status').in('report_id', archived.map(item => item.id))
+        setAssignments(Object.fromEntries((workflow ?? []).map(item => [item.report_id, item])))
+      } else setAssignments({})
+    }
   }
   useEffect(() => { void load() }, [])
 
@@ -140,6 +149,9 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
       setMessage('Chưa đủ 12 tháng kể từ ngày lưu trữ. Hệ thống sẽ khóa thao tác xóa.')
       return
     }
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData.user) { setMessage('Không xác minh được người thực hiện.'); return }
+    if (report.archived_by && report.archived_by === userData.user.id) { setMessage('Người đã đưa hồ sơ vào lưu trữ không được tự duyệt xóa. Cần một quản trị viên khác.'); return }
     const reason = window.prompt('Nhập lý do xóa vĩnh viễn (ít nhất 10 ký tự):')
     if (!reason || reason.trim().length < 10) return
     const phrase = window.prompt('Để xác nhận, nhập chính xác: XOA VINH VIEN ' + report.report_code)
@@ -169,6 +181,8 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
         <div className="report-top"><strong>{report.category}</strong><span>Lưu trữ: {new Date(report.archived_at).toLocaleString('vi-VN')}</span></div>
         <div className="report-code">{report.report_code}</div>
         <p className="report-location">⌖ {report.location_text}</p><p style={{ whiteSpace: 'pre-wrap' }}>{report.description}</p>
+        <ReportImages reportCode={report.report_code} />
+        <p className="small-muted">Người phụ trách: {assignments[report.id]?.assignee || 'Chưa phân công'} · Phối hợp: {assignments[report.id]?.collaborators || 'Không ghi nhận'} · Tình trạng công việc: {assignments[report.id]?.work_status || 'Chưa cập nhật'}</p>
         {report.contact && <p className="contact">Liên hệ: {report.contact}</p>}
         <p className="small-muted">Lý do lưu trữ: {report.archive_reason || '—'} · Thời hạn xóa sớm nhất: {new Date(new Date(report.archived_at).setUTCMonth(new Date(report.archived_at).getUTCMonth() + 12)).toLocaleDateString('vi-VN')}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

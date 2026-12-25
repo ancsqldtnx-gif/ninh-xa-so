@@ -14,6 +14,7 @@ export type Report = {
   description: string
   location_text: string
   contact: string | null
+  transfer_agency?: string | null
   status: ReportStatus
   created_at: string
   updated_at: string
