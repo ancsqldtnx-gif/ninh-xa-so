@@ -809,3 +809,46 @@
   .qr-hub .qr-planet-orbit-b{transform:translate(-50%,-50%) rotate(155deg)}
   .qr-hub .qr-planet-orbit-c{transform:translate(-50%,-50%) rotate(275deg)}
 }
+
+
+/* Additional small planets: isolated to the QR illustration; existing layout and motion remain unchanged. */
+.qr-hub .qr-planet-orbit-d{width:370px;height:270px;animation:qr-planet-revolve-d 32s linear infinite}
+.qr-hub .qr-planet-orbit-e{width:275px;height:365px;animation:qr-planet-revolve-e 41s linear infinite}
+.qr-hub .qr-planet-orbit-f{width:340px;height:245px;animation:qr-planet-revolve-f 49s linear infinite}
+.qr-hub .qr-planet-d{
+  width:8px;height:8px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 12%,#f6a6d8 36%,#b85b9b 78%,#713d78 100%);
+  box-shadow:0 0 0 3px #f6a6d826,0 0 12px 4px #e98acb88;
+}
+.qr-hub .qr-planet-e{
+  width:7px;height:7px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 12%,#b8f2a5 36%,#55a982 78%,#286b65 100%);
+  box-shadow:0 0 0 3px #a8e9b326,0 0 11px 4px #78d7aa88;
+}
+.qr-hub .qr-planet-f{
+  width:6px;height:6px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 12%,#ffd6a0 36%,#d58a56 78%,#88503d 100%);
+  box-shadow:0 0 0 3px #ffd0a026,0 0 10px 3px #f4b77c88;
+}
+@keyframes qr-planet-revolve-d{
+  from{transform:translate(-50%,-50%) rotate(42deg)}
+  to{transform:translate(-50%,-50%) rotate(402deg)}
+}
+@keyframes qr-planet-revolve-e{
+  from{transform:translate(-50%,-50%) rotate(205deg)}
+  to{transform:translate(-50%,-50%) rotate(565deg)}
+}
+@keyframes qr-planet-revolve-f{
+  from{transform:translate(-50%,-50%) rotate(310deg)}
+  to{transform:translate(-50%,-50%) rotate(670deg)}
+}
+@media(max-width:680px){
+  .qr-hub .qr-planet-orbit-d{width:275px;height:245px}
+  .qr-hub .qr-planet-orbit-e{width:225px;height:305px}
+  .qr-hub .qr-planet-orbit-f{width:255px;height:225px}
+}
+@media(max-width:390px){
+  .qr-hub .qr-planet-orbit-d{width:250px;height:230px}
+  .qr-hub .qr-planet-orbit-e{width:205px;height:285px}
+  .qr-hub .qr-planet-orbit-f{width:235px;height:210px}
+}
