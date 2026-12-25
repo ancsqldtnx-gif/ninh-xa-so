@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['images/ninh-xa-icon-180.png', 'images/ninh-xa-icon-192.png', 'images/ninh-xa-icon-512.png'],
+      includeAssets: ['images/ninh-xa-logo.JPG', 'images/ninh-xa-icon.svg'],
       manifest: {
         name: 'NINH XÁ SỐ',
         short_name: 'Ninh Xá Số',
@@ -18,8 +18,7 @@ export default defineConfig({
         scope: '/',
         start_url: '/',
         icons: [
-          { src: '/images/ninh-xa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/images/ninh-xa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+          { src: '/images/ninh-xa-logo.JPG', type: 'image/jpeg', purpose: 'any' }
         ]
       }
     }),
