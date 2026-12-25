@@ -46,8 +46,8 @@ function ActivityList({ reportId }: { reportId: string }) {
         <div className="small-muted">{new Date(item.created_at).toLocaleString('vi-VN')} · {item.actor_label || 'Hệ thống'}</div>
         {typeof item.details.note === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>{item.details.note}</p>}
         {typeof item.details.reason === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>Lý do: {item.details.reason}</p>}
-        {item.details.from && item.details.to && <p className="small-muted">{String(item.details.from)} → {String(item.details.to)}</p>}
-        {item.details.after && typeof item.details.after === 'object' && <p className="small-muted">Thông tin mới: {JSON.stringify(item.details.after)}</p>}
+        {typeof item.details.from === 'string' && typeof item.details.to === 'string' && <p className="small-muted">{item.details.from} → {item.details.to}</p>}
+        {item.details.after !== undefined && item.details.after !== null && typeof item.details.after === 'object' && <p className="small-muted">Thông tin mới: {JSON.stringify(item.details.after)}</p>}
       </li>)}
     </ol>}
     <label style={{ display: 'block', marginTop: 10 }}>Ghi chú cập nhật xử lý
