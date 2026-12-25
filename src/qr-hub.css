@@ -1097,3 +1097,83 @@
     overflow:visible!important;
   }
 }
+
+
+/* Ten new QR-only planets: five close inner paths around the QR, five wider paths
+   beyond the existing system for a stronger sense of orbital depth. */
+.qr-hub .qr-planet-orbit-k{width:220px;height:235px;animation:qr-planet-revolve-k 31s linear infinite -2s,qr-planet-depth-k 31s step-end infinite -2s}
+.qr-hub .qr-planet-orbit-l{width:255px;height:215px;animation:qr-planet-revolve-l 39s linear infinite -6s,qr-planet-depth-l 39s step-end infinite -6s}
+.qr-hub .qr-planet-orbit-m{width:205px;height:270px;animation:qr-planet-revolve-m 46s linear infinite -10s,qr-planet-depth-m 46s step-end infinite -10s}
+.qr-hub .qr-planet-orbit-n{width:270px;height:225px;animation:qr-planet-revolve-n 53s linear infinite -14s,qr-planet-depth-n 53s step-end infinite -14s}
+.qr-hub .qr-planet-orbit-o{width:235px;height:255px;animation:qr-planet-revolve-o 61s linear infinite -18s,qr-planet-depth-o 61s step-end infinite -18s}
+.qr-hub .qr-planet-orbit-p{width:445px;height:365px;animation:qr-planet-revolve-p 67s linear infinite -22s,qr-planet-depth-p 67s step-end infinite -22s}
+.qr-hub .qr-planet-orbit-q{width:485px;height:315px;animation:qr-planet-revolve-q 73s linear infinite -26s,qr-planet-depth-q 73s step-end infinite -26s}
+.qr-hub .qr-planet-orbit-r{width:420px;height:440px;animation:qr-planet-revolve-r 83s linear infinite -30s,qr-planet-depth-r 83s step-end infinite -30s}
+.qr-hub .qr-planet-orbit-s{width:520px;height:385px;animation:qr-planet-revolve-s 89s linear infinite -34s,qr-planet-depth-s 89s step-end infinite -34s}
+.qr-hub .qr-planet-orbit-t{width:455px;height:490px;animation:qr-planet-revolve-t 97s linear infinite -38s,qr-planet-depth-t 97s step-end infinite -38s}
+.qr-hub .qr-planet-k{width:8px;height:8px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#ffc6a0 36%,#d77b68 78%,#80485a 100%);box-shadow:0 0 0 2px #ffc6a026,0 0 11px 3px #f39b8180}
+.qr-hub .qr-planet-l{width:6px;height:6px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#d4c1ff 36%,#8872c9 78%,#514782 100%);box-shadow:0 0 0 2px #c7b6ff24,0 0 10px 3px #a995f080}
+.qr-hub .qr-planet-m{width:7px;height:7px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#a8f1e9 36%,#4bafa8 78%,#286d78 100%);box-shadow:0 0 0 2px #a8f1e926,0 0 10px 3px #68d9d080}
+.qr-hub .qr-planet-n{width:5px;height:5px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#ffe9a8 36%,#d5a84e 78%,#876b3d 100%);box-shadow:0 0 0 2px #ffe5a022,0 0 9px 2px #f8d27a70}
+.qr-hub .qr-planet-o{width:6px;height:6px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#b9e8ff 36%,#609bc9 78%,#345c91 100%);box-shadow:0 0 0 2px #b9e8ff22,0 0 9px 3px #85d2ff70}
+.qr-hub .qr-planet-p{width:7px;height:7px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#f7b8dc 36%,#bd6eaa 78%,#754b7f 100%);box-shadow:0 0 0 2px #f7b8dc20,0 0 11px 3px #eaa0d080}
+.qr-hub .qr-planet-q{width:5px;height:5px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#c8f2b0 36%,#69b58a 78%,#386c68 100%);box-shadow:0 0 0 2px #c8f2b020,0 0 9px 2px #8be0aa70}
+.qr-hub .qr-planet-r{width:6px;height:6px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#ffc98e 36%,#cf8758 78%,#80513f 100%);box-shadow:0 0 0 2px #ffc98e20,0 0 10px 3px #f4b47a70}
+.qr-hub .qr-planet-s{width:4px;height:4px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#b5d8ff 36%,#6c8ed0 78%,#405b98 100%);box-shadow:0 0 0 2px #b5d8ff20,0 0 8px 2px #8db8ff70}
+.qr-hub .qr-planet-t{width:5px;height:5px;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#c8f0e2 36%,#68aa9b 78%,#386e70 100%);box-shadow:0 0 0 2px #c8f0e220,0 0 9px 2px #8bdcc570}
+@keyframes qr-planet-revolve-k{from{transform:translate(-50%,-50%) rotate(16deg)}to{transform:translate(-50%,-50%) rotate(376deg)}}
+@keyframes qr-planet-revolve-l{from{transform:translate(-50%,-50%) rotate(118deg)}to{transform:translate(-50%,-50%) rotate(478deg)}}
+@keyframes qr-planet-revolve-m{from{transform:translate(-50%,-50%) rotate(231deg)}to{transform:translate(-50%,-50%) rotate(591deg)}}
+@keyframes qr-planet-revolve-n{from{transform:translate(-50%,-50%) rotate(302deg)}to{transform:translate(-50%,-50%) rotate(662deg)}}
+@keyframes qr-planet-revolve-o{from{transform:translate(-50%,-50%) rotate(57deg)}to{transform:translate(-50%,-50%) rotate(417deg)}}
+@keyframes qr-planet-revolve-p{from{transform:translate(-50%,-50%) rotate(83deg)}to{transform:translate(-50%,-50%) rotate(443deg)}}
+@keyframes qr-planet-revolve-q{from{transform:translate(-50%,-50%) rotate(194deg)}to{transform:translate(-50%,-50%) rotate(554deg)}}
+@keyframes qr-planet-revolve-r{from{transform:translate(-50%,-50%) rotate(279deg)}to{transform:translate(-50%,-50%) rotate(639deg)}}
+@keyframes qr-planet-revolve-s{from{transform:translate(-50%,-50%) rotate(341deg)}to{transform:translate(-50%,-50%) rotate(701deg)}}
+@keyframes qr-planet-revolve-t{from{transform:translate(-50%,-50%) rotate(145deg)}to{transform:translate(-50%,-50%) rotate(505deg)}}
+@keyframes qr-planet-depth-k{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-l{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-m{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-n{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-o{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-p{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-q{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-r{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-s{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@keyframes qr-planet-depth-t{0%,18%,82%,100%{z-index:1;opacity:.62;filter:brightness(.82) saturate(.78)}18.01%,81.99%{z-index:3;opacity:1;filter:brightness(1.12) saturate(1.08)}}
+@media(max-width:680px){
+ .qr-hub .qr-planet-orbit-k{width:190px;height:205px}
+ .qr-hub .qr-planet-orbit-l{width:215px;height:190px}
+ .qr-hub .qr-planet-orbit-m{width:180px;height:225px}
+ .qr-hub .qr-planet-orbit-n{width:225px;height:195px}
+ .qr-hub .qr-planet-orbit-o{width:205px;height:220px}
+ .qr-hub .qr-planet-orbit-p{width:325px;height:285px}
+ .qr-hub .qr-planet-orbit-q{width:355px;height:255px}
+ .qr-hub .qr-planet-orbit-r{width:305px;height:335px}
+ .qr-hub .qr-planet-orbit-s{width:380px;height:300px}
+ .qr-hub .qr-planet-orbit-t{width:335px;height:365px}
+}
+@media(max-width:390px){
+ .qr-hub .qr-planet-orbit-k{width:175px;height:190px}
+ .qr-hub .qr-planet-orbit-l{width:198px;height:175px}
+ .qr-hub .qr-planet-orbit-m{width:165px;height:210px}
+ .qr-hub .qr-planet-orbit-n{width:205px;height:180px}
+ .qr-hub .qr-planet-orbit-o{width:188px;height:202px}
+ .qr-hub .qr-planet-orbit-p{width:295px;height:260px}
+ .qr-hub .qr-planet-orbit-q{width:320px;height:230px}
+ .qr-hub .qr-planet-orbit-r{width:275px;height:305px}
+ .qr-hub .qr-planet-orbit-s{width:345px;height:275px}
+ .qr-hub .qr-planet-orbit-t{width:305px;height:330px}
+}
+@media(prefers-reduced-motion:reduce){
+ .qr-hub .qr-planet-orbit-k{animation:none!important;transform:translate(-50%,-50%) rotate(16deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-l{animation:none!important;transform:translate(-50%,-50%) rotate(118deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-m{animation:none!important;transform:translate(-50%,-50%) rotate(231deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-n{animation:none!important;transform:translate(-50%,-50%) rotate(302deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-o{animation:none!important;transform:translate(-50%,-50%) rotate(57deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-p{animation:none!important;transform:translate(-50%,-50%) rotate(83deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-q{animation:none!important;transform:translate(-50%,-50%) rotate(194deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-r{animation:none!important;transform:translate(-50%,-50%) rotate(279deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-s{animation:none!important;transform:translate(-50%,-50%) rotate(341deg);z-index:1!important}
+ .qr-hub .qr-planet-orbit-t{animation:none!important;transform:translate(-50%,-50%) rotate(145deg);z-index:1!important}
+}
