@@ -35,6 +35,8 @@ export default function App() {
   const [assignments, setAssignments] = useState<Record<string, WorkflowAssignment>>({})
   const [assignmentAvailable, setAssignmentAvailable] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [reportSearch, setReportSearch] = useState('')
+  const [reportPanels, setReportPanels] = useState<Record<string, 'manage' | 'history'>>({})
   const [sentSecret, setSentSecret] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [copyNotice, setCopyNotice] = useState('')
@@ -490,7 +492,15 @@ export default function App() {
     }
   }
 
-  const visibleReports = filter === 'all' ? reports : reports.filter(r => r.status === filter)
+  const normalizedSearch = reportSearch.trim().toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd')
+  const visibleReports = reports.filter(r => {
+    const matchesStatus = filter === 'all' || r.status === filter
+    if (!matchesStatus) return false
+    if (!normalizedSearch) return true
+    const searchable = [r.report_code, r.category, r.location_text, r.description, r.contact, r.transfer_agency]
+      .filter(Boolean).join(' ').toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd')
+    return searchable.includes(normalizedSearch)
+  })
   return <div className="app-shell" onClickCapture={event => {
     const target = event.target
     if (!(target instanceof Element) || !target.closest('.tabs button, [role="tab"]')) return
@@ -647,8 +657,28 @@ export default function App() {
         >
           <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Hộp thư phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
-              <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={() => void loadReports()}>Làm mới</button></div>
-              {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}{r.transfer_agency && <p className="small-muted">Cơ quan tiếp nhận: {r.transfer_agency}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div><ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} /><ReportWorkItems reportId={r.id} reportCode={r.report_code} /><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}><ArchiveReportButton report={r} onArchived={() => void loadReports()} /><ReportHistory reportId={r.id} /></div></article>)}</div>}
+              <div className="dash-tools">
+                <input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Tìm theo mã, lĩnh vực, địa điểm, nội dung, liên hệ…" aria-label="Tìm kiếm phản ánh" />
+                <select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Lọc theo trạng thái"><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select>
+                <button className="outline" onClick={() => void loadReports()}>Làm mới</button>
+              </div>
+              <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh{reportSearch.trim() ? ' phù hợp tìm kiếm' : ''}.</p>
+              {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc bỏ bộ lọc trạng thái.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
+                <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
+                <div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>
+                {r.contact && <p className="contact">Liên hệ: {r.contact}</p>}{r.transfer_agency && <p className="small-muted">Cơ quan tiếp nhận: {r.transfer_agency}</p>}
+                <ReportImages reportCode={r.report_code} />
+                <div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div>
+                <nav className="tabs report-operation-tabs" aria-label={'Các mục quản lý phản ánh ' + r.report_code}>
+                  <button type="button" role="tab" aria-selected={(reportPanels[r.id] ?? 'manage') === 'manage'} className={(reportPanels[r.id] ?? 'manage') === 'manage' ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: 'manage' }))}>Điều hành công việc</button>
+                  <button type="button" role="tab" aria-selected={reportPanels[r.id] === 'history'} className={reportPanels[r.id] === 'history' ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: 'history' }))}>Lịch sử phản ánh</button>
+                </nav>
+                {(reportPanels[r.id] ?? 'manage') === 'manage' ? <>
+                  <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />
+                  <ReportWorkItems reportId={r.id} reportCode={r.report_code} />
+                </> : <ReportHistory reportId={r.id} />}
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}><ArchiveReportButton report={r} onArchived={() => void loadReports()} /></div>
+              </article>)}</div>}
             </>}
           </div>
         </WorkflowAdminPreview>}
