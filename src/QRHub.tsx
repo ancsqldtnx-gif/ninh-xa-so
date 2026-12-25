@@ -109,6 +109,10 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
       <span className="qr-planet-orbit qr-planet-orbit-d"><i className="qr-planet qr-planet-d"/></span>
       <span className="qr-planet-orbit qr-planet-orbit-e"><i className="qr-planet qr-planet-e"/></span>
       <span className="qr-planet-orbit qr-planet-orbit-f"><i className="qr-planet qr-planet-f"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-g"><i className="qr-planet qr-planet-g"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-h"><i className="qr-planet qr-planet-h"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-i"><i className="qr-planet qr-planet-i"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-j"><i className="qr-planet qr-planet-j"/></span>
      </div>
     </div>
    </div>
