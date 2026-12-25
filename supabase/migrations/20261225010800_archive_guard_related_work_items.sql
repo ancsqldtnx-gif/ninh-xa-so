@@ -2,7 +2,7 @@
 begin;
 -- A completed report must not be archived while any linked work item is still open.
 create or replace function public.archive_report(p_report_id uuid, p_reason text)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.admin_members m where m.user_id = auth.uid()) then
     raise exception 'not_authorized';
@@ -22,7 +22,7 @@ begin
    where id = p_report_id and archived_at is null and status = 'resolved';
   if not found then raise exception 'report_must_be_completed_and_active'; end if;
 end;
-$;
+$$;
 revoke all on function public.archive_report(uuid,text) from public, anon;
 grant execute on function public.archive_report(uuid,text) to authenticated;
 
