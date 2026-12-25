@@ -286,3 +286,27 @@
  .workflow-admin-preview .intake-workspace .intake-metrics {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
  .workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {padding:10px}
 }
+
+/* Selectable intake status cards */
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {
+  --metric-color:#64748b;
+  display:grid; grid-template-columns:1fr; justify-items:start; align-content:start;
+  gap:6px; text-align:left; cursor:pointer; font:inherit;
+  border:1px solid var(--nx-line); background:#fff; color:var(--metric-color);
+  padding:14px 16px; border-radius:var(--nx-radius);
+}
+.workflow-admin-preview .intake-workspace .intake-metric-received {--metric-color:#64748b}
+.workflow-admin-preview .intake-workspace .intake-metric-verifying {--metric-color:#b45309}
+.workflow-admin-preview .intake-workspace .intake-metric-processing {--metric-color:#2563eb}
+.workflow-admin-preview .intake-workspace .intake-metric-resolved {--metric-color:#15803d}
+.workflow-admin-preview .intake-workspace .intake-metric-transferred {--metric-color:#7c3aed}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric strong {color:var(--metric-color);font-size:26px}
+.workflow-admin-preview .intake-workspace .intake-metric-icon {width:22px;height:22px;color:var(--metric-color)}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric.selected {
+  border-color:var(--metric-color); box-shadow:inset 0 0 0 1px var(--metric-color);
+  background:color-mix(in srgb,var(--metric-color) 6%,white);
+}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric:focus-visible {outline:2px solid var(--metric-color);outline-offset:3px}
+@media(max-width:560px) {
+ .workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {padding:10px}
+}
