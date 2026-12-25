@@ -95,62 +95,74 @@ jobs:
         run: |
           set -euo pipefail
           previous_dir="/tmp/ninh-xa-so-previous"
-          git worktree add "$previous_dir" "${GITHUB_SHA}^"
-          (
-            cd "$previous_dir"
-            npm install
-            npm run build
-          )
-          test -s "$previous_dir/dist/index.html"
-          test -d "$previous_dir/dist/assets"
-          # Keep the previous release's hashed files alongside the new files.
-          # This lets old HTML and new HTML both load during Cloudflare propagation.
-          cp -an "$previous_dir/dist/." dist/
-          cp "$previous_dir/dist/index.html" /tmp/ninh-xa-so-previous-index.html
           cp dist/index.html /tmp/ninh-xa-so-current-index.html
-          git worktree remove "$previous_dir" --force
-      - name: Verify both releases' assets exist in the compatibility bundle
+          if git worktree add "$previous_dir" "${GITHUB_SHA}^" &&
+             (cd "$previous_dir" && npm install && npm run build) &&
+             test -s "$previous_dir/dist/index.html" &&
+             test -d "$previous_dir/dist/assets"; then
+            # Retain old hashed assets so clients holding the previous HTML keep working.
+            cp -an "$previous_dir/dist/." dist/
+            cp "$previous_dir/dist/index.html" /tmp/ninh-xa-so-previous-index.html
+            echo "compatibility=enabled" > /tmp/ninh-xa-so-preview-mode
+          else
+            # The current release has already built successfully. If the previous
+            # revision cannot build, deploy the current bundle alone rather than
+            # blocking preview on a broken historical revision.
+            echo "::warning::Previous release could not be built; using verified current bundle only."
+            echo "compatibility=disabled" > /tmp/ninh-xa-so-preview-mode
+          fi
+          if [ -d "$previous_dir" ]; then
+            git worktree remove "$previous_dir" --force || true
+          fi
+      - name: Verify compatibility bundle assets
+        if: success()
         shell: bash
         run: |
           set -euo pipefail
-          for html in /tmp/ninh-xa-so-previous-index.html /tmp/ninh-xa-so-current-index.html; do
-            for asset in $(grep -oE '(/assets/[^" ]+\.(js|css))' "$html" | sort -u); do
-              test -s "dist$asset" || { echo "::error::Missing built asset in compatibility bundle: $asset"; exit 1; }
+          if grep -q 'compatibility=enabled' /tmp/ninh-xa-so-preview-mode; then
+            for html in /tmp/ninh-xa-so-previous-index.html /tmp/ninh-xa-so-current-index.html; do
+              for asset in $(grep -oE '(/assets/[^" ]+\\.(js|css))' "$html" | sort -u); do
+                test -s "dist$asset" || { echo "::error::Missing built asset in compatibility bundle: $asset"; exit 1; }
+              done
             done
-          done
-          echo "Both previous and current HTML asset references exist in dist."
+            echo "Both previous and current HTML asset references exist in dist."
+          else
+            for asset in $(grep -oE '(/assets/[^" ]+\\.(js|css))' /tmp/ninh-xa-so-current-index.html | sort -u); do
+              test -s "dist$asset" || { echo "::error::Missing current build asset: $asset"; exit 1; }
+            done
+            echo "Current HTML asset references exist in dist."
+          fi
 
-      - name: Deploy compatibility version, then current version
+      - name: Deploy preview
         shell: bash
         run: |
           set -euo pipefail
           origin="https://ninh-xa-so-preview.ancsqldtnx.workers.dev"
-          # First publish previous HTML with the complete union of previous and current assets.
-          cp /tmp/ninh-xa-so-previous-index.html dist/index.html
-          npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
+          if grep -q 'compatibility=enabled' /tmp/ninh-xa-so-preview-mode; then
+            # Publish previous HTML with the complete union of old and new assets first.
+            cp /tmp/ninh-xa-so-previous-index.html dist/index.html
+            npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
 
-          # Do not publish HTML referencing the new bundle until the compatibility
-          # deployment can serve every current hashed asset from the public endpoint.
-          current_js="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
-          current_css="$(grep -oE 'href="/assets/[^"]+\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
-          ready=0
-          for attempt in {1..18}; do
-            js_type="$(curl --silent --show-error --location -o /tmp/compat-js -w '%{http_code} %{content_type}' "$origin$current_js" || true)"
-            css_type="$(curl --silent --show-error --location -o /tmp/compat-css -w '%{http_code} %{content_type}' "$origin$current_css" || true)"
-            echo "Compatibility asset probe $attempt/18: JS=$js_type CSS=$css_type"
-            if [[ "$js_type" == "200 "* ]] && [[ "$js_type" == *javascript* ]] && [[ "$css_type" == "200 "* ]] && [[ "$css_type" == *css* ]]; then
-              ready=1
-              break
+            current_js="$(grep -oE 'src="/assets/[^"]+\\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+            current_css="$(grep -oE 'href="/assets/[^"]+\\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+            ready=0
+            for attempt in {1..18}; do
+              js_type="$(curl --silent --show-error --location -o /tmp/compat-js -w '%{http_code} %{content_type}' "$origin$current_js" || true)"
+              css_type="$(curl --silent --show-error --location -o /tmp/compat-css -w '%{http_code} %{content_type}' "$origin$current_css" || true)"
+              echo "Compatibility asset probe $attempt/18: JS=$js_type CSS=$css_type"
+              if [[ "$js_type" == "200 "* ]] && [[ "$js_type" == *javascript* ]] && [[ "$css_type" == "200 "* ]] && [[ "$css_type" == *css* ]]; then
+                ready=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$ready" != "1" ]; then
+              echo "::error::Compatibility deployment did not expose current hashed assets; current HTML will not be published."
+              exit 1
             fi
-            sleep 5
-          done
-          if [ "$ready" != "1" ]; then
-            echo "::error::Compatibility deployment did not expose both current hashed assets; current HTML will not be published."
-            exit 1
           fi
-
-          # Publish current HTML only after the compatibility release serves its JS/CSS.
-          # Both deployed versions therefore have the complete old+new asset set.
+          # In compatibility mode this switches from old to current HTML; otherwise
+          # dist already contains the current release. Both paths publish only built assets.
           cp /tmp/ninh-xa-so-current-index.html dist/index.html
           npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
         env:
