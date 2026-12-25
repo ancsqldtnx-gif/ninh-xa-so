@@ -35,7 +35,10 @@ export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
   const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news' | 'board' | 'qr'>('submit')
   const [qrInitialCode, setQrInitialCode] = useState('')
-  useEffect(() => {\n    const code = new URLSearchParams(window.location.search).get('qr')\n    if (code) { setQrInitialCode(code); setTab('public'); setPublicSection('qr') }\n  }, [])
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('qr')
+    if (code) { setQrInitialCode(code); setTab('public'); setPublicSection('qr') }
+  }, [])
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
