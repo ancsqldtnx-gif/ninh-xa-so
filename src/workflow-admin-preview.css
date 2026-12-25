@@ -267,3 +267,22 @@
   .workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form) button[type="submit"] { width: 100%; }
   .workflow-admin-preview .intake-workspace .work-item-card-head { flex-wrap: wrap; }
 }
+
+/* Intake workspace: match the follow-up visual language without changing report operations. */
+.workflow-admin-preview .intake-workspace .intake-metrics {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px; margin:18px 0;
+}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {
+  min-width:0; border:1px solid var(--nx-line); border-radius:var(--nx-radius);
+  padding:14px 16px; background:#fff; display:grid; gap:6px;
+}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric span {font-size:13px; color:var(--nx-muted); font-weight:600}
+.workflow-admin-preview .intake-workspace .intake-metrics .overview-metric strong {font-size:26px; line-height:1.15; color:var(--nx-accent)}
+.workflow-admin-preview .intake-workspace .intake-metrics .total {background:#eaf2f9}
+.workflow-admin-preview .intake-workspace .intake-search-tools {margin:18px 0; width:100%; box-sizing:border-box}
+.workflow-admin-preview .intake-workspace .intake-location {margin:8px 0 0; font-size:14px; font-weight:600; color:var(--nx-muted); overflow-wrap:anywhere}
+.workflow-admin-preview .intake-workspace .intake-description {margin:8px 0 12px; line-height:1.55; color:var(--nx-ink); white-space:pre-wrap; overflow-wrap:anywhere}
+@media(max-width:560px) {
+ .workflow-admin-preview .intake-workspace .intake-metrics {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+ .workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {padding:10px}
+}
