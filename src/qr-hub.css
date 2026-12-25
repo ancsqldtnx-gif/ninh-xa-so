@@ -1050,27 +1050,21 @@
 }
 
 
-/* QR-only continuity correction: let the hero galaxy flow uninterrupted beneath the existing QR scene.
-   Keep the stage transparent; retain the existing nebula, stars, QR card and all ten orbital animations. */
+/* QR-only continuity correction: use the hero's single galaxy canvas behind the entire QR scene.
+   Remove the illustration's independent nebula/star layers so there is no second background plane.
+   The QR artwork and all ten existing orbital elements/animations remain untouched. */
 .qr-hub .qr-visual-stage.qr-circuit-stage{
   background:transparent;
   background-image:none;
   box-shadow:none;
 }
-.qr-hub .qr-clean-visual::before{
-  inset:-14%;
-  border-radius:0;
-  background:
-    radial-gradient(ellipse at 24% 32%,#3aaecb42 0%,transparent 35%),
-    radial-gradient(ellipse at 76% 28%,#687ce64a 0%,transparent 34%),
-    radial-gradient(ellipse at 54% 78%,#277fbd45 0%,transparent 42%),
-    radial-gradient(ellipse at 50% 50%,#203f6b66 0%,transparent 72%);
-  filter:blur(18px);
+.qr-hub .qr-clean-visual{
+  background:transparent;
 }
+.qr-hub .qr-clean-visual::before,
 .qr-hub .qr-clean-visual::after{
-  inset:-14%;
-  border-radius:0;
-  opacity:.82;
+  content:none!important;
+  display:none!important;
 }
 @media(max-width:680px){
   .qr-hub .qr-visual-stage.qr-circuit-stage{
