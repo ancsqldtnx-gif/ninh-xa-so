@@ -62,7 +62,7 @@ main{padding-bottom:8px}
 .slogan-circuit-art{display:none!important}
 .tabs:not(.section-tabs):not(.install-platform-tabs){display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#e9edf5}
 .tabs:not(.section-tabs):not(.install-platform-tabs) button{min-height:42px;padding:10px 23px;border:0;border-radius:9px;background:transparent;color:#65728a;font-size:13px;font-weight:700;white-space:nowrap}
-.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{background:#fff;color:#2448b7;box-shadow:0 2px 8px #20345b12}
+.tabs:not(.section-tabs):not(.install-platform-tabs) button.active{background:#edf2ff;color:#2b50c1;box-shadow:none}
 .section-tabs{display:flex;align-items:center;gap:4px;max-width:100%;margin:0 0 17px;padding:5px;border:1px solid #e4e9f2;border-radius:13px;background:#fff;box-shadow:0 4px 14px #24385e08;overflow-x:auto;scrollbar-width:none}
 .section-tabs::-webkit-scrollbar{display:none}
 .section-tabs button{flex:0 0 auto;min-height:42px;padding:10px 17px;border:0;border-radius:9px;background:transparent;color:#68758c;font-size:12px;font-weight:700;white-space:nowrap}
@@ -2140,10 +2140,10 @@ footer{font-size:12px}
 }
 .contact-editor-tabs button.active,
 .contact-editor-tabs button[aria-selected="true"]{
-  border-color:#d8e1f2;
-  background:#fff;
-  color:#244da5;
-  box-shadow:0 2px 7px #15274412;
+  border-color:transparent;
+  background:#edf2ff;
+  color:#2b50c1;
+  box-shadow:none;
 }
 .contact-editor-tab-panel{
   min-height:240px;
@@ -2404,10 +2404,10 @@ footer{font-size:12px}
   line-height:1.45;
 }
 .workflow-subtabs button.active{
-  border-color:#e2e8f4;
-  background:#fff;
-  color:#2448b7;
-  box-shadow:0 2px 7px #20345b0d;
+  border-color:transparent;
+  background:#edf2ff;
+  color:#2b50c1;
+  box-shadow:none;
 }
 .workflow-detail-panel{min-height:220px}
 .workflow-detail-panel h4{margin:0 0 8px;color:#2b3a56;font-size:14px}
