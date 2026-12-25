@@ -1,0 +1,86 @@
+\set ON_ERROR_STOP on
+begin;
+
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid='public.work_items'::regclass) then
+    raise exception 'work_items RLS is disabled';
+  end if;
+  if not (select relrowsecurity from pg_class where oid='public.work_item_activity'::regclass) then
+    raise exception 'work_item_activity RLS is disabled';
+  end if;
+  if has_table_privilege('anon','public.work_items','SELECT')
+     or has_table_privilege('anon','public.work_items','INSERT')
+     or has_table_privilege('anon','public.work_items','UPDATE') then
+    raise exception 'anonymous users must not access work_items';
+  end if;
+  if has_table_privilege('authenticated','public.work_items','DELETE') then
+    raise exception 'work items must not be deletable through the client';
+  end if;
+  if has_table_privilege('authenticated','public.work_item_activity','INSERT')
+     or has_table_privilege('authenticated','public.work_item_activity','UPDATE')
+     or has_table_privilege('authenticated','public.work_item_activity','DELETE') then
+    raise exception 'work item activity must be append-only';
+  end if;
+  if not exists (select 1 from storage.buckets where id='work-item-files' and public=false and file_size_limit=10485760) then
+    raise exception 'private work item file bucket is missing or misconfigured';
+  end if;
+end $$;
+
+insert into auth.users(id,email,raw_user_meta_data)
+values ('11111111-1111-4111-8111-111111111111','ci-admin@ninh-xa.test','{"full_name":"CI Admin"}'::jsonb)
+on conflict (id) do update set email=excluded.email, raw_user_meta_data=excluded.raw_user_meta_data;
+insert into public.admin_members(user_id)
+values ('11111111-1111-4111-8111-111111111111')
+on conflict do nothing;
+
+select id as test_report_id from public.reports where report_code='NXS-ABCDEF1234' \gset
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+
+insert into public.work_items(work_code,report_id,title,category,location_text,description,priority,assignee)
+values ('CV-CI-RELATED-001', :'test_report_id','Kiểm tra đèn tại vị trí B','Đường, điện, thoát nước',
+        'Vị trí B, ngõ kiểm thử','Kiểm tra hiện trạng đèn chiếu sáng và đề xuất phương án khắc phục.',
+        'Cao','Nguyễn Văn A');
+
+update public.work_items set status='Đang xử lý' where work_code='CV-CI-RELATED-001';
+
+do $$
+begin
+  if (select count(*) from public.work_item_activity where work_code='CV-CI-RELATED-001') <> 2 then
+    raise exception 'work item create/update audit events were not recorded';
+  end if;
+  if not exists (select 1 from public.report_activity where report_code='NXS-ABCDEF1234' and event_type='related_work_created') then
+    raise exception 'related work creation was not appended to the source report history';
+  end if;
+  if (select status from public.reports where report_code='NXS-ABCDEF1234') <> 'received' then
+    raise exception 'work item status must not change the citizen report status';
+  end if;
+end $$;
+
+insert into storage.objects(bucket_id,name)
+select 'work-item-files','CV-CI-RELATED-001/' || n || '.jpg' from generate_series(1,5) n;
+
+do $$
+begin
+  begin
+    insert into storage.objects(bucket_id,name) values ('work-item-files','CV-CI-RELATED-001/6.jpg');
+    raise exception 'server-side work item file limit failed';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+
+reset role;
+set local role anon;
+select set_config('request.jwt.claim.sub','',true);
+do $$
+begin
+  if (select count(*) from storage.objects where bucket_id='work-item-files') <> 0 then
+    raise exception 'anonymous users must not read work item files';
+  end if;
+end $$;
+reset role;
+
+rollback;

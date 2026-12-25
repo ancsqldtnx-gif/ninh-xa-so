@@ -121,7 +121,7 @@ function WorkItems({ reportId, reportCode, standalone = false }: Props) {
         if (error || !data) throw error ?? new Error('Không lưu được')
         saved = data as WorkItem
         saved.attachments = await uploadFiles(saved.id, saved.work_code, current?.attachments ?? [])
-        setMessage('Đã cập nhật công việc và ghi nhận lịch sử.')
+        if (!selectedFiles.length) setMessage('Đã cập nhật công việc và ghi nhận lịch sử.')
       } else {
         const workCode = newWorkCode()
         const { data, error } = await supabase.from('work_items').insert({
@@ -132,7 +132,7 @@ function WorkItems({ reportId, reportCode, standalone = false }: Props) {
         if (error || !data) throw error ?? new Error('Không tạo được công việc')
         saved = data as WorkItem
         saved.attachments = await uploadFiles(saved.id, saved.work_code, [])
-        setMessage('Đã tạo công việc ' + saved.work_code + (reportCode ? ' và liên kết với phản ánh ' + reportCode + '.' : '.'))
+        if (!selectedFiles.length) setMessage('Đã tạo công việc ' + saved.work_code + (reportCode ? ' và liên kết với phản ánh ' + reportCode + '.' : '.'))
       }
       setItems(current => editingId ? current.map(item => item.id === saved.id ? saved : item) : [saved, ...current])
       resetForm(); setFormOpen(false)
