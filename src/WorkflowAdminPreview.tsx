@@ -146,12 +146,21 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               <span className="workflow-preview-tag">DỮ LIỆU ĐANG CÓ</span>
             </div>
             <div className="workflow-preview-note"><strong>Giới hạn số liệu</strong><span>Đây là thống kê trên tối đa 200 hồ sơ mới nhất do giao diện tải về, không đại diện cho toàn bộ kho dữ liệu. Chưa có bảng phân công, thời hạn và nhật ký workflow được kết nối.</span></div>
-            <div className="workflow-stat-grid">
-              <article><span>Hồ sơ đã tải</span><strong>{reports.length}</strong><small>Trên tối đa 200 hồ sơ mới nhất</small></article>
-              {counts.map(item => <article key={item.status}><span>{statusLabels[item.status]}</span><strong>{item.count}</strong><small>Trong danh sách đang tải</small></article>)}
+            <div className="overview-metrics">
+              {[{ label: 'Tổng phản ánh đã tải', count: reports.length, tone: 'total' }, { label: 'Đang xử lý', count: counts.find(x => x.status === 'processing')?.count ?? 0, tone: 'processing' }, { label: 'Đã hoàn thành', count: counts.find(x => x.status === 'resolved')?.count ?? 0, tone: 'resolved' }].map(item => <article key={item.tone} className={'overview-metric ' + item.tone}><span>{item.label}</span><strong>{item.count}</strong></article>)}
+            </div>
+            <div className="workflow-panel overview-progress">
+              <div className="workflow-panel-heading"><div><h3>Tiến độ xử lý phản ánh</h3><p>Phân bổ theo 5 trạng thái trong danh sách đã tải</p></div></div>
+              <div className="overview-bar" aria-hidden="true">{counts.map((item, i) => <span key={item.status} className={'overview-color-' + i} style={{width: (reports.length ? item.count / reports.length * 100 : 0) + '%'}} />)}</div>
+              <div className="overview-legend">{counts.map((item, i) => <div key={item.status}><i className={'overview-color-' + i}/><span>{statusLabels[item.status]}</span><strong>{item.count} · {reports.length ? Math.round(item.count / reports.length * 100) : 0}%</strong></div>)}</div>
+            </div>
+            <div className="workflow-panel overview-attention">
+              <div className="workflow-panel-heading"><div><h3>Công việc cần chú ý</h3><p>Theo trạng thái phản ánh hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setInboxSection('intake'); setSystemSection(null); setFeatureGroup(null) }}>Mở tiếp nhận</button></div>
+              <div className="overview-attention-grid">{counts.filter(item => item.status !== 'resolved').map(item => <article key={item.status}><span>{statusLabels[item.status]}</span><strong>{item.count}</strong></article>)}</div>
+              <p className="muted">Chưa đủ dữ liệu để xác định hồ sơ chưa phân công hoặc quá hạn.</p>
             </div>
             <div className="workflow-panel">
-              <div className="workflow-panel-heading"><div><h3>Hồ sơ mới tiếp nhận gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setInboxSection('intake'); setSystemSection(null); setFeatureGroup(null) }}>Mở tiếp nhận</button></div>
+              <div className="workflow-panel-heading"><div><h3>Phản ánh gần đây</h3><p>Danh sách rút gọn từ dữ liệu hiện có</p></div><button type="button" className="workflow-text-action" onClick={() => { setPrimary('inbox'); setInboxSection('intake'); setSystemSection(null); setFeatureGroup(null) }}>Mở tiếp nhận</button></div>
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
