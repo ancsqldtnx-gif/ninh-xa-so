@@ -38,7 +38,7 @@ alter table public.qr_codes enable row level security;
 alter table public.qr_audit_logs enable row level security;
 revoke all on public.qr_codes from anon, authenticated;
 revoke all on public.qr_audit_logs from anon, authenticated;
-grant select, insert, update, delete on public.qr_codes to authenticated;
+grant select, insert, update on public.qr_codes to authenticated;
 grant select on public.qr_audit_logs to authenticated;
 
 drop policy if exists "qr admin read" on public.qr_codes;
@@ -51,9 +51,6 @@ drop policy if exists "qr admin update" on public.qr_codes;
 create policy "qr admin update" on public.qr_codes for update to authenticated
 using (exists (select 1 from public.admin_members m where m.user_id = auth.uid()))
 with check (exists (select 1 from public.admin_members m where m.user_id = auth.uid()) and updated_by = auth.uid());
-drop policy if exists "qr admin delete" on public.qr_codes;
-create policy "qr admin delete" on public.qr_codes for delete to authenticated
-using (exists (select 1 from public.admin_members m where m.user_id = auth.uid()));
 drop policy if exists "qr audit admin read" on public.qr_audit_logs;
 create policy "qr audit admin read" on public.qr_audit_logs for select to authenticated
 using (exists (select 1 from public.admin_members m where m.user_id = auth.uid()));
