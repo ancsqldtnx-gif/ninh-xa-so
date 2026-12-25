@@ -633,13 +633,13 @@ export default function App() {
           <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>
           <span>Bảng tin</span>
         </button>
-        <button role="tab" aria-selected={publicSection === 'qr'} className={publicSection === 'qr' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('qr') }}>
-          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h3v2h-3z"/></svg>
-          <span>QR Ninh Xá</span>
-        </button>
         <button role="tab" aria-selected={publicSection === 'board'} className={publicSection === 'board' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('board') }}>
           <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 9a3 3 0 0 0 0 6M20 9a3 3 0 0 1 0 6"/></svg>
           <span>Ban quản trị</span>
+        </button>
+        <button role="tab" aria-selected={publicSection === 'qr'} className={publicSection === 'qr' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('qr') }}>
+          <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h3v2h-3z"/></svg>
+          <span>QR Ninh Xá</span>
         </button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <ContactHub />
