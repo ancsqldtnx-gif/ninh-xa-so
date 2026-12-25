@@ -309,6 +309,9 @@ end
 $qr_admin$;
 reset role;
 
+create temporary table ci_qr_code (code text);
+insert into ci_qr_code(code) select code from public.qr_codes where label = 'QR bảng tin kiểm thử';
+grant select on ci_qr_code to anon;
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 do $qr_public$
@@ -317,8 +320,8 @@ begin
   if (select count(*) from public.qr_codes) <> 0 then
     raise exception 'anonymous users must not read QR management rows directly';
   end if;
-  select code into v_code from public.qr_codes where label = 'QR bảng tin kiểm thử';
-  -- Read the code only through a test fixture created by the privileged test harness.
+  select code into v_code from ci_qr_code limit 1;
+  -- Read the code only through a temporary fixture created by the privileged test harness.
   if v_code is null then
     raise exception 'QR test fixture missing';
   end if;
@@ -354,7 +357,7 @@ select set_config('request.jwt.claim.sub', '', false);
 do $qr_paused$
 declare v_code text;
 begin
-  select code into v_code from public.qr_codes where label = 'QR bảng tin kiểm thử';
+  select code into v_code from ci_qr_code limit 1;
   if exists (select 1 from public.resolve_public_qr(v_code)) then
     raise exception 'paused QR code must not resolve publicly';
   end if;
@@ -362,8 +365,16 @@ end
 $qr_paused$;
 reset role;
 
-insert into public.qr_codes(label, category, target_type, target_url, status)
-values ('QR URL không an toàn', 'Khác', 'url', 'http://example.com', 'draft');
+do $qr_url_guard$
+begin
+  begin
+    insert into public.qr_codes(label, category, target_type, target_url, status)
+    values ('QR URL không an toàn', 'Khác', 'url', 'http://example.com', 'draft');
+    raise exception 'HTTP QR destinations must be rejected';
+  exception when check_violation then null;
+  end;
+end
+$qr_url_guard$;
 
 -- Remove deliberately unsafe legacy policies after the regression assertions.
 -- Advisors must inspect the clean candidate schema, not test-only contamination.
