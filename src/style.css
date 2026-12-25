@@ -2822,3 +2822,15 @@ body:has(.install-guide-backdrop){overflow:hidden}
   word-break:normal;
   max-width:min(360px,calc(100vw - 24px));
 }
+
+
+/* App-update status: plain text only, with no badge, pill, or container styling. */
+.update-control .update-inline-status,
+.update-control .update-inline-status.is-available{
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  min-height:0 !important;
+}
