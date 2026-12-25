@@ -59,7 +59,7 @@ export default function ReportAssignment({ reportId, value, available, onSaved }
     </label>
     {memberError && <small className="muted">Chưa tải được danh sách Ban quản trị; kiểm tra quyền truy cập.</small>}
     <label>Người trực tiếp thực hiện
-      <input value={implementer} onChange={e => setImplementer(e.target.value)} maxLength={160} placeholder="Tên người hoặc đơn vị trực tiếp thực hiện" disabled={!available || saving} />
+      <select value={implementer} onChange={e => setImplementer(e.target.value)} disabled={!available || saving || memberError}><option value="">Chưa phân công</option>{implementer && !members.some(m => m.label === implementer) && <option value={implementer}>{implementer} (đã lưu)</option>}{members.map(m => <option key={m.user_id} value={m.label}>{m.label}</option>)}</select>
     </label>
     <button className="outline" type="submit" disabled={!available || saving}>{saving ? 'Đang lưu…' : 'Lưu phân công'}</button>
     {message && <p role="status" className="muted">{message}</p>}
