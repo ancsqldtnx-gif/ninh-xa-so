@@ -492,13 +492,13 @@ export default function App() {
     }
   }
 
-  const normalizedSearch = reportSearch.trim().toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd')
+  const normalizedSearch = reportSearch.trim().toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
   const visibleReports = reports.filter(r => {
     const matchesStatus = filter === 'all' || r.status === filter
     if (!matchesStatus) return false
     if (!normalizedSearch) return true
     const searchable = [r.report_code, r.category, r.location_text, r.description, r.contact, r.transfer_agency]
-      .filter(Boolean).join(' ').toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd')
+      .filter(Boolean).join(' ').toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
     return searchable.includes(normalizedSearch)
   })
   return <div className="app-shell" onClickCapture={event => {
