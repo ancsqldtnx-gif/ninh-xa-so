@@ -114,8 +114,10 @@
   color: #315D80;
 }
 .workflow-admin-preview .workflow-subtabs button.active {
-  background: #4384B8;
-  color: #fff;
+  border-color: transparent;
+  background: #edf2ff;
+  color: #2b50c1;
+  box-shadow: none;
 }
 .workflow-admin-preview .workflow-feature-group > .workflow-text-action {
   background: #EDF4FA;
