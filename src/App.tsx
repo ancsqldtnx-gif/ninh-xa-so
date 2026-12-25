@@ -671,7 +671,7 @@ export default function App() {
                 <nav className="tabs report-operation-tabs" aria-label={'Các thao tác phản ánh ' + r.report_code}>
                   {([
                     ['detail','Chi tiết'],['assignment','Phân công'],['status','Trạng thái phản ánh'],['history','Lịch sử'],['work','Tạo công việc liên quan']
-                  ] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: current[r.id] === key ? undefined : key }))>{label}</button>)}
+                  ] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => { const next = { ...current }; if (next[r.id] === key) delete next[r.id]; else next[r.id] = key; return next })}>{label}</button>)}
                 </nav>
                 {reportPanels[r.id] && <section className="report-operation-panel" aria-label={labelForReportPanel(reportPanels[r.id])}>
                   {reportPanels[r.id] === 'detail' && <><p className="report-location">⌖ {r.location_text}</p><p className="report-description">{r.description}</p>{r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}<ReportImages reportCode={r.report_code} /></>}
