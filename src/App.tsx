@@ -702,21 +702,12 @@ export default function App() {
             </div>}
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
               <div className="report-search-tools intake-search-tools">
-                <div className="report-search-bar">
+                <div className="report-search-bar report-search-inline">
                   <label className="report-search-field"><span>Tìm kiếm phản ánh</span><input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Nhập mã, địa điểm, nội dung…" aria-label="Tìm kiếm phản ánh" /></label>
-                  {reportSearch && <button className="outline" type="button" onClick={()=>setReportSearch('')} aria-label="Xóa từ khóa">×</button>}
-                  <button type="button" className="outline" aria-expanded={showReportFilters} aria-controls="report-filters" onClick={()=>setShowReportFilters(v=>!v)}>Bộ lọc{filter !== 'all' || reportPeriod !== 'all' || reportCategory !== 'all' ? ' •' : ''}</button>
+                  <button type="button" className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
+                  <button type="button" className="outline" onClick={()=>{setReportSearch('');setFilter('all');setReportPeriod('all');setReportCategory('all')}}>Đặt lại</button>
                 </div>
-                {showReportFilters && <div id="report-filters" className="report-filter-panel">
-                  <label>Trạng thái phản ánh<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></label>
-                  <label>Thời gian tiếp nhận<select value={reportPeriod} onChange={e=>setReportPeriod(e.target.value as typeof reportPeriod)}><option value="all">Tất cả</option><option value="today">Hôm nay</option><option value="7">7 ngày gần đây</option><option value="30">30 ngày gần đây</option></select></label>
-                  <label>Lĩnh vực phản ánh<select value={reportCategory} onChange={e=>setReportCategory(e.target.value)}><option value="all">Tất cả lĩnh vực</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-                  <button type="button" className="outline" onClick={()=>setShowReportFilters(false)}>Thu gọn</button>
-                </div>}
-                <div className="report-search-summary report-search-actions">
-                  {(reportSearch || filter !== 'all' || reportPeriod !== 'all' || reportCategory !== 'all') && <button type="button" className="outline" onClick={()=>{setReportSearch('');setFilter('all');setReportPeriod('all');setReportCategory('all')}}>Đặt lại</button>}
-                  <button className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
-                </div>
+                <p className="report-search-hint">Nhập mã, địa điểm hoặc nội dung để tìm kiếm phản ánh.</p>
               </div>
               {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
                 <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
