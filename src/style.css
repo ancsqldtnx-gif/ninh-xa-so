@@ -2811,3 +2811,23 @@ body:has(.install-guide-backdrop){overflow:hidden}
  .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card h3{font-size:18px}
  .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card p{font-size:14px}
 }
+
+
+/* Update feedback below the app-update control is text-only, without a pill or alert frame. */
+.app-shell .update-control .update-inline-status{
+  display:block;
+  width:auto;
+  margin:5px 0 0;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit;
+  text-align:left;
+}
+.app-shell .update-control .update-inline-status.is-available{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
