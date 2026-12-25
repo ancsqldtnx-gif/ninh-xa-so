@@ -2627,3 +2627,8 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-search-tools .report-search-bar .report-search-field{margin:0;align-self:end}
 .report-search-tools .report-search-bar .report-search-field input,
 .report-search-tools .report-search-bar button[aria-controls="report-filters"]{box-sizing:border-box;height:42px;min-height:42px;margin:0;align-self:end;transform:none}
+
+/* Report list actions: compact, aligned and independent of the search field. */
+.report-search-tools .report-search-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+.report-search-tools .report-search-actions:empty{display:none}
+.report-search-tools .report-search-actions button{box-sizing:border-box;min-height:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;line-height:1.2;font-size:14px;margin:0;width:auto;grid-column:auto}
