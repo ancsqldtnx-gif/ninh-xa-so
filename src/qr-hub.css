@@ -865,3 +865,15 @@
 @media(prefers-reduced-motion:reduce){
   .qr-hub .qr-planet-orbit{animation:none}
 }
+
+
+/* Keep each orbital track precisely centered while it revolves. */
+.qr-hub .qr-planet-orbit{
+  margin:0;
+  transform:translate(-50%,-50%);
+}
+@keyframes qr-planet-revolution{to{rotate:360deg}}
+@media(max-width:680px){
+  .qr-hub .qr-planet-orbit-b{margin:0}
+  .qr-hub .qr-planet-orbit-c{margin:0}
+}
