@@ -60,7 +60,9 @@ begin
 end $$;
 
 -- The report cannot be archived while its linked work item is still active.
+reset role;
 update public.reports set status='resolved' where report_code='NXS-ABCDEF1234';
+set local role authenticated;
 do $$
 begin
   begin
