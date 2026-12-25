@@ -36,6 +36,11 @@ on conflict do nothing;
 
 select id as test_report_id from public.reports where report_code='NXS-ABCDEF1234' \gset
 
+create function pg_temp.mark_report_resolved(p_report_code text)
+returns void language sql security definer
+set search_path = public, pg_temp
+as $ update public.reports set status='resolved' where report_code=p_report_code $;
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 
@@ -60,9 +65,7 @@ begin
 end $$;
 
 -- The report cannot be archived while its linked work item is still active.
-reset role;
-update public.reports set status='resolved' where report_code='NXS-ABCDEF1234';
-set local role authenticated;
+select pg_temp.mark_report_resolved('NXS-ABCDEF1234');
 do $$
 begin
   begin
@@ -87,12 +90,12 @@ insert into public.work_items(work_code,report_id,title,category,location_text,d
 values ('CV-CI-STANDALONE-001',null,'Kiểm tra điểm tập kết rác','Vệ sinh môi trường',
         'Ngõ độc lập, khu kiểm thử','Kiểm tra tình trạng vệ sinh tại điểm tập kết rác do Ban quản trị phát hiện.',
         'Bình thường');
-do $
+do $$
 begin
   if not exists (select 1 from public.work_items where work_code='CV-CI-STANDALONE-001' and report_id is null) then
     raise exception 'standalone work item must not require a citizen report';
   end if;
-end $;
+end $$;
 
 insert into storage.objects(bucket_id,name)
 select 'work-item-files','CV-CI-RELATED-001/' || n || '.jpg' from generate_series(1,5) n;
