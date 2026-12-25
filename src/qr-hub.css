@@ -1073,3 +1073,27 @@
     box-shadow:none;
   }
 }
+
+
+/* QR galaxy continuity: remove the illustration viewport clipping on every side.
+   Keep the hero's rounded outer boundary, but let all ten orbiting planets pass
+   through the former QR-stage edges without being cut off. The stage itself
+   stays transparent so the single hero galaxy remains continuous underneath. */
+.qr-hub .qr-visual-stage.qr-circuit-stage,
+.qr-hub .qr-visual-stage{
+  overflow:visible!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.qr-hub .qr-clean-visual{
+  overflow:visible!important;
+  background:transparent!important;
+}
+@media(max-width:680px){
+  .qr-hub .qr-visual-stage.qr-circuit-stage,
+  .qr-hub .qr-visual-stage,
+  .qr-hub .qr-clean-visual{
+    overflow:visible!important;
+  }
+}
