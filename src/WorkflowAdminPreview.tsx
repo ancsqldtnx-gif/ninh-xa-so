@@ -12,6 +12,7 @@ type Props = {
   onLogout: () => void
   announcementsNode: ReactNode
   contactsNode: ReactNode
+  coordinationNode: ReactNode
 }
 
 const sections: Record<Exclude<SectionKey, 'intake' | 'overview' | 'announcements' | 'contacts'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
@@ -83,7 +84,7 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? 'Chưa xác định' : date.toLocaleString('vi-VN')
 }
 
-export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode }: Props) {
+export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode, coordinationNode }: Props) {
   const [primary, setPrimary] = useState<PrimaryKey>('overview')
   const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup' | null>(null)
   const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts' | null>(null)
@@ -136,6 +137,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
         )}
         <div className="workflow-module-content">
           <div className="workflow-module-panel" hidden={primary !== 'inbox' || inboxSection !== 'intake'}>{children}</div>
+          <div className="workflow-module-panel" hidden={primary !== 'inbox' || inboxSection !== 'coordination'}>{coordinationNode}</div>
           <div className="workflow-module-panel" hidden={primary !== 'system' || systemSection !== 'announcements'}>{announcementsNode}</div>
           <div className="workflow-module-panel" hidden={primary !== 'system' || systemSection !== 'contacts'}>{contactsNode}</div>
         </div>
@@ -164,7 +166,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
-        ) : ((primary === 'inbox' && (inboxSection === 'coordination' || inboxSection === 'followup')) || (primary === 'system' && (systemSection === 'staff' || systemSection === 'reports' || systemSection === 'catalog'))) && selected ? (
+        ) : ((primary === 'inbox' && inboxSection === 'followup') || (primary === 'system' && (systemSection === 'staff' || systemSection === 'reports' || systemSection === 'catalog'))) && selected ? (
           <section className="workflow-screen">
             <div className="workflow-screen-heading">
               <div><p className="eyebrow">{selected.eyebrow}</p><h2>{selected.title}</h2><p className="muted">{selected.summary}</p></div>
