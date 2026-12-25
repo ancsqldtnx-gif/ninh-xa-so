@@ -45,7 +45,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     <div className="qr-landing-copy">
      <span className="qr-kicker"><span className="qr-kicker-dot"/> TIỆN ÍCH CỘNG ĐỒNG SỐ</span>
      <div className="qr-brand-lockup"><span className="qr-brand-icon"><img src="/images/ninh-xa-logo.JPG" alt="" /></span><span><strong>QR NINH XÁ SỐ</strong><small>Kết nối thông tin · Mở lối tiện ích</small></span></div>
-     <h2>Từ điểm chạm nhỏ,<br/><em>Đến bước tiến lớn</em></h2>
+     <h2>Từ một điểm chạm<br/><em>Đến muôn vàn kết nối</em><br/>Cùng Ninh Xá vươn tới tương lai</h2>
      <p>Quét mã QR trực tiếp bằng camera hoặc chọn ảnh mã QR đã lưu trên điện thoại để nhanh chóng truy cập thông tin, thông báo, giấy mời và các tiện ích số của Tổ dân phố Ninh Xá. Mã QR có thể được chia sẻ qua nhóm Zalo, tin nhắn, mạng xã hội, in trên giấy mời, niêm yết tại bảng tin hoặc đặt tại các địa điểm công cộng. Chỉ với vài thao tác đơn giản, người dân có thể tiếp cận thông tin thuận tiện, nhanh chóng và mọi lúc, mọi nơi.</p>
      <div className="qr-landing-actions">
       <button type="button" className="qr-primary-action" onClick={()=>void startCamera()}><span className="qr-action-icon">⌗</span><span><strong>Quét mã bằng camera</strong><small>Mở camera và căn mã vào khung</small></span><b>→</b></button>
