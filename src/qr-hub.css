@@ -315,3 +315,11 @@
 @media(prefers-reduced-motion:reduce){
   .qr-primary-action,.qr-upload-action{transition:none}
 }
+
+
+/* Three-line QR slogan: distinct but harmonious brand colors. */
+.qr-landing-copy h2.qr-slogan{display:grid;gap:3px}
+.qr-landing-copy h2 .qr-slogan-line{display:block}
+.qr-landing-copy h2 .qr-slogan-one{color:#1c2c4b}
+.qr-landing-copy h2 .qr-slogan-two{color:#315bd6}
+.qr-landing-copy h2 .qr-slogan-three{color:#168b83}
