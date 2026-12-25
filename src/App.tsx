@@ -313,12 +313,14 @@ export default function App() {
       setInstallHelp('Vừa gửi phản ánh. Hãy lưu cả mã tiếp nhận và mã bí mật; sau đó nhấn “Gửi phản ánh khác” rồi mới cập nhật ứng dụng để không mất mã tra cứu.')
       return
     }
-    const hasFormDraft = Array.from(document.querySelectorAll('form')).some(form => {
-      const textFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
+    // Only protect an unfinished public report. Admin login/search forms must not block app updates.
+    const reportForm = document.querySelector<HTMLFormElement>('.report-submit-form')
+    const hasFormDraft = reportForm ? (() => {
+      const textFields = Array.from(reportForm.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
       const hasText = textFields.some(field => field.value.trim().length > 0)
-      const hasFiles = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="file"]')).some(field => Boolean(field.files?.length))
+      const hasFiles = Array.from(reportForm.querySelectorAll<HTMLInputElement>('input[type="file"]')).some(field => Boolean(field.files?.length))
       return hasText || hasFiles
-    })
+    })() : false
     if (hasUnsavedInput || hasFormDraft || busy) {
       setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
       return
@@ -657,7 +659,7 @@ export default function App() {
               if (!window.confirm('Anh đã lưu cả mã tiếp nhận và mã bí mật chưa? Mã bí mật chỉ hiển thị một lần.')) return
               setSentCode('');setSentSecret('');setUploadNotice('');setCopyNotice('')
             }}>Gửi phản ánh khác</button></div> :
-          <form onSubmit={submitReport} onChange={handleReportFormChange}>
+          <form className="report-submit-form" onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi thông tin phản ánh</h2><span>* Thông tin bắt buộc</span></div>
             <p className="field-help report-intro">Điền thông tin sự việc để Ban quản trị tiếp nhận và phối hợp xử lý.</p>
             <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
