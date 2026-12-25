@@ -726,3 +726,24 @@
   height:160%;
   object-fit:fill;
 }
+
+
+/* Manual QR entry: enforce readable contrast on the white input surface. */
+.qr-hub .qr-manual-inline summary{
+  color:#243b5a !important;
+}
+.qr-hub .qr-manual-inline form label{
+  color:#344a66 !important;
+}
+.qr-hub .qr-manual-inline form input{
+  color:#172b46 !important;
+  -webkit-text-fill-color:#172b46 !important;
+  caret-color:#172b46;
+  background:#fff !important;
+  opacity:1 !important;
+}
+.qr-hub .qr-manual-inline form input::placeholder{
+  color:#64748b !important;
+  -webkit-text-fill-color:#64748b !important;
+  opacity:1 !important;
+}
