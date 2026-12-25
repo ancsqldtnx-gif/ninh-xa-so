@@ -718,3 +718,11 @@
  .qr-hub .qr-primary-action strong,.qr-hub .qr-upload-action strong{font-size:16px}
  .qr-hub .qr-primary-action small,.qr-hub .qr-upload-action small{font-size:13px}
 }
+
+
+/* Requested: crop the logo's built-in side whitespace inside its existing frame. */
+.qr-hub .qr-brand-icon img{
+  width:160%;
+  height:160%;
+  object-fit:fill;
+}
