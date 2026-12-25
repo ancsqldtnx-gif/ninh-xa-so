@@ -2612,3 +2612,9 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-search-tools .report-search-field input{padding-right:42px}
 .report-search-tools .report-search-summary{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%}
 .report-search-tools .report-search-summary .small-muted{flex:1;margin:0}
+
+/* Align the search input and filter toggle on the same baseline. */
+.report-search-tools .report-search-bar{align-items:end;column-gap:10px}
+.report-search-tools .report-search-bar button[aria-controls="report-filters"]{box-sizing:border-box;align-self:end;justify-self:stretch;height:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;line-height:1.2}
+.report-search-tools .report-search-summary .small-muted{font-size:14px;line-height:1.5;font-weight:600}
+.report-search-tools .report-search-summary .report-refresh-button{font-size:14px;line-height:1.3}
