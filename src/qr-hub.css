@@ -373,3 +373,56 @@
  .qr-hub .qr-visual-caption{right:0;bottom:1%;padding:7px 8px;font-size:6px}
  .qr-hub .qr-network-node{width:30px;height:30px}
 }
+
+
+/* QR hero: one clear, modern digital mark; remove decorative visual clutter. */
+.qr-hub .qr-visual-stage{
+  min-height:350px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.qr-hub .qr-hero-orb{
+  position:absolute;
+  width:min(76%,300px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:linear-gradient(145deg,#edf2ff 0%,#e8f8f5 100%);
+  border:1px solid #dce8f4;
+}
+.qr-hub .qr-hero-mark{
+  position:relative;
+  z-index:1;
+  width:min(78%,286px);
+  filter:drop-shadow(0 18px 28px #243d8218);
+  animation:qr-mark-float 5s ease-in-out infinite;
+}
+.qr-hub .qr-hero-mark svg{display:block;width:100%;height:auto}
+.qr-hub .qr-hero-connection{
+  position:absolute;
+  z-index:0;
+  width:10px;height:10px;border:2px solid #fff;border-radius:50%;
+  background:#168b83;box-shadow:0 0 0 6px #168b8318;
+}
+.qr-hub .qr-hero-connection-a{top:22%;left:17%}
+.qr-hub .qr-hero-connection-b{right:15%;bottom:20%;background:#315bd6;box-shadow:0 0 0 6px #315bd618}
+.qr-hub .qr-hero-chip{
+  position:absolute;z-index:2;display:flex;align-items:center;gap:8px;
+  padding:10px 13px;border:1px solid #e0e8f3;border-radius:11px;
+  background:#fff;color:#52627c;box-shadow:0 7px 20px #1c2c4b10;
+  font-size:9px;font-weight:850;letter-spacing:.7px;
+}
+.qr-hub .qr-hero-chip-top{top:12%;right:1%}
+.qr-hub .qr-hero-chip-top span{width:7px;height:7px;border-radius:50%;background:#168b83;box-shadow:0 0 0 4px #168b8318}
+.qr-hub .qr-hero-chip-bottom{bottom:10%;left:1%}
+.qr-hub .qr-hero-chip-bottom b{color:#168b83}
+@keyframes qr-mark-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:680px){
+ .qr-hub .qr-visual-stage{min-height:260px}
+ .qr-hub .qr-hero-mark{width:min(68%,230px)}
+ .qr-hub .qr-hero-chip{padding:8px 10px;font-size:8px}
+ .qr-hub .qr-hero-chip-top{top:8%;right:0}
+ .qr-hub .qr-hero-chip-bottom{bottom:6%;left:0}
+}
+@media(max-width:390px){.qr-hub .qr-visual-stage{min-height:235px}}
+@media(prefers-reduced-motion:reduce){.qr-hub .qr-hero-mark{animation:none}}
