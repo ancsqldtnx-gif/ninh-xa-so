@@ -352,6 +352,24 @@ end
 $qr_audit$;
 reset role;
 
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', false);
+do $qr_nonadmin$
+declare affected integer;
+begin
+  if (select count(*) from public.qr_codes) <> 0 then
+    raise exception 'non-admin authenticated users must not read QR management records';
+  end if;
+  update public.qr_codes set status = 'active' where label = 'QR bảng tin kiểm thử';
+  get diagnostics affected = row_count;
+  if affected <> 0 then raise exception 'non-admin authenticated users must not change QR status'; end if;
+  if (select count(*) from public.qr_audit_logs) <> 0 then
+    raise exception 'non-admin authenticated users must not read QR audit logs';
+  end if;
+end
+$qr_nonadmin$;
+reset role;
+
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 do $qr_paused$
