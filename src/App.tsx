@@ -38,6 +38,9 @@ export default function App() {
   const [assignmentAvailable, setAssignmentAvailable] = useState(false)
   const [filter, setFilter] = useState('all')
   const [reportSearch, setReportSearch] = useState('')
+  const [showReportFilters, setShowReportFilters] = useState(false)
+  const [reportPeriod, setReportPeriod] = useState<'all' | 'today' | '7' | '30'>('all')
+  const [reportCategory, setReportCategory] = useState('all')
   const [reportPanels, setReportPanels] = useState<Record<string, 'detail' | 'assignment' | 'status' | 'history' | 'work' | undefined>>({})
   const [sentSecret, setSentSecret] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
@@ -497,7 +500,13 @@ export default function App() {
   const normalizedSearch = reportSearch.trim().toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
   const visibleReports = reports.filter(r => {
     const matchesStatus = filter === 'all' || r.status === filter
-    if (!matchesStatus) return false
+    if (!matchesStatus || (reportCategory !== 'all' && r.category !== reportCategory)) return false
+    if (reportPeriod !== 'all') {
+      const start = new Date()
+      if (reportPeriod === 'today') start.setHours(0, 0, 0, 0)
+      else start.setTime(start.getTime() - Number(reportPeriod) * 86400000)
+      if (new Date(r.created_at).getTime() < start.getTime()) return false
+    }
     if (!normalizedSearch) return true
     const searchable = [r.report_code, r.category, r.location_text, r.description, r.contact, r.transfer_agency]
       .filter(Boolean).join(' ').toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
@@ -659,13 +668,25 @@ export default function App() {
         >
           <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Hộp thư phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
-              <div className="dash-tools report-search-tools">
-                <label className="report-search-field"><span>Tìm kiếm phản ánh</span><input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Mã, lĩnh vực, địa điểm, nội dung hoặc liên hệ…" aria-label="Tìm kiếm phản ánh" /></label>
-                <label className="report-filter-field"><span>Lọc trạng thái</span><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Lọc theo trạng thái"><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></label>
-                <button className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
+              <div className="report-search-tools">
+                <div className="report-search-bar">
+                  <label className="report-search-field"><span>Tìm kiếm phản ánh</span><input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Nhập mã, địa điểm, nội dung…" aria-label="Tìm kiếm phản ánh" /></label>
+                  {reportSearch && <button className="outline" type="button" onClick={()=>setReportSearch('')} aria-label="Xóa từ khóa">×</button>}
+                  <button type="button" className="outline" aria-expanded={showReportFilters} aria-controls="report-filters" onClick={()=>setShowReportFilters(v=>!v)}>Bộ lọc{filter !== 'all' || reportPeriod !== 'all' || reportCategory !== 'all' ? ' •' : ''}</button>
+                </div>
+                {showReportFilters && <div id="report-filters" className="report-filter-panel">
+                  <label>Trạng thái phản ánh<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></label>
+                  <label>Thời gian tiếp nhận<select value={reportPeriod} onChange={e=>setReportPeriod(e.target.value as typeof reportPeriod)}><option value="all">Tất cả</option><option value="today">Hôm nay</option><option value="7">7 ngày gần đây</option><option value="30">30 ngày gần đây</option></select></label>
+                  <label>Lĩnh vực phản ánh<select value={reportCategory} onChange={e=>setReportCategory(e.target.value)}><option value="all">Tất cả lĩnh vực</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                  <button type="button" className="outline" onClick={()=>setShowReportFilters(false)}>Thu gọn</button>
+                </div>}
+                <div className="report-search-summary">
+                  <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh.</p>
+                  {(reportSearch || filter !== 'all' || reportPeriod !== 'all' || reportCategory !== 'all') && <button type="button" className="outline" onClick={()=>{setReportSearch('');setFilter('all');setReportPeriod('all');setReportCategory('all')}}>Đặt lại</button>}
+                  <button className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
+                </div>
               </div>
-              <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh{reportSearch.trim() ? ' phù hợp tìm kiếm' : ''}.</p>
-              {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc bỏ bộ lọc trạng thái.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
+              {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
                 <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
                 <div className="report-summary-line"><span className="report-code">{r.report_code}</span><span className="status-value">{statusLabels[r.status]}</span></div>
                 <nav className="tabs report-operation-tabs" aria-label={'Các thao tác phản ánh ' + r.report_code}>
