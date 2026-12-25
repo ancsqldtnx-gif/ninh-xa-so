@@ -38,6 +38,7 @@ export default function App() {
   const [filter, setFilter] = useState('all')
   const [reportSearch, setReportSearch] = useState('')
   const [reportPanels, setReportPanels] = useState<Record<string, 'detail' | 'assignment' | 'status' | 'history' | 'work'>>({})
+  const [reportPanelVisited, setReportPanelVisited] = useState<Record<string, Array<'detail' | 'assignment' | 'status' | 'history' | 'work'>>>({})
   const [sentSecret, setSentSecret] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [copyNotice, setCopyNotice] = useState('')
@@ -670,19 +671,19 @@ export default function App() {
                 <nav className="tabs report-operation-tabs" role="tablist" aria-label={'Các mục quản lý phản ánh ' + r.report_code}>
                   {([
                     ['detail','Chi tiết'],['assignment','Phân công'],['status','Trạng thái phản ánh'],['history','Lịch sử'],['work','Tạo công việc liên quan']
-                  ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={(reportPanels[r.id] ?? 'detail') === key} className={(reportPanels[r.id] ?? 'detail') === key ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: key }))}>{label}</button>)}
+                  ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={(reportPanels[r.id] ?? 'detail') === key} className={(reportPanels[r.id] ?? 'detail') === key ? 'active' : ''} onClick={() => { setReportPanels(current => ({ ...current, [r.id]: key })); setReportPanelVisited(current => ({ ...current, [r.id]: Array.from(new Set([...(current[r.id] ?? ['detail']), key])) })) }}>{label}</button>)}
                 </nav>
-                <section className="report-operation-panel" role="tabpanel">
-                  {(reportPanels[r.id] ?? 'detail') === 'detail' && <>
+                <section className="report-operation-panel">
+                  <div role="tabpanel" hidden={(reportPanels[r.id] ?? 'detail') !== 'detail'}>
                     <p className="report-location">⌖ {r.location_text}</p>
                     <p className="report-description">{r.description}</p>
                     {r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}
                     <ReportImages reportCode={r.report_code} />
-                  </>}
-                  {reportPanels[r.id] === 'assignment' && <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />}
-                  {reportPanels[r.id] === 'status' && <ReportStatusPanel report={r} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} onTransfer={() => void markTransferred(r)} transferring={transferringId === r.id} />}
-                  {reportPanels[r.id] === 'history' && <ReportHistory reportId={r.id} />}
-                  {reportPanels[r.id] === 'work' && <ReportWorkItems reportId={r.id} reportCode={r.report_code} />}
+                  </div>
+                  <div role="tabpanel" hidden={reportPanels[r.id] !== 'assignment'}>{(reportPanelVisited[r.id] ?? ['detail']).includes('assignment') && <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />}</div>
+                  <div role="tabpanel" hidden={reportPanels[r.id] !== 'status'}>{(reportPanelVisited[r.id] ?? ['detail']).includes('status') && <ReportStatusPanel report={r} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} onTransfer={() => void markTransferred(r)} transferring={transferringId === r.id} />}</div>
+                  <div role="tabpanel" hidden={reportPanels[r.id] !== 'history'}>{(reportPanelVisited[r.id] ?? ['detail']).includes('history') && <ReportHistory reportId={r.id} />}</div>
+                  <div role="tabpanel" hidden={reportPanels[r.id] !== 'work'}>{(reportPanelVisited[r.id] ?? ['detail']).includes('work') && <ReportWorkItems reportId={r.id} reportCode={r.report_code} />}</div>
                 </section>
                 <div className="report-card-footer"><ArchiveReportButton report={r} onArchived={() => void loadReports()} /></div>
               </article>)}</div>}
