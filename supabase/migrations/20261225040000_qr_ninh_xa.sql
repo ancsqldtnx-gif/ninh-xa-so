@@ -69,9 +69,6 @@ begin
      (new.scan_count is distinct from old.scan_count or new.last_scanned_at is distinct from old.last_scanned_at) then
     return new;
   end if;
-  if tg_op = 'UPDATE' and old.announcement_id is not null and new.announcement_id is null then
-    new.status := 'revoked';
-  end if;
   new.updated_at := now();
   new.updated_by := auth.uid();
   if tg_op = 'UPDATE' and (
@@ -80,6 +77,11 @@ begin
     or new.target_url is distinct from old.target_url
   ) then
     new.status := 'draft';
+  end if;
+  -- If the linked announcement itself is deleted, permanently revoke this QR.
+  if tg_op = 'UPDATE' and old.target_type = 'announcement' and new.target_type = 'announcement'
+     and old.announcement_id is not null and new.announcement_id is null then
+    new.status := 'revoked';
   end if;
   return new;
 end;
