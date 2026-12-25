@@ -121,13 +121,13 @@ jobs:
           set -euo pipefail
           if grep -q 'compatibility=enabled' /tmp/ninh-xa-so-preview-mode; then
             for html in /tmp/ninh-xa-so-previous-index.html /tmp/ninh-xa-so-current-index.html; do
-              for asset in $(grep -oE '(/assets/[^" ]+\\.(js|css))' "$html" | sort -u); do
+              for asset in $(grep -oE '(/assets/[^" ]+\.(js|css))' "$html" | sort -u); do
                 test -s "dist$asset" || { echo "::error::Missing built asset in compatibility bundle: $asset"; exit 1; }
               done
             done
             echo "Both previous and current HTML asset references exist in dist."
           else
-            for asset in $(grep -oE '(/assets/[^" ]+\\.(js|css))' /tmp/ninh-xa-so-current-index.html | sort -u); do
+            for asset in $(grep -oE '(/assets/[^" ]+\.(js|css))' /tmp/ninh-xa-so-current-index.html | sort -u); do
               test -s "dist$asset" || { echo "::error::Missing current build asset: $asset"; exit 1; }
             done
             echo "Current HTML asset references exist in dist."
@@ -143,8 +143,8 @@ jobs:
             cp /tmp/ninh-xa-so-previous-index.html dist/index.html
             npx --yes wrangler@4 deploy --config wrangler.preview.jsonc
 
-            current_js="$(grep -oE 'src="/assets/[^"]+\\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
-            current_css="$(grep -oE 'href="/assets/[^"]+\\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+            current_js="$(grep -oE 'src="/assets/[^"]+\.js[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
+            current_css="$(grep -oE 'href="/assets/[^"]+\.css[^"]*"' /tmp/ninh-xa-so-current-index.html | head -1 | cut -d '"' -f2)"
             ready=0
             for attempt in {1..18}; do
               js_type="$(curl --silent --show-error --location -o /tmp/compat-js -w '%{http_code} %{content_type}' "$origin$current_js" || true)"
