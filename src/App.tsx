@@ -14,6 +14,16 @@ import DemoWorkbench from './DemoWorkbench'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
+function SelectedPhotoPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file)
+    setUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [file])
+  return <figure className="selected-photo">{url && <img src={url} alt={'Ảnh đã chọn: ' + file.name} />}<figcaption>{file.name}</figcaption></figure>
+}
+
 const categories = ['An ninh, trật tự', 'Phòng cháy, chữa cháy', 'Vệ sinh môi trường', 'Trật tự đô thị', 'Giao thông', 'Đường, điện, thoát nước', 'Khác']
 const statuses: ReportStatus[] = ['received', 'verifying', 'processing', 'resolved', 'transferred']
 const labelForReportPanel = (key: 'detail' | 'assignment' | 'status' | 'history' | 'work') => ({ detail: 'Chi tiết phản ánh', assignment: 'Phân công', status: 'Trạng thái phản ánh', history: 'Lịch sử', work: 'Công việc liên quan' })[key]
@@ -623,7 +633,7 @@ export default function App() {
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <ContactHub />
         <div className="panel form-panel">
-          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Cảm ơn anh/chị.</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
+          {sentCode ? <div className="success-state"><div className="check">✓</div><p className="eyebrow">ĐÃ GHI NHẬN YÊU CẦU</p><h2>Gửi phản ánh thành công</h2><p>Mã tiếp nhận của anh/chị:</p><div className="code-box">{sentCode}</div>
             <button className="outline copy-button" onClick={() => void copyValue(sentCode, 'Mã tiếp nhận')}>Sao chép mã tiếp nhận</button>
             <p>Mã bí mật tra cứu (chỉ hiển thị lần này):</p><div className="code-box secret-code">{sentSecret}</div>
             <button className="outline copy-button" onClick={() => void copyValue(sentSecret, 'Mã bí mật')}>Sao chép mã bí mật</button>
@@ -638,8 +648,9 @@ export default function App() {
             }}>Gửi phản ánh khác</button></div> :
           <form onSubmit={submitReport} onChange={handleReportFormChange}>
             <div className="form-heading"><h2>Gửi thông tin phản ánh</h2><span>* Thông tin bắt buộc</span></div>
+            <p className="field-help report-intro">Điền thông tin sự việc để Ban quản trị tiếp nhận và phối hợp xử lý.</p>
             <label>Lĩnh vực phản ánh *</label><select name="category" required>{categories.map(c => <option key={c}>{c}</option>)}</select>
-            <label>Địa điểm cụ thể *</label><input name="location" required minLength={3} maxLength={500} aria-describedby="location-help" /><p className="field-help" id="location-help">Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết...</p>
+            <label>Địa điểm cụ thể *</label><input name="location" placeholder="Ví dụ: ngõ…, đường…, gần…" required minLength={3} maxLength={500} aria-describedby="location-help" /><p className="field-help" id="location-help">Ghi rõ tên đường, ngõ, số nhà hoặc vị trí dễ nhận biết...</p>
             <label>Nội dung sự việc *</label><DescriptionTextarea name="description" required minLength={15} maxLength={3000} rows={5} aria-describedby="description-help" /><p className="field-help" id="description-help">Nêu thời gian, diễn biến, tình trạng hiện tại và thông tin liên quan. Trình bày đúng sự việc đã biết; phân biệt rõ điều trực tiếp chứng kiến với thông tin nghe lại.</p>
             <label>Hình ảnh, tài liệu minh họa</label><p className="field-help">Không bắt buộc · Tối đa 5 ảnh</p>
             <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={e => {
@@ -648,8 +659,8 @@ export default function App() {
               setSelectedImages(files); setNotice('')
             }} />
             <p className="field-help">JPG, PNG, WebP hoặc HEIC/HEIF (nếu thiết bị hỗ trợ), tối đa 15 MB/ảnh. Ảnh được nén và chỉ quản trị viên có quyền mới xem được.</p>
-            {selectedImages.length > 0 && <p className="small-muted">Đã chọn: {selectedImages.map(file => file.name).join(', ')}</p>}
-            <label>Thông tin liên hệ để trao đổi</label><p className="field-help">Không bắt buộc</p><input name="contact" maxLength={120} aria-describedby="contact-help" /><p className="field-help" id="contact-help">Số điện thoại hoặc phương thức liên hệ thuận tiện</p>
+            {selectedImages.length > 0 && <div className="selected-photos" aria-label="Ảnh đã chọn">{selectedImages.map((file, i) => <SelectedPhotoPreview key={i + file.name} file={file} />)}</div>}
+            <label>Thông tin liên hệ để trao đổi</label><p className="field-help">Không bắt buộc</p><input name="contact" placeholder="Nhập số điện thoại hoặc cách liên hệ" maxLength={120} aria-describedby="contact-help" /><p className="field-help" id="contact-help">Số điện thoại hoặc phương thức liên hệ thuận tiện</p>
             <p className="consent">Khi gửi phản ánh, anh/chị xác nhận nội dung cung cấp là trung thực theo hiểu biết của mình và đồng ý để người được phân quyền tiếp nhận, sử dụng thông tin cho mục đích rà soát, xác minh và phối hợp xử lý theo thẩm quyền.</p>
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
