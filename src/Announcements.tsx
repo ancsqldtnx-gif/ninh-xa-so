@@ -14,6 +14,8 @@ type Announcement = {
 
 export default function Announcements({ showAdminTools = false }: { showAdminTools?: boolean }) {
   const [items, setItems] = useState<Announcement[]>([])
+  const [openedId, setOpenedId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Thông báo')
@@ -33,22 +35,31 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
     }
   }
 
-    async function load() {
-    if (!supabase) return
+  async function load() {
+    if (!supabase) { setLoading(false); return }
+    setLoading(true)
     try {
-      const { data, error } = await supabase.from('public_announcements')
+      let query = supabase.from('public_announcements')
         .select('id,category,title,content,is_published,created_at,published_at')
-        .order('created_at', { ascending: false }).limit(50)
+      if (!showAdminTools) query = query.eq('is_published', true)
+      const { data, error } = await query
+        .order('published_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(50)
       if (error) throw error
       setItems((data ?? []) as Announcement[])
     } catch {
       setMessage('Bảng tin chưa được kích hoạt hoặc hiện không tải được.')
+    } finally {
+      setLoading(false)
     }
   }
 
   useEffect(() => {
     if (!supabase) return
     let cancelled = false
+    if (!showAdminTools) {
+      void load()
+      return () => { cancelled = true }
+    }
     void (async () => {
       try {
         const { data, error } = await supabase.auth.getUser()
@@ -70,7 +81,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
       })
     })
     return () => { cancelled = true; listener.subscription.unsubscribe() }
-  }, [])
+  }, [showAdminTools])
 
   function startEdit(item: Announcement) {
     setEditingId(item.id)
@@ -167,11 +178,14 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
     <div className="panel announcements-panel">
       <p className="eyebrow">TIN TỨC · THÔNG BÁO</p>
       <h2>Bảng tin Ninh Xá Số</h2>
-      {visibleItems.length === 0 ? <div className="empty">Chưa có thông báo được duyệt đăng.</div> :
+      {loading ? <p className="muted" role="status">Đang tải bảng tin…</p> : visibleItems.length === 0 ? <div className="empty">{message || 'Chưa có thông báo được duyệt đăng.'}</div> :
         <div className="announcement-list">{visibleItems.map(item => <article className="announcement-card" key={item.id}>
           <div className="announcement-meta"><span>{item.category}</span><time>{new Date(item.published_at ?? item.created_at).toLocaleDateString('vi-VN')}</time></div>
           <h3>{item.title}</h3>
-          <p>{item.content}</p>
+          {showAdminTools && isAdmin ? <p style={{ whiteSpace: 'pre-wrap' }}>{item.content}</p> : <>
+            <button type="button" className="outline" aria-expanded={openedId === item.id} aria-controls={'announcement-' + item.id} onClick={() => setOpenedId(current => current === item.id ? null : item.id)}>{openedId === item.id ? 'Thu gọn tin' : 'Xem nội dung'}</button>
+            {openedId === item.id && <div id={'announcement-' + item.id} className="announcement-content" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><p>{item.content}</p></div>}
+          </>}
           {showAdminTools && isAdmin && <div className="announcement-actions">
             <button className="outline" onClick={() => startEdit(item)}>Sửa nội dung</button>
             <button className="outline" onClick={() => void togglePublish(item)}>{item.is_published ? 'Gỡ khỏi bảng tin' : 'Duyệt và đăng'}</button>
