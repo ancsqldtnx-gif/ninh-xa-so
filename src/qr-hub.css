@@ -651,3 +651,70 @@
 @media(prefers-reduced-motion:reduce){
   .qr-clean-card .qr-circuit-qr{animation:none!important}
 }
+
+
+/* Accessibility pass: larger, clearer typography and stronger contrast for older residents. */
+.qr-hub{gap:22px;font-size:16px;line-height:1.65}
+.qr-hub .qr-landing{gap:22px}
+.qr-hub .qr-landing-hero{gap:clamp(22px,4vw,48px);padding:clamp(22px,4.2vw,42px)}
+.qr-hub .qr-kicker{font-size:12px;line-height:1.5;letter-spacing:.8px;color:#d2e4fa}
+.qr-hub .qr-brand-lockup{gap:13px;margin:18px 0 22px}
+.qr-hub .qr-brand-icon{width:54px;height:54px}
+.qr-hub .qr-brand-lockup strong{font-size:17px;letter-spacing:.5px;text-shadow:0 1px 12px #07132670}
+.qr-hub .qr-brand-lockup small{font-size:13px;color:#d0def0}
+.qr-hub .qr-landing-copy h2.qr-slogan{font-size:clamp(30px,4.2vw,46px);line-height:1.2;letter-spacing:-.65px;gap:5px;text-shadow:0 2px 18px #020b1c88}
+.qr-hub .qr-landing-copy h2 .qr-slogan-one{color:#fff;text-shadow:0 2px 14px #020b1c}
+.qr-hub .qr-landing-copy h2 .qr-slogan-two{color:#a9dcff;text-shadow:0 2px 14px #020b1c}
+.qr-hub .qr-landing-copy h2 .qr-slogan-three{color:#9af0df;text-shadow:0 2px 14px #020b1c}
+.qr-hub .qr-landing-copy>p{max-width:720px;color:#edf4ff;font-size:16px;line-height:1.8;text-shadow:0 1px 8px #020b1c88}
+.qr-hub .qr-landing-actions{gap:12px;margin-top:24px}
+.qr-hub .qr-primary-action,.qr-hub .qr-upload-action{min-height:76px;gap:14px;padding:14px 16px;border-radius:15px}
+.qr-hub .qr-action-icon{flex-basis:46px;width:46px;height:46px}
+.qr-hub .qr-action-icon .qr-icon-svg{width:27px;height:27px}
+.qr-hub .qr-primary-action strong,.qr-hub .qr-upload-action strong{font-size:17px;line-height:1.4;font-weight:850}
+.qr-hub .qr-primary-action small,.qr-hub .qr-upload-action small{font-size:14px;line-height:1.5;color:#e5f1ff}
+.qr-hub .qr-upload-action{background:#203a5d;border-color:#91aac8;color:#fff}
+.qr-hub .qr-upload-action .qr-action-icon{background:#315477;color:#b9f5ee}
+.qr-hub .qr-trust-line{font-size:14px;line-height:1.6;color:#e2edf9}
+.qr-hub .qr-trust-line span{width:22px;height:22px;font-size:14px}
+.qr-hub .qr-howto{gap:18px}
+.qr-hub .qr-howto-heading .qr-kicker{font-size:12px;color:#385b83}
+.qr-hub .qr-howto-heading h3{font-size:clamp(23px,3vw,30px);line-height:1.3;color:#17365d}
+.qr-hub .qr-howto-heading p{font-size:16px;line-height:1.7;color:#405774}
+.qr-hub .qr-howto-grid{gap:13px}
+.qr-hub .qr-howto-grid article{min-height:148px;padding:18px;border-radius:16px}
+.qr-hub .qr-howto-symbol{width:48px;height:48px;border-radius:14px}
+.qr-hub .qr-howto-symbol .qr-icon-svg{width:25px;height:25px}
+.qr-hub .qr-howto-grid article strong{font-size:17px;line-height:1.45;color:#17365d}
+.qr-hub .qr-howto-grid article small{font-size:15px;line-height:1.65;color:#435873}
+.qr-hub .qr-landing-footer{padding:20px 22px;border-radius:16px}
+.qr-hub .qr-landing-footer strong{font-size:18px;line-height:1.45;color:#17365d}
+.qr-hub .qr-landing-footer p{font-size:15px;line-height:1.75;color:#405774}
+.qr-hub .qr-board-link,.qr-hub button,.qr-hub .outline,.qr-hub .primary{min-height:48px;font-size:16px;line-height:1.4;font-weight:750}
+.qr-hub .qr-manual-inline summary{font-size:15px;line-height:1.6;color:#f0f6ff;text-decoration-thickness:1px;text-underline-offset:4px}
+.qr-hub .qr-manual-inline form label{font-size:15px;color:#eef5ff}
+.qr-hub .qr-manual-inline input,.qr-hub input,.qr-hub textarea{min-height:48px;font-size:16px;line-height:1.5}
+.qr-hub .qr-public-result,.qr-hub .qr-scanner-panel,.qr-hub .qr-result-panel{padding:20px;border-radius:16px}
+.qr-hub .eyebrow,.qr-hub .qr-public-result .eyebrow{font-size:13px;line-height:1.5;letter-spacing:.8px}
+.qr-hub .qr-section-heading h3,.qr-hub .qr-result-panel h3,.qr-hub .qr-public-result h2{font-size:22px;line-height:1.4}
+.qr-hub .qr-status-dot,.qr-hub .announcement-meta,.qr-hub .qr-public-result .muted{font-size:14px;line-height:1.6}
+.qr-hub .qr-public-result .announcement-content,.qr-hub .qr-public-result .announcement-content p{font-size:17px;line-height:1.8}
+.qr-hub .qr-result-value,.qr-hub .field-help,.qr-hub .alert{font-size:16px;line-height:1.7}
+.qr-hub .qr-camera-placeholder strong{font-size:18px}
+.qr-hub .qr-camera-placeholder small{font-size:15px}
+@media(max-width:680px){
+ .qr-hub .qr-landing-hero{padding:22px 18px;gap:16px}
+ .qr-hub .qr-landing-copy h2.qr-slogan{font-size:clamp(28px,7.4vw,35px);line-height:1.23;letter-spacing:-.45px}
+ .qr-hub .qr-landing-copy>p{font-size:16px;line-height:1.75}
+ .qr-hub .qr-brand-lockup strong{font-size:16px}
+ .qr-hub .qr-brand-lockup small{font-size:13px}
+ .qr-hub .qr-howto-grid article{min-height:0;padding:16px}
+ .qr-hub .qr-howto-grid article strong{font-size:16px}
+ .qr-hub .qr-howto-grid article small{font-size:15px}
+ .qr-hub .qr-clean-card .qr-circuit-qr{margin:7px 0 4px}
+}
+@media(max-width:390px){
+ .qr-hub .qr-landing-copy h2.qr-slogan{font-size:27px}
+ .qr-hub .qr-primary-action strong,.qr-hub .qr-upload-action strong{font-size:16px}
+ .qr-hub .qr-primary-action small,.qr-hub .qr-upload-action small{font-size:13px}
+}
