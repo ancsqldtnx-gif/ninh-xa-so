@@ -164,12 +164,12 @@ begin
     raise exception 'transfer authority update must be recorded in report activity';
   end if;
 end $transfer_assert$;
-do $
+do $images$
 begin
   if (select count(*) from storage.objects where bucket_id = 'report-images') <> 5 then
     raise exception 'admin should be able to read report images';
   end if;
-end $;
+end $images$;
 insert into public.public_announcements(category, title, content, created_by)
 values ('Thông báo', 'Bản nháp kiểm thử', 'Nội dung bản nháp kiểm thử.', '11111111-1111-4111-8111-111111111111');
 reset role;
