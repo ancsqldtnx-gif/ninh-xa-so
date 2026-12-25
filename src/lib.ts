@@ -23,7 +23,7 @@ export const statusLabels: Record<ReportStatus, string> = {
   received: 'Đã tiếp nhận',
   verifying: 'Đang xác minh',
   processing: 'Đang xử lý',
-  resolved: 'Đã xử lý',
+  resolved: 'Đã hoàn thành',
   transferred: 'Đã chuyển cơ quan có thẩm quyền'
 }
 
