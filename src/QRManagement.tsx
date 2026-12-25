@@ -17,6 +17,7 @@ export default function QRManagement() {
   const [rows,setRows]=useState<QrRow[]>([])
   const [announcements,setAnnouncements]=useState<AnnouncementOption[]>([])
   const [loading,setLoading]=useState(false)
+  const [dataReady,setDataReady]=useState(false)
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [label,setLabel]=useState('')
@@ -52,7 +53,8 @@ export default function QRManagement() {
       const {data,error}=await supabase.from('qr_codes').select('id,code,label,category,target_type,announcement_id,target_url,status,scan_count,last_scanned_at,created_at,updated_at').order('created_at',{ascending:false}).limit(200)
       if(error)throw error
       setRows((data||[]) as QrRow[])
-    } catch {setMessage('Chưa tải được danh sách QR. Kiểm tra migration và quyền truy cập.')}
+      setDataReady(true)
+    } catch {setDataReady(false);setMessage('Cơ sở dữ liệu QR chưa được kích hoạt hoặc tài khoản chưa có quyền. Chức năng ghi dữ liệu đang khóa an toàn.')}
     finally {setLoading(false)}
   }
 
@@ -76,7 +78,7 @@ export default function QRManagement() {
 
   async function save(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if(!supabase||!authorized||busy)return
+    if(!supabase||!authorized||!dataReady||busy)return
     const safeLabel=label.trim()
     if(safeLabel.length<2||safeLabel.length>120){setMessage('Tên mã QR phải từ 2 đến 120 ký tự.');return}
     if(targetType==='announcement'&&!announcementId){setMessage('Hãy chọn một bài viết đã được duyệt đăng trên Bảng tin.');return}
@@ -148,13 +150,13 @@ export default function QRManagement() {
       <label>Tên mã QR<input value={label} onChange={e=>setLabel(e.target.value)} required minLength={2} maxLength={120} placeholder="Ví dụ: Cảnh báo phòng cháy tại nhà văn hóa"/></label>
       <div className="qr-admin-form-grid"><label>Nhóm nội dung<select value={category} onChange={e=>setCategory(e.target.value)}>{categoryOptions.map(item=><option key={item}>{item}</option>)}</select></label><label>Loại liên kết<select value={targetType} onChange={e=>setTargetType(e.target.value as 'announcement'|'url')}><option value="announcement">Bài viết Bảng tin</option><option value="url">Trang web HTTPS</option></select></label></div>
       {targetType==='announcement'?<label>Bài viết đã duyệt đăng<select value={announcementId} onChange={e=>setAnnouncementId(e.target.value)} required><option value="">-- Chọn bài viết --</option>{announcements.map(item=><option key={item.id} value={item.id}>[{item.category}] {item.title}</option>)}</select><small>Chỉ hiển thị bài viết đang công khai trên Bảng tin.</small></label>:<label>Đường dẫn HTTPS<input type="url" value={targetUrl} onChange={e=>setTargetUrl(e.target.value)} placeholder="https://…" required/></label>}
-      <div className="qr-admin-actions"><button type="submit" className="primary" disabled={busy}>{busy?'Đang lưu…':editingId?'Lưu thay đổi':'Tạo mã QR'}</button>{editingId&&<button type="button" className="outline" onClick={resetForm}>Hủy sửa</button>}</div>
+      <div className="qr-admin-actions"><button type="submit" className="primary" disabled={busy||!dataReady}>{busy?'Đang lưu…':editingId?'Lưu thay đổi':'Tạo mã QR'}</button>{editingId&&<button type="button" className="outline" onClick={resetForm}>Hủy sửa</button>}</div>
     </form>
     {message&&<p className="alert" role="status">{message}</p>}
     <div className="qr-admin-list-heading"><h3>Danh sách mã QR</h3><span>{loading?'Đang tải…':rows.length+' mã'}</span></div>
     {rows.length===0&&!loading?<div className="empty">Chưa có mã QR nào. Hãy tạo mã đầu tiên.</div>:<div className="qr-admin-list">{rows.map(row=><article className="qr-admin-row" key={row.id}>
       <div className="qr-admin-row-main"><div><strong>{row.label}</strong><span>{row.category} · {statusText[row.status]}</span><small>{row.target_type==='announcement'?'Liên kết bài viết Bảng tin':'Liên kết HTTPS'} · {Number(row.scan_count||0)} lượt mở</small></div><button type="button" className="outline" onClick={()=>void prepareQr(row)}>Xem mã</button></div>
-      <div className="qr-admin-row-actions"><button type="button" className="outline" onClick={()=>editRow(row)} disabled={row.status==='revoked'}>Sửa</button>{row.status==='draft'||row.status==='paused'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'active')} disabled={busy}>Kích hoạt</button>:row.status==='active'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'paused')} disabled={busy}>Tạm khóa</button>:null}{row.status!=='revoked'&&<button type="button" className="outline danger-outline" onClick={()=>void changeStatus(row,'revoked')} disabled={busy}>Thu hồi</button>}</div>
+      <div className="qr-admin-row-actions"><button type="button" className="outline" onClick={()=>editRow(row)} disabled={row.status==='revoked'}>Sửa</button>{row.status==='draft'||row.status==='paused'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'active')} disabled={busy||!dataReady}>Kích hoạt</button>:row.status==='active'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'paused')} disabled={busy||!dataReady}>Tạm khóa</button>:null}{row.status!=='revoked'&&<button type="button" className="outline danger-outline" onClick={()=>void changeStatus(row,'revoked')} disabled={busy||!dataReady}>Thu hồi</button>}</div>
     </article>)}</div>}
     {selected&&qrImage&&<div className="qr-admin-preview"><div><h3>{selected.label}</h3><p className="muted">Mã chỉ mở được nội dung khi ở trạng thái Đang hoạt động.</p><img src={qrImage} alt={'Mã QR '+selected.label}/></div><div className="qr-admin-actions"><button type="button" className="primary" onClick={downloadQr}>Tải ảnh PNG</button><button type="button" className="outline" onClick={printQr}>In mã QR</button><button type="button" className="outline" onClick={()=>{setSelectedId(null);setQrImage('')}}>Đóng</button></div><div className="qr-audit-history"><h4>Lịch sử thao tác gần đây</h4>{audit.length===0?<p className="muted">Chưa có nhật ký.</p>:audit.map(item=><div key={item.id}><strong>{({created:'Tạo mã',updated:'Cập nhật',activated:'Kích hoạt',paused:'Tạm khóa',revoked:'Thu hồi'} as Record<string,string>)[item.action]||item.action}</strong><time>{new Date(item.created_at).toLocaleString('vi-VN')}</time></div>)}</div></div>}
   </section>
