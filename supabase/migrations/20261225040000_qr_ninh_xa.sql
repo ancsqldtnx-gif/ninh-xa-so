@@ -72,6 +72,9 @@ begin
      (new.scan_count is distinct from old.scan_count or new.last_scanned_at is distinct from old.last_scanned_at) then
     return new;
   end if;
+  if tg_op = 'UPDATE' and old.announcement_id is not null and new.announcement_id is null then
+    new.status := 'revoked';
+  end if;
   new.updated_at := now();
   new.updated_by := auth.uid();
   if tg_op = 'UPDATE' and (
