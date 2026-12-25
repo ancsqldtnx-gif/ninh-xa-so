@@ -112,3 +112,45 @@
 .qr-manual-inline form input{min-width:0;width:100%;padding:11px 12px;border:1px solid #d6e2ef;border-radius:9px;font:inherit;font-size:12px}
 .qr-manual-inline form button{min-height:40px;white-space:nowrap}
 @media(max-width:680px){.qr-manual-inline form{grid-template-columns:1fr}.qr-manual-inline form button{width:100%}.qr-float-bottom{left:4%;top:8%}}
+
+
+/* QR landing accessibility and editorial alignment — scoped to QR Ninh Xá Số. */
+.qr-kicker{font-size:11px}
+.qr-brand-lockup strong{font-size:15px}
+.qr-brand-lockup small{font-size:12px}
+.qr-landing-copy h2{font-size:clamp(30px,4vw,45px)}
+.qr-landing-copy>p{font-size:15px;line-height:1.8;text-align:justify;text-justify:inter-word}
+.qr-landing-actions{gap:11px}
+.qr-primary-action,.qr-upload-action{min-height:72px;padding:13px 15px}
+.qr-primary-action strong,.qr-upload-action strong{font-size:14px;line-height:1.4}
+.qr-primary-action small,.qr-upload-action small{font-size:12px;line-height:1.5}
+.qr-action-icon{flex-basis:44px;width:44px;height:44px}
+.qr-trust-line{font-size:12px;line-height:1.5}
+.qr-howto-heading h3{font-size:20px}
+.qr-howto-heading>p{font-size:13px;line-height:1.7;text-align:justify;text-justify:inter-word}
+.qr-howto-grid strong{font-size:13px;line-height:1.45}
+.qr-howto-grid small{font-size:12px;line-height:1.65;text-align:justify;text-justify:inter-word}
+.qr-landing-footer{padding:18px 20px}
+.qr-landing-footer>div{width:100%;gap:10px}
+.qr-landing-footer strong{font-size:15px;line-height:1.45}
+.qr-landing-footer p{margin:0;color:#60758c;font-size:14px;line-height:1.75;text-align:justify;text-justify:inter-word}
+.qr-landing-footer .qr-board-link{justify-self:start;min-height:44px;margin-top:2px;padding:11px 16px;font-size:14px;font-weight:750}
+.qr-visual-card-top>span:not(.qr-visual-logo){width:25px;height:25px}
+.qr-visual-card-top .qr-visual-logo{width:25px;height:25px;flex:0 0 25px;margin-right:auto;overflow:hidden;border:0;border-radius:6px;background:transparent;box-shadow:none}
+.qr-visual-card-top .qr-visual-logo .brand-mark{width:135%;height:135%;max-width:none;border:0;border-radius:0;background:transparent;box-shadow:none}
+.qr-manual-inline summary{font-size:14px;line-height:1.55}
+.qr-manual-inline form label{font-size:13px}
+.qr-manual-inline form input{font-size:14px;min-height:44px}
+.qr-manual-inline form button{min-height:44px;font-size:14px}
+.qr-section-heading h3,.qr-manual-panel h3,.qr-result-panel h3,.qr-shortcuts h3{font-size:18px}
+.qr-status-dot{font-size:12px}
+.qr-camera-placeholder strong{font-size:15px}
+.qr-camera-placeholder small{font-size:13px}
+.qr-result-value{font-size:14px;line-height:1.7}
+.qr-hub .field-help{font-size:14px;line-height:1.65}
+.qr-hub .alert{font-size:14px;line-height:1.6}
+@media(max-width:680px){
+ .qr-landing-footer{padding:16px}
+ .qr-landing-footer .qr-board-link{width:100%;justify-content:center}
+ .qr-landing-copy>p{font-size:15px}
+}
