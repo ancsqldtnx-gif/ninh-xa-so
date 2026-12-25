@@ -682,9 +682,23 @@ export default function App() {
           </section>}
         >
           <div className="panel dashboard intake-workspace"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Tiếp nhận phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
-            {!showArchive && !showStandaloneWork && <div className="intake-metrics" aria-label="Thống kê phản ánh đã tải">
-              <article className="overview-metric total"><span>Tổng phản ánh đã tải</span><strong>{reports.length}</strong></article>
-              {statuses.map(status => <article key={status} className={'overview-metric intake-metric-' + status}><span>{statusLabels[status]}</span><strong>{reports.filter(r => r.status === status).length}</strong></article>)}
+            {!showArchive && !showStandaloneWork && <div className="intake-metrics" aria-label="Lọc phản ánh theo trạng thái">
+              {(['all', ...statuses] as const).map(status => {
+                const label = status === 'all' ? 'Tất cả' : statusLabels[status]
+                const count = status === 'all' ? reports.length : reports.filter(r => r.status === status).length
+                const paths: Record<string, string> = {
+                  all: 'M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4',
+                  received: 'M3 5h18v14H3z M3 13h5l2 3h4l2-3h5',
+                  verifying: 'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+                  processing: 'M8 5h13v16H3V5h5 M8 3h8v4H8z M7 12h10 M7 16h7',
+                  resolved: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l3 3 7-7',
+                  transferred: 'M7 17L19 5 M9 5h10v10'
+                }
+                return <button type="button" key={status} aria-pressed={filter === status} className={'overview-metric intake-metric-' + status + (filter === status ? ' selected' : '')} onClick={() => setFilter(status)}>
+                  <svg className="intake-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[status]} /></svg>
+                  <strong>{count}</strong><span>{label}</span>
+                </button>
+              })}
             </div>}
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
               <div className="report-search-tools intake-search-tools">
