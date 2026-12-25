@@ -57,11 +57,11 @@ begin
   if (select status from public.reports where report_code='NXS-ABCDEF1234') <> 'received' then
     raise exception 'work item status must not change the citizen report status';
   end if;
-end $;
+end $$;
 
 -- The report cannot be archived while its linked work item is still active.
 update public.reports set status='resolved' where report_code='NXS-ABCDEF1234';
-do $
+do $$
 begin
   begin
     perform public.archive_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI archive guard test');
@@ -69,15 +69,15 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'related_work_items_not_closed' then raise; end if;
   end;
-end $;
+end $$;
 update public.work_items set status='Đã hoàn thành' where work_code='CV-CI-RELATED-001';
 select public.archive_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI archive guard test');
-do $
+do $$
 begin
   if (select archived_at is null from public.reports where report_code='NXS-ABCDEF1234') then
     raise exception 'report should archive after all related work items are terminal';
   end if;
-end $;
+end $$;
 select public.restore_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI restore guard test');
 
 insert into storage.objects(bucket_id,name)
