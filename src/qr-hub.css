@@ -323,3 +323,53 @@
 .qr-landing-copy h2 .qr-slogan-one{color:#1c2c4b}
 .qr-landing-copy h2 .qr-slogan-two{color:#315bd6}
 .qr-landing-copy h2 .qr-slogan-three{color:#168b83}
+
+
+/* QR Ninh Xá Số — refined civic-digital illustration and consistent SVG icon family. */
+.qr-hub .qr-icon-svg{display:block;width:23px;height:23px;flex:0 0 23px}
+.qr-hub .qr-action-icon{display:grid;place-items:center}
+.qr-hub .qr-action-icon .qr-icon-svg{width:24px;height:24px}
+.qr-hub .qr-howto-symbol{display:grid;place-items:center;width:40px;height:40px;border:1px solid #dbe5fa;border-radius:12px;background:linear-gradient(145deg,#edf2ff,#e6f7f6);color:#315bd6}
+.qr-hub .qr-howto-symbol .qr-icon-svg{width:21px;height:21px}
+.qr-hub .qr-camera-placeholder>span{display:grid;place-items:center;width:86px;height:86px;border:1px solid #dbe5fa;border-radius:24px;background:linear-gradient(145deg,#eef3ff,#e7f8f6);color:#315bd6;box-shadow:0 10px 28px #315bd61a}
+.qr-hub .qr-camera-placeholder .qr-icon-svg{width:48px;height:48px}
+.qr-hub .qr-visual-stage{min-height:370px;overflow:hidden}
+.qr-hub .qr-network-grid{position:absolute;inset:8% 3%;z-index:-3;opacity:.38;background-image:linear-gradient(#8ca7d51c 1px,transparent 1px),linear-gradient(90deg,#8ca7d51c 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse at center,#000 10%,transparent 72%)}
+.qr-hub .qr-network-ring{position:absolute;z-index:-2;border:1px solid #315bd626;border-radius:50%;transform:rotate(-28deg)}
+.qr-hub .qr-network-ring-one{width:340px;height:230px}
+.qr-hub .qr-network-ring-two{width:260px;height:340px;border-style:dashed;transform:rotate(35deg)}
+.qr-hub .qr-visual-card{z-index:1;width:238px;padding:17px;border:1px solid #dce5f3;border-radius:20px;background:linear-gradient(150deg,#fff 0%,#f8faff 100%);box-shadow:0 22px 52px #1c2c4b20;transform:rotate(-4deg)}
+.qr-hub .qr-visual-card-top{gap:8px;padding-bottom:12px}
+.qr-hub .qr-visual-card-top .qr-visual-logo{margin-right:0}
+.qr-hub .qr-card-label{color:#667895;font-size:8px;font-weight:850;letter-spacing:1px}
+.qr-hub .qr-visual-card-top i{margin-left:auto;width:7px;height:7px;background:#168b83}
+.qr-hub .qr-code-art{position:relative;width:142px;height:142px;margin:18px auto;padding:9px;overflow:hidden;border:7px solid #fff;border-radius:14px;background-color:#f7f9ff;background-image:linear-gradient(90deg,#243d82 12%,transparent 12%,transparent 24%,#243d82 24%,#243d82 36%,transparent 36%,transparent 48%,#243d82 48%,#243d82 60%,transparent 60%,transparent 72%,#243d82 72%,#243d82 84%,transparent 84%),linear-gradient(#243d82 12%,transparent 12%,transparent 24%,#243d82 24%,#243d82 36%,transparent 36%,transparent 48%,#243d82 48%,#243d82 60%,transparent 60%,transparent 72%,#243d82 72%,#243d82 84%,transparent 84%);background-size:31px 31px;box-shadow:0 5px 16px #1c2c4b18}
+.qr-hub .qr-code-finder{position:absolute;z-index:2;width:34px;height:34px;border:7px solid #203e9c;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 11px #203e9c}
+.qr-hub .qr-code-finder-a{top:8px;left:8px}
+.qr-hub .qr-code-finder-b{top:8px;right:8px}
+.qr-hub .qr-code-finder-c{bottom:8px;left:8px}
+.qr-hub .qr-code-data{position:absolute;right:12px;bottom:12px;width:34px;height:34px;background:repeating-conic-gradient(#203e9c 0 25%,#fff 0 50%) 0 0/12px 12px}
+.qr-hub .qr-visual-scan{z-index:3;top:51%;left:17%;right:17%;height:2px;background:#168b83;box-shadow:0 0 12px #168b8370}
+.qr-hub .qr-visual-card-bottom{gap:5px}
+.qr-hub .qr-visual-card-bottom strong{font-size:12px;letter-spacing:1.5px}
+.qr-hub .qr-visual-card-bottom small{font-size:7px;letter-spacing:1px}
+.qr-hub .qr-network-node{position:absolute;z-index:0;display:grid;place-items:center;width:36px;height:36px;border:1px solid #cddcf5;border-radius:12px;background:#fff;color:#315bd6;box-shadow:0 7px 18px #1c2c4b12;font-size:9px;font-weight:900}
+.qr-hub .qr-network-node-one{top:17%;left:9%}
+.qr-hub .qr-network-node-two{right:7%;top:29%;color:#168b83}
+.qr-hub .qr-network-node-three{bottom:16%;left:13%;color:#168b83}
+.qr-hub .qr-visual-caption{position:absolute;right:1%;bottom:9%;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #dce5f3;border-radius:10px;background:#fff;color:#52627c;box-shadow:0 6px 18px #1c2c4b12;font-size:8px;font-weight:850;letter-spacing:.55px}
+.qr-hub .qr-caption-pulse{width:7px;height:7px;border-radius:50%;background:#168b83;box-shadow:0 0 0 4px #168b831c}
+.qr-hub .qr-visual-glow{z-index:-3;width:230px;height:230px;background:#8ac9df;opacity:.22;filter:blur(48px)}
+@media(max-width:680px){
+ .qr-hub .qr-visual-stage{min-height:285px}
+ .qr-hub .qr-visual-card{width:210px}
+ .qr-hub .qr-code-art{width:128px;height:128px}
+ .qr-hub .qr-visual-caption{right:0;bottom:4%;font-size:7px}
+ .qr-hub .qr-network-node-one{left:2%}
+ .qr-hub .qr-network-node-two{right:1%}
+}
+@media(max-width:390px){
+ .qr-hub .qr-visual-stage{min-height:265px}
+ .qr-hub .qr-visual-caption{right:0;bottom:1%;padding:7px 8px;font-size:6px}
+ .qr-hub .qr-network-node{width:30px;height:30px}
+}
