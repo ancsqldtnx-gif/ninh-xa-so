@@ -2583,3 +2583,23 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-filter-panel button{justify-self:start}
 .report-search-summary .small-muted{margin:0;flex:1}
 @media(max-width:640px){.report-filter-panel{grid-template-columns:1fr}.report-search-bar .report-search-field{flex-basis:100%}.report-search-summary .report-refresh-button{width:auto;grid-column:auto}}
+
+/* Keep report search and expanded filters aligned to the same content edges. */
+.report-search-tools{width:100%;min-width:0;box-sizing:border-box;align-items:stretch}
+.report-search-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;width:100%;box-sizing:border-box}
+.report-search-bar .report-search-field{width:100%;min-width:0}
+.report-search-bar button{grid-row:1}
+.report-search-bar button[aria-label="Xóa từ khóa"]{grid-column:2}
+.report-search-bar button[aria-controls="report-filters"]{grid-column:3}
+.report-filter-panel{width:100%;box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;justify-items:stretch;margin:0}
+.report-filter-panel label{width:100%;min-width:0}
+.report-filter-panel button{grid-column:1/-1;justify-self:end}
+.report-search-summary{width:100%;box-sizing:border-box}
+@media(max-width:640px){
+ .report-search-bar{grid-template-columns:minmax(0,1fr) auto}
+ .report-search-bar .report-search-field{grid-column:1/-1;grid-row:1}
+ .report-search-bar button{grid-row:2}
+ .report-search-bar button[aria-label="Xóa từ khóa"]{grid-column:1;justify-self:start}
+ .report-search-bar button[aria-controls="report-filters"]{grid-column:2}
+ .report-filter-panel{grid-template-columns:minmax(0,1fr)}
+}
