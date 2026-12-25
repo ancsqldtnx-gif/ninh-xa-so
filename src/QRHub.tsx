@@ -103,9 +103,9 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
        </svg>
        <div className="qr-clean-caption"><strong>MỘT ĐIỂM CHẠM</strong><span/> <small>VẠN KẾT NỐI</small></div>
       </div>
-      <span className="qr-clean-spark qr-clean-spark-a"/>
-      <span className="qr-clean-spark qr-clean-spark-b"/>
-      <span className="qr-clean-spark qr-clean-spark-c"/>
+      <span className="qr-planet-orbit qr-planet-orbit-a"><i className="qr-planet qr-planet-a"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-b"><i className="qr-planet qr-planet-b"/></span>
+      <span className="qr-planet-orbit qr-planet-orbit-c"><i className="qr-planet qr-planet-c"/></span>
      </div>
     </div>
    </div>
