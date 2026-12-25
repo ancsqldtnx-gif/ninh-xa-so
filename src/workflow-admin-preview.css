@@ -310,3 +310,43 @@
 @media(max-width:560px) {
  .workflow-admin-preview .intake-workspace .intake-metrics .overview-metric {padding:10px}
 }
+
+/* Step 9: system administration only */
+.workflow-admin-preview .workflow-system-tabs {
+  display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+}
+.workflow-admin-preview .workflow-system-tabs button {
+  flex:1 1 150px; min-width:0; text-align:center; line-height:1.4;
+}
+.workflow-admin-preview .workflow-system-tabs button.active {
+  border-color:var(--nx-accent,#284cae);
+  box-shadow:inset 0 -3px 0 var(--nx-accent,#284cae);
+}
+.workflow-admin-preview .system-workspace {
+  display:grid; gap:16px; min-width:0;
+}
+.workflow-admin-preview .system-workspace .workflow-screen-heading {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.workflow-admin-preview .system-workspace .workflow-screen-heading h2 {margin:4px 0 6px}
+.workflow-admin-preview .system-workspace .workflow-preview-note {
+  display:grid; gap:6px; line-height:1.55; padding:14px 16px;
+}
+.workflow-admin-preview .system-workspace .workflow-feature-groups {display:grid;gap:10px}
+.workflow-admin-preview .system-workspace .workflow-feature-group {
+  border:1px solid var(--nx-line,#dce3eb); border-radius:12px; overflow:hidden;
+}
+.workflow-admin-preview .system-workspace .workflow-feature-group > button {
+  width:100%; text-align:left; padding:14px 16px; font-weight:600;
+}
+.workflow-admin-preview .system-workspace .workflow-feature-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px;
+}
+.workflow-admin-preview .system-workspace .workflow-feature-grid article {
+  min-width:0; display:grid; gap:6px; align-content:start; overflow-wrap:anywhere;
+}
+.workflow-admin-preview .system-workspace .workflow-account-panel p {overflow-wrap:anywhere}
+@media(max-width:640px) {
+ .workflow-admin-preview .workflow-system-tabs button {flex:1 1 135px}
+ .workflow-admin-preview .system-workspace .workflow-feature-grid {grid-template-columns:1fr}
+}
