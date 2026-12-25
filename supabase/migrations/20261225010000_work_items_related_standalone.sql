@@ -58,7 +58,6 @@ for all to authenticated
 using (exists (select 1 from public.admin_members m where m.user_id = (select auth.uid())))
 with check (
   exists (select 1 from public.admin_members m where m.user_id = (select auth.uid()))
-  and (created_by is null or created_by = (select auth.uid()))
 );
 drop policy if exists "admins read work item activity" on public.work_item_activity;
 create policy "admins read work item activity" on public.work_item_activity
@@ -158,7 +157,7 @@ begin
 end;
 $$;
 revoke all on function ninh_xa_internal.work_item_file_upload_allowed(text) from public, anon;
-grant execute on function ninh_xa_internal.work_item_file_upload_allowed(text) to authenticated;
+grant execute on function ninh_xa_internal.work_item_file_upload_allowed(text) to anon, authenticated;
 
 drop policy if exists "admins upload work item files" on storage.objects;
 create policy "admins upload work item files" on storage.objects for insert to authenticated
