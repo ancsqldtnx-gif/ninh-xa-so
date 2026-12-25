@@ -289,6 +289,82 @@ begin
 end $assert$;
 reset role;
 
+
+-- QR Ninh Xa: administrators can create/manage dynamic codes; public visitors resolve only active public targets.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+insert into public.qr_codes(label, category, target_type, announcement_id, status)
+select 'QR bảng tin kiểm thử', 'Thông báo', 'announcement', id, 'active'
+from public.public_announcements
+where title = 'Bản nháp sau chỉnh sửa' and is_published = true;
+do $qr_admin$
+begin
+  if not exists (select 1 from public.qr_codes where label = 'QR bảng tin kiểm thử' and status = 'active') then
+    raise exception 'admin must be able to create an active QR code for a published announcement';
+  end if;
+  if not exists (select 1 from public.qr_audit_logs l join public.qr_codes q on q.id = l.qr_code_id where q.label = 'QR bảng tin kiểm thử' and l.action = 'created') then
+    raise exception 'QR creation must be audited';
+  end if;
+end
+$qr_admin$;
+reset role;
+
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $qr_public$
+declare v_code text; v_title text; v_count bigint;
+begin
+  if (select count(*) from public.qr_codes) <> 0 then
+    raise exception 'anonymous users must not read QR management rows directly';
+  end if;
+  select code into v_code from public.qr_codes where label = 'QR bảng tin kiểm thử';
+  -- Read the code only through a test fixture created by the privileged test harness.
+  if v_code is null then
+    raise exception 'QR test fixture missing';
+  end if;
+  select title into v_title from public.resolve_public_qr(v_code);
+  if v_title <> 'Bản nháp sau chỉnh sửa' then
+    raise exception 'public QR resolver must return only the linked published announcement';
+  end if;
+end
+$qr_public$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+do $qr_counter$
+declare v_count bigint;
+begin
+  select scan_count into v_count from public.qr_codes where label = 'QR bảng tin kiểm thử';
+  if v_count <> 1 then raise exception 'successful public QR resolution must increment aggregate scan count once'; end if;
+end
+$qr_counter$;
+update public.qr_codes set status = 'paused' where label = 'QR bảng tin kiểm thử';
+do $qr_audit$
+begin
+  if not exists (select 1 from public.qr_audit_logs l join public.qr_codes q on q.id = l.qr_code_id where q.label = 'QR bảng tin kiểm thử' and l.action = 'paused') then
+    raise exception 'QR pause action must be audited';
+  end if;
+end
+$qr_audit$;
+reset role;
+
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $qr_paused$
+declare v_code text;
+begin
+  select code into v_code from public.qr_codes where label = 'QR bảng tin kiểm thử';
+  if exists (select 1 from public.resolve_public_qr(v_code)) then
+    raise exception 'paused QR code must not resolve publicly';
+  end if;
+end
+$qr_paused$;
+reset role;
+
+insert into public.qr_codes(label, category, target_type, target_url, status)
+values ('QR URL không an toàn', 'Khác', 'url', 'http://example.com', 'draft');
+
 -- Remove deliberately unsafe legacy policies after the regression assertions.
 -- Advisors must inspect the clean candidate schema, not test-only contamination.
 drop policy if exists "ci broad reports read" on public.reports;
