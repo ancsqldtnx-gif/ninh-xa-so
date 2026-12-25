@@ -15,7 +15,7 @@ create table if not exists public.qr_codes (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint qr_codes_target_check check (
-    (target_type = 'announcement' and announcement_id is not null and target_url is null)
+    (target_type = 'announcement' and target_url is null and (announcement_id is not null or status = 'revoked'))
     or
     (target_type = 'url' and announcement_id is null and target_url like 'https://%')
   )
