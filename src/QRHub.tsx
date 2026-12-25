@@ -7,11 +7,10 @@ function safeDestination(value:string){try{const url=new URL(value,window.locati
 
 export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void;initialCode?:string}){
  const videoRef=useRef<HTMLVideoElement>(null)
- const readerRef=useRef<BrowserMultiFormatReader|null>(null)
  const controlsRef=useRef<{stop:()=>void}|null>(null)
  const [scanning,setScanning]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState(''),[manualValue,setManualValue]=useState(''),[busy,setBusy]=useState(false),[resolved,setResolved]=useState<ResolvedQr|null>(null),[resolving,setResolving]=useState(false),[qrLookupAttempted,setQrLookupAttempted]=useState(false)
- function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;readerRef.current?.reset();setScanning(false)}
- useEffect(()=>()=>{controlsRef.current?.stop();readerRef.current?.reset()},[])
+ function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;setScanning(false)}
+ useEffect(()=>()=>{controlsRef.current?.stop()},[])
  async function resolveCode(code:string){
   setQrLookupAttempted(true)
   if(!supabase||!/^[a-f0-9]{32}$/i.test(code)){setResolved(null);setMessage('Mã QR Ninh Xá không hợp lệ hoặc hệ thống chưa kết nối.');return}
@@ -23,16 +22,16 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){setMessage('Thiết bị hoặc trình duyệt chưa cấp quyền camera. Hãy dùng camera hệ thống hoặc chọn ảnh mã QR.');return}
   try{setMessage('');setResult('');setResolved(null);setScanning(true);await new Promise<void>(resolve=>window.requestAnimationFrame(()=>resolve()));if(!videoRef.current)throw new Error('video-not-ready')
-   const reader=new BrowserMultiFormatReader();readerRef.current=reader
+   const reader=new BrowserMultiFormatReader()
    const controls=await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},videoRef.current,(decoded,error,activeControls)=>{
-    if(decoded){setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.');activeControls.stop();controlsRef.current=null;reader.reset();setScanning(false)}
+    if(decoded){setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.');activeControls.stop();controlsRef.current=null;setScanning(false)}
     else if(error&&error.name!=='NotFoundException')setMessage('Chưa đọc được mã QR. Hãy giữ mã trong khung hình và đủ ánh sáng.')
    });controlsRef.current=controls
   }catch{stopCamera();setMessage('Không mở được camera. Hãy cấp quyền camera, dùng camera hệ thống hoặc chọn ảnh QR.')}
  }
  async function readImage(file?:File){
   if(!file)return;setBusy(true);setMessage('')
-  try{const reader=new BrowserMultiFormatReader();readerRef.current=reader;const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url);reader.reset();readerRef.current=null}}
+  try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url)}}
   catch{setMessage('Không tìm thấy mã QR hợp lệ trong ảnh đã chọn.')}finally{setBusy(false)}
  }
  function submitManual(event:FormEvent<HTMLFormElement>){event.preventDefault();const value=manualValue.trim();if(!value)return;setResult(value);setResolved(null);setMessage('Đã nhận nội dung. Hãy kiểm tra trước khi mở.')}
