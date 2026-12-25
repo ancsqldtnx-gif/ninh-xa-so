@@ -665,6 +665,21 @@ export default function App() {
           onLogout={logout}
           announcementsNode={<Announcements showAdminTools />}
           contactsNode={<ContactHub mode="admin" />}
+          coordinationNode={<section className="panel dashboard">
+            <div className="dash-head"><div><p className="eyebrow">ĐIỀU PHỐI NGHIỆP VỤ</p><h2>Điều phối xử lý</h2><p className="muted">Phân công và giao công việc theo từng phản ánh.</p></div><button type="button" className="outline" onClick={() => void loadReports()}>Làm mới</button></div>
+            {!assignmentAvailable && <p className="muted" role="status">Chưa kết nối được dữ liệu phân công. Kiểm tra cơ sở dữ liệu và quyền truy cập.</p>}
+            {reports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách đang tải.</div> : <div className="report-list">{reports.map(r => <article className="report-card" key={r.id}>
+              <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
+              <div className="report-summary-line"><span className="report-code">{r.report_code}</span><span className="status-value">{statusLabels[r.status]}</span></div>
+              <p className="report-location">⌖ {r.location_text}</p>
+              <p className="small-muted">Phụ trách: {assignments[r.id]?.assignee || 'Chưa phân công'} · Thực hiện: {assignments[r.id]?.implementer || 'Chưa phân công'}</p>
+              <div className="tabs report-operation-tabs">
+                {([['assignment','Phân công'],['work','Công việc liên quan']] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => { const next = { ...current }; if (next[r.id] === key) delete next[r.id]; else next[r.id] = key; return next })}>{label}</button>)}
+              </div>
+              {reportPanels[r.id] === 'assignment' && <section className="report-operation-panel"><ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} /></section>}
+              {reportPanels[r.id] === 'work' && <section className="report-operation-panel"><ReportWorkItems reportId={r.id} reportCode={r.report_code} /></section>}
+            </article>)}</div>}
+          </section>}
         >
           <div className="panel dashboard intake-workspace"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Tiếp nhận phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
