@@ -852,3 +852,64 @@
   .qr-hub .qr-planet-orbit-e{width:205px;height:285px}
   .qr-hub .qr-planet-orbit-f{width:235px;height:210px}
 }
+
+
+/* Four extra subtle orbital planets — QR-only; preserve all existing geometry and controls. */
+.qr-hub .qr-planet-orbit-g{width:395px;height:315px;animation:qr-planet-revolve-g 57s linear infinite}
+.qr-hub .qr-planet-orbit-h{width:305px;height:390px;animation:qr-planet-revolve-h 63s linear infinite}
+.qr-hub .qr-planet-orbit-i{width:385px;height:255px;animation:qr-planet-revolve-i 71s linear infinite}
+.qr-hub .qr-planet-orbit-j{width:255px;height:335px;animation:qr-planet-revolve-j 79s linear infinite}
+.qr-hub .qr-planet-g{
+  width:5px;height:5px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 14%,#c9c4ff 38%,#8174cf 78%,#51488e 100%);
+  box-shadow:0 0 0 2px #b8afff20,0 0 9px 3px #a69bff70;
+}
+.qr-hub .qr-planet-h{
+  width:6px;height:6px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 14%,#a9eaff 38%,#5599c8 78%,#315d91 100%);
+  box-shadow:0 0 0 2px #8bd8ff20,0 0 9px 3px #72c9f570;
+}
+.qr-hub .qr-planet-i{
+  width:4px;height:4px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 14%,#ffe8a8 38%,#d8ad58 78%,#8d713e 100%);
+  box-shadow:0 0 0 2px #ffdf9820,0 0 8px 2px #ffd47a70;
+}
+.qr-hub .qr-planet-j{
+  width:5px;height:5px;
+  background:radial-gradient(circle at 30% 25%,#fff 0 14%,#b8f0d8 38%,#5da98c 78%,#356d68 100%);
+  box-shadow:0 0 0 2px #9be4c220,0 0 8px 2px #78d9b270;
+}
+@keyframes qr-planet-revolve-g{
+  from{transform:translate(-50%,-50%) rotate(18deg)}
+  to{transform:translate(-50%,-50%) rotate(378deg)}
+}
+@keyframes qr-planet-revolve-h{
+  from{transform:translate(-50%,-50%) rotate(142deg)}
+  to{transform:translate(-50%,-50%) rotate(502deg)}
+}
+@keyframes qr-planet-revolve-i{
+  from{transform:translate(-50%,-50%) rotate(263deg)}
+  to{transform:translate(-50%,-50%) rotate(623deg)}
+}
+@keyframes qr-planet-revolve-j{
+  from{transform:translate(-50%,-50%) rotate(327deg)}
+  to{transform:translate(-50%,-50%) rotate(687deg)}
+}
+@media(max-width:680px){
+  .qr-hub .qr-planet-orbit-g{width:285px;height:255px}
+  .qr-hub .qr-planet-orbit-h{width:235px;height:310px}
+  .qr-hub .qr-planet-orbit-i{width:280px;height:225px}
+  .qr-hub .qr-planet-orbit-j{width:215px;height:275px}
+}
+@media(max-width:390px){
+  .qr-hub .qr-planet-orbit-g{width:260px;height:235px}
+  .qr-hub .qr-planet-orbit-h{width:215px;height:285px}
+  .qr-hub .qr-planet-orbit-i{width:255px;height:205px}
+  .qr-hub .qr-planet-orbit-j{width:198px;height:255px}
+}
+@media(prefers-reduced-motion:reduce){
+  .qr-hub .qr-planet-orbit-g{transform:translate(-50%,-50%) rotate(18deg)}
+  .qr-hub .qr-planet-orbit-h{transform:translate(-50%,-50%) rotate(142deg)}
+  .qr-hub .qr-planet-orbit-i{transform:translate(-50%,-50%) rotate(263deg)}
+  .qr-hub .qr-planet-orbit-j{transform:translate(-50%,-50%) rotate(327deg)}
+}
