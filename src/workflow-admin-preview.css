@@ -148,3 +148,76 @@
 .overview-attention-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
 .overview-attention-grid article{display:grid;gap:6px;padding:12px;border:1px solid #dce5f1;border-radius:9px}.overview-attention-grid span{font-size:13px}.overview-attention-grid strong{font-size:20px}
 @media(max-width:640px){.overview-metrics{gap:7px}.overview-metric{padding:10px}.overview-metric span{font-size:12px}.overview-metric strong{font-size:24px}.overview-attention-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Shared visual tokens and intake workspace — preview only. */
+.workflow-admin-preview {
+  --nx-surface: #fff;
+  --nx-soft: #f5f8fc;
+  --nx-line: #dce5ef;
+  --nx-ink: #203650;
+  --nx-muted: #52677e;
+  --nx-accent: #174a78;
+  --nx-radius: 14px;
+}
+.workflow-admin-preview .intake-workspace {
+  color: var(--nx-ink);
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface);
+  padding: clamp(16px, 3vw, 28px);
+  min-width: 0;
+}
+.intake-workspace .dash-head { flex-wrap: wrap; gap: 12px; }
+.intake-workspace .dash-head h2 { color: var(--nx-ink); font-size: clamp(21px, 2vw, 27px); }
+.intake-workspace .report-search-tools {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 12px; margin: 18px 0; padding: 14px;
+  border: 1px solid var(--nx-line); border-radius: var(--nx-radius);
+  background: var(--nx-soft);
+}
+.intake-workspace .report-search-tools .report-search-bar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end; gap: 10px; width: 100%;
+}
+.intake-workspace .report-search-tools .report-search-field {
+  grid-column: 1; grid-row: 1; display: grid; gap: 6px; margin: 0;
+  min-width: 0; color: var(--nx-muted); font-size: 13px;
+}
+.intake-workspace .report-search-tools .report-search-field input,
+.intake-workspace .report-search-tools button[aria-controls="report-filters"] {
+  box-sizing: border-box; height: 44px; min-height: 44px; margin: 0;
+  align-self: end; transform: none; border-radius: 9px;
+}
+.intake-workspace .report-search-tools .report-search-field input { width: 100%; padding-right: 42px; }
+.intake-workspace .report-search-tools button[aria-controls="report-filters"] {
+  grid-column: 2; grid-row: 1; justify-self: stretch;
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; padding: 0 14px;
+}
+.intake-workspace .report-search-tools button[aria-label="Xóa từ khóa"] {
+  grid-column: 1; grid-row: 1; justify-self: end; align-self: end;
+  margin: 0 5px 5px 0; min-height: 32px; height: 32px; padding: 4px 9px;
+}
+.intake-workspace .report-filter-panel {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px; padding: 12px; border: 1px solid var(--nx-line);
+  border-radius: 10px; background: var(--nx-surface);
+}
+.intake-workspace .report-filter-panel button { grid-column: 1/-1; justify-self: end; }
+.intake-workspace .report-search-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.intake-workspace .report-search-summary .small-muted { flex: 1 1 180px; margin: 0; color: var(--nx-muted); font-size: 14px; font-weight: 650; }
+.intake-workspace .report-list { gap: 12px; }
+.intake-workspace .report-card { border: 1px solid var(--nx-line); border-radius: var(--nx-radius); padding: clamp(14px, 2vw, 20px); }
+.intake-workspace .report-top, .intake-workspace .report-summary-line { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.intake-workspace .report-top strong { font-size: 16px; color: var(--nx-ink); }
+.intake-workspace .report-top span, .intake-workspace .report-code { color: var(--nx-muted); font-size: 13px; }
+.intake-workspace .report-operation-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; overflow: visible; background: var(--nx-soft); border: 1px solid var(--nx-line); }
+.intake-workspace .report-operation-tabs button { flex: 1 1 auto; min-height: 40px; white-space: normal; font-size: 13px; color: var(--nx-muted); }
+.intake-workspace .report-operation-tabs button.active { background: #e1edf7; color: var(--nx-accent); border-color: #b9d3e9; box-shadow: none; }
+.intake-workspace .report-operation-panel { border: 1px solid var(--nx-line); border-radius: 12px; background: var(--nx-soft); padding: 14px; }
+.intake-workspace .report-card-footer { border-top-color: var(--nx-line); }
+@media(max-width: 640px) {
+  .intake-workspace .report-filter-panel { grid-template-columns: minmax(0,1fr); }
+  .intake-workspace .report-search-tools { padding: 10px; }
+  .intake-workspace .report-operation-tabs button { flex: 1 1 120px; }
+}
