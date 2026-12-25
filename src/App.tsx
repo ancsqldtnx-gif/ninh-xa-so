@@ -341,11 +341,12 @@ export default function App() {
         return
       }
       setSwRegistration(registration)
+
+      // Ask the browser to fetch the worker script now, not just inspect React state.
       await registration.update()
 
-      // On iOS standalone PWAs the installing worker can finish after update() resolves.
       let waitingWorker = registration.waiting
-      let installingWorker = registration.installing
+      const installingWorker = registration.installing
       if (!waitingWorker && installingWorker) {
         setUpdateMessage('Đã tìm thấy bản mới. Đang tải và xác minh gói cập nhật…')
         await new Promise<void>((resolve, reject) => {
@@ -354,57 +355,77 @@ export default function App() {
             if (settled) return
             settled = true
             window.clearTimeout(timeout)
-            installingWorker?.removeEventListener('statechange', onStateChange)
+            installingWorker.removeEventListener('statechange', onStateChange)
             if (error) reject(error)
             else resolve()
           }
           const onStateChange = () => {
-            if (registration.waiting || installingWorker?.state === 'installed') finish()
-            else if (installingWorker?.state === 'redundant') finish(new Error('update-redundant'))
+            if (registration.waiting || installingWorker.state === 'installed') finish()
+            else if (installingWorker.state === 'redundant') finish(new Error('update-redundant'))
           }
           const timeout = window.setTimeout(() => finish(new Error('update-timeout')), 45000)
-          installingWorker?.addEventListener('statechange', onStateChange)
+          installingWorker.addEventListener('statechange', onStateChange)
           onStateChange()
         })
-        // Give Safari a short turn to publish the installed worker as waiting.
-        for (let attempt = 0; attempt < 8 && !registration.waiting; attempt += 1) {
-          await new Promise(resolve => window.setTimeout(resolve, 250))
-        }
-        waitingWorker = registration.waiting
       }
 
-      // Use the live registration state, not React state captured before the network check.
-      if (waitingWorker || registration.waiting) {
-        setUpdateAvailable(true)
-        setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt và khởi động lại ứng dụng…')
-        let controllerChanged = false
-        const onControllerChange = () => { controllerChanged = true }
-        navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
-        try {
-          await updateServiceWorker(true)
-          // Workbox normally reloads on controllerchange. This fallback covers iOS
-          // standalone sessions where the callback can resolve without navigating.
-          window.setTimeout(() => {
-            if (!controllerChanged) window.location.reload()
-          }, 7000)
-        } finally {
-          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
-        }
+      // Safari/iOS can publish registration.waiting just after the install event.
+      for (let attempt = 0; attempt < 20 && !registration.waiting; attempt += 1) {
+        if (!registration.installing) break
+        await new Promise(resolve => window.setTimeout(resolve, 250))
+      }
+      waitingWorker = registration.waiting
+
+      if (!waitingWorker) {
+        setUpdateAvailable(false)
+        setUpdateMessage('Ứng dụng đã ở phiên bản mới nhất. Lần kiểm tra: ' + new Date().toLocaleTimeString('vi-VN'))
         return
       }
 
-      setUpdateAvailable(false)
-      setUpdateMessage('Ứng dụng đã ở phiên bản mới nhất. Lần kiểm tra: ' + new Date().toLocaleTimeString('vi-VN'))
+      setUpdateAvailable(true)
+      setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt phiên bản mới…')
+
+      // Keep the controller listener alive until the new worker actually takes control.
+      await new Promise<void>((resolve, reject) => {
+        let settled = false
+        const finish = (error?: Error) => {
+          if (settled) return
+          settled = true
+          window.clearTimeout(timeout)
+          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
+          waitingWorker.removeEventListener('statechange', onWorkerStateChange)
+          if (error) reject(error)
+          else resolve()
+        }
+        const onControllerChange = () => finish()
+        const onWorkerStateChange = () => {
+          if (waitingWorker.state === 'activated' && registration.waiting === null) finish()
+        }
+        const timeout = window.setTimeout(() => finish(new Error('update-activation-timeout')), 20000)
+        navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
+        waitingWorker.addEventListener('statechange', onWorkerStateChange)
+
+        // Prompt-mode PWA: tell the waiting Workbox worker to skip waiting.
+        void updateServiceWorker(false).then(onWorkerStateChange).catch(error => {
+          finish(error instanceof Error ? error : new Error('update-activation-failed'))
+        })
+        onWorkerStateChange()
+      })
+
+      setUpdateMessage('Đã kích hoạt phiên bản mới. Đang mở lại ứng dụng…')
+      window.location.reload()
     } catch (error) {
-      const message = error instanceof Error && error.message === 'update-timeout'
+      const reason = error instanceof Error ? error.message : ''
+      const message = reason === 'update-timeout'
         ? 'Máy chủ đã phản hồi nhưng gói mới chưa tải xong. Hãy giữ ứng dụng mở, kiểm tra mạng rồi thử lại.'
-        : 'Chưa kiểm tra/cập nhật được phiên bản. Hãy kiểm tra kết nối mạng rồi thử lại.'
+        : reason === 'update-activation-timeout'
+          ? 'Bản mới đã tải nhưng chưa kích hoạt được. Hãy kiểm tra kết nối mạng rồi nhấn cập nhật lại.'
+          : 'Chưa kiểm tra/cập nhật được phiên bản. Hãy kiểm tra kết nối mạng rồi thử lại.'
       setUpdateMessage(message)
     } finally {
       setCheckingUpdate(false)
     }
   }
-
   async function copyValue(value: string, label: string) {
     try {
       await navigator.clipboard.writeText(value)
