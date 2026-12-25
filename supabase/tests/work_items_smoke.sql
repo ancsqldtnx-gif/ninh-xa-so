@@ -80,6 +80,18 @@ begin
 end $$;
 select public.restore_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI restore guard test');
 
+-- Independent tasks must be creatable without a citizen report.
+insert into public.work_items(work_code,report_id,title,category,location_text,description,priority)
+values ('CV-CI-STANDALONE-001',null,'Kiểm tra điểm tập kết rác','Vệ sinh môi trường',
+        'Ngõ độc lập, khu kiểm thử','Kiểm tra tình trạng vệ sinh tại điểm tập kết rác do Ban quản trị phát hiện.',
+        'Bình thường');
+do $
+begin
+  if not exists (select 1 from public.work_items where work_code='CV-CI-STANDALONE-001' and report_id is null) then
+    raise exception 'standalone work item must not require a citizen report';
+  end if;
+end $;
+
 insert into storage.objects(bucket_id,name)
 select 'work-item-files','CV-CI-RELATED-001/' || n || '.jpg' from generate_series(1,5) n;
 
