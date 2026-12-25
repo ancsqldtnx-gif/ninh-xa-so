@@ -24,7 +24,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  const controlsRef=useRef<{stop:()=>void}|null>(null)
  const [scanning,setScanning]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState(''),[manualValue,setManualValue]=useState(''),[busy,setBusy]=useState(false),[resolved,setResolved]=useState<ResolvedQr|null>(null),[resolving,setResolving]=useState(false),[qrLookupAttempted,setQrLookupAttempted]=useState(false)
  function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;setScanning(false)}
- useEffect(()=>()=>{controlsRef.current?.stop()},[])
+ useEffect(()=>()=>{controlsRef.current?.stop();controlsRef.current=null},[])
  async function resolveCode(code:string){
   setQrLookupAttempted(true)
   if(!supabase||!/^[a-f0-9]{32}$/i.test(code)){setResolved(null);setMessage('Mã QR Ninh Xá không hợp lệ hoặc hệ thống chưa kết nối.');return}
@@ -34,15 +34,40 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  }
  useEffect(()=>{if(initialCode)void resolveCode(initialCode)},[initialCode])
  async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia){setMessage('Thiết bị hoặc trình duyệt chưa cấp quyền camera. Hãy dùng camera hệ thống hoặc chọn ảnh mã QR.');return}
-  try{setMessage('');setResult('');setResolved(null);setScanning(true);await new Promise<void>(resolve=>window.requestAnimationFrame(()=>resolve()));if(!videoRef.current)throw new Error('video-not-ready')
-   const reader=new BrowserMultiFormatReader()
-   const controls=await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},videoRef.current,(decoded,error,activeControls)=>{
-    if(decoded){setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.');activeControls.stop();controlsRef.current=null;setScanning(false)}
-    else if(error&&error.name!=='NotFoundException')setMessage('Chưa đọc được mã QR. Hãy giữ mã trong khung hình và đủ ánh sáng.')
-   });controlsRef.current=controls
-  }catch{stopCamera();setMessage('Không mở được camera. Hãy cấp quyền camera, dùng camera hệ thống hoặc chọn ảnh QR.')}
+  if(!window.isSecureContext){setMessage('Camera chỉ hoạt động trên kết nối an toàn HTTPS. Hãy mở ứng dụng bằng địa chỉ HTTPS.');return}
+  if(!navigator.mediaDevices?.getUserMedia){setMessage('Trình duyệt này không hỗ trợ mở camera. Hãy dùng Chrome hoặc Safari mới nhất, hoặc chọn ảnh mã QR.');return}
+  setMessage('');setResult('');setResolved(null);setScanning(true)
  }
+ useEffect(()=>{
+  if(!scanning)return
+  let cancelled=false
+  let localControls:{stop:()=>void}|null=null
+  const reader=new BrowserMultiFormatReader()
+  const start=async()=>{
+   try{
+    const video=videoRef.current
+    if(!video)throw new Error('video-not-mounted')
+    const controls=await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},video,(decoded,error,activeControls)=>{
+     if(cancelled)return
+     if(decoded){setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.');activeControls.stop();controlsRef.current=null;setScanning(false)}
+     else if(error&&error.name!=='NotFoundException')setMessage('Chưa đọc được mã. Hãy giữ mã trong khung hình và đủ ánh sáng.')
+    })
+    localControls=controls
+    if(cancelled){controls.stop();return}
+    controlsRef.current=controls
+   }catch(error){
+    if(cancelled)return
+    setScanning(false)
+    const name=error instanceof Error?error.name:''
+    if(name==='NotAllowedError'||name==='PermissionDeniedError')setMessage('Camera chưa được cấp quyền. Hãy cho phép camera trong cài đặt trình duyệt rồi thử lại.')
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError')setMessage('Không tìm thấy camera trên thiết bị này.')
+    else if(name==='NotReadableError'||name==='TrackStartError')setMessage('Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó rồi thử lại.')
+    else setMessage('Không mở được camera. Hãy kiểm tra quyền camera hoặc chọn ảnh QR từ điện thoại.')
+   }
+  }
+  void start()
+  return ()=>{cancelled=true;localControls?.stop();if(controlsRef.current===localControls)controlsRef.current=null}
+ },[scanning])
  async function readImage(file?:File){
   if(!file)return;setBusy(true);setMessage('')
   try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url)}}
