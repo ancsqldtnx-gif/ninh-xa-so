@@ -2621,3 +2621,9 @@ body:has(.install-guide-backdrop){overflow:hidden}
 
 /* Enlarge the entire result-count sentence only. */
 .report-search-tools .report-search-summary .small-muted{font-size:18px;font-weight:700;line-height:1.45}
+
+/* Align filter button to the input itself, not its label. */
+.report-search-tools .report-search-bar{align-items:end}
+.report-search-tools .report-search-bar .report-search-field{margin:0;align-self:end}
+.report-search-tools .report-search-bar .report-search-field input,
+.report-search-tools .report-search-bar button[aria-controls="report-filters"]{box-sizing:border-box;height:42px;min-height:42px;margin:0;align-self:end;transform:none}
