@@ -747,3 +747,65 @@
   -webkit-text-fill-color:#64748b !important;
   opacity:1 !important;
 }
+
+
+/* QR-centered planetary motion: only the three decorative points orbit; QR artwork remains fixed. */
+.qr-hub .qr-clean-visual{position:relative;isolation:isolate}
+.qr-hub .qr-clean-card{z-index:2}
+.qr-hub .qr-planet-orbit{
+  position:absolute;left:50%;top:50%;z-index:1;
+  border:0;border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+.qr-hub .qr-planet-orbit-a{width:350px;height:310px;animation:qr-planet-revolve-a 27s linear infinite}
+.qr-hub .qr-planet-orbit-b{width:320px;height:340px;animation:qr-planet-revolve-b 36s linear infinite}
+.qr-hub .qr-planet-orbit-c{width:290px;height:300px;animation:qr-planet-revolve-c 44s linear infinite}
+.qr-hub .qr-planet{
+  position:absolute;left:50%;top:0;display:block;
+  border:1px solid #ffffffd9;border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.qr-hub .qr-planet-a{
+  width:13px;height:13px;
+  background:radial-gradient(circle at 32% 28%,#fff4c5 0 12%,#ffd36c 30%,#d88b35 72%,#8d542e 100%);
+  box-shadow:0 0 0 3px #ffd36c24,0 0 16px 5px #ffc45b9c;
+}
+.qr-hub .qr-planet-b{
+  width:11px;height:11px;
+  background:radial-gradient(circle at 30% 25%,#e4ffff 0 12%,#6ce7e0 34%,#168eaa 76%,#155078 100%);
+  box-shadow:0 0 0 3px #64e5e02b,0 0 15px 4px #54dce69c;
+}
+.qr-hub .qr-planet-c{
+  width:9px;height:9px;
+  background:radial-gradient(circle at 30% 25%,#f1f4ff 0 12%,#9abaff 35%,#526fd1 78%,#293c86 100%);
+  box-shadow:0 0 0 3px #91b5ff2b,0 0 13px 4px #7ba5ff99;
+}
+@keyframes qr-planet-revolve-a{
+  from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+@keyframes qr-planet-revolve-b{
+  from{transform:translate(-50%,-50%) rotate(120deg)}
+  to{transform:translate(-50%,-50%) rotate(-240deg)}
+}
+@keyframes qr-planet-revolve-c{
+  from{transform:translate(-50%,-50%) rotate(245deg)}
+  to{transform:translate(-50%,-50%) rotate(605deg)}
+}
+@media(max-width:680px){
+  .qr-hub .qr-planet-orbit-a{width:260px;height:280px}
+  .qr-hub .qr-planet-orbit-b{width:240px;height:300px}
+  .qr-hub .qr-planet-orbit-c{width:220px;height:270px}
+}
+@media(max-width:390px){
+  .qr-hub .qr-planet-orbit-a{width:238px;height:265px}
+  .qr-hub .qr-planet-orbit-b{width:218px;height:280px}
+  .qr-hub .qr-planet-orbit-c{width:202px;height:250px}
+}
+@media(prefers-reduced-motion:reduce){
+  .qr-hub .qr-planet-orbit{animation:none!important}
+  .qr-hub .qr-planet-orbit-a{transform:translate(-50%,-50%) rotate(35deg)}
+  .qr-hub .qr-planet-orbit-b{transform:translate(-50%,-50%) rotate(155deg)}
+  .qr-hub .qr-planet-orbit-c{transform:translate(-50%,-50%) rotate(275deg)}
+}
