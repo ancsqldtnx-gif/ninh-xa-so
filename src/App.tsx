@@ -7,6 +7,7 @@ import ReportImages from './ReportImages'
 import ContactHub from './ContactHub'
 import WorkflowAdminPreview from './WorkflowAdminPreview'
 import ReportAssignment, { type WorkflowAssignment } from './ReportAssignment'
+import ReportArchivePanel, { ArchiveReportButton, ReportHistory } from './ReportArchive'
 import DemoWorkbench from './DemoWorkbench'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
@@ -28,6 +29,7 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [reports, setReports] = useState<Report[]>([])
+  const [showArchive, setShowArchive] = useState(false)
   const [assignments, setAssignments] = useState<Record<string, WorkflowAssignment>>({})
   const [assignmentAvailable, setAssignmentAvailable] = useState(false)
   const [filter, setFilter] = useState('all')
@@ -406,7 +408,7 @@ export default function App() {
     try {
       const { data, error } = await supabase.from('reports')
         .select('id,report_code,category,description,location_text,contact,status,created_at,updated_at')
-        .order('created_at', { ascending: false }).limit(200)
+        .is('archived_at', null).order('created_at', { ascending: false }).limit(200)
       if (error) throw error
       setReports((data ?? []) as Report[])
       setNotice('')
@@ -472,6 +474,7 @@ export default function App() {
       const { error } = await supabase?.auth.signOut() ?? { error: null }
       if (error) throw error
       setReports([])
+      setShowArchive(false)
       setAssignments({})
       setAssignmentAvailable(false)
       setIsAdmin(false)
@@ -637,9 +640,11 @@ export default function App() {
           announcementsNode={<Announcements showAdminTools />}
           contactsNode={<ContactHub mode="admin" />}
         >
-          <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>Hộp thư phản ánh</h2></div></div>
-            <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={()=>void loadReports()}>Làm mới</button></div>
-            {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div><ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} /></article>)}</div>}
+          <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : 'Hộp thư phản ánh'}</h2></div><button type="button" className="outline" onClick={() => setShowArchive(value => !value)}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div>
+            {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : <>
+              <div className="dash-tools"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select><button className="outline" onClick={() => void loadReports()}>Làm mới</button></div>
+              {visibleReports.length === 0 ? <div className="empty">Chưa có phản ánh trong danh sách này.</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}><div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div><div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>{r.contact && <p className="contact">Liên hệ: {r.contact}</p>}<ReportImages reportCode={r.report_code} /><div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div><ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} /><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}><ArchiveReportButton report={r} onArchived={() => void loadReports()} /><ReportHistory reportId={r.id} /></div></article>)}</div>}
+            </>}
           </div>
         </WorkflowAdminPreview>}
       </section>}
