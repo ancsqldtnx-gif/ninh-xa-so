@@ -38,6 +38,7 @@ select id as test_report_id from public.reports where report_code='NXS-ABCDEF123
 
 create temporary table ci_initial_report_status on commit drop as
 select status from public.reports where report_code='NXS-ABCDEF1234';
+grant select on ci_initial_report_status to authenticated;
 
 create function pg_temp.mark_report_resolved(p_report_code text)
 returns void language sql security definer
