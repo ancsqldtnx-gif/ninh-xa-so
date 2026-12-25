@@ -73,7 +73,7 @@ export default function App() {
   const [checkingUpdate, setCheckingUpdate] = useState(false)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
-  const { needRefresh, updateServiceWorker } = useRegisterSW({
+  const { needRefresh } = useRegisterSW({
     immediate: true,
     onNeedRefresh() {
       setUpdateAvailable(true)
@@ -385,31 +385,36 @@ export default function App() {
       setUpdateAvailable(true)
       setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt phiên bản mới…')
 
-      // Keep the controller listener alive until the new worker actually takes control.
+      // Send SKIP_WAITING to the exact worker found on this registration.
+      // Do not depend on a second registration reference held inside the PWA hook.
       await new Promise<void>((resolve, reject) => {
         let settled = false
         const finish = (error?: Error) => {
           if (settled) return
           settled = true
           window.clearTimeout(timeout)
-          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
           waitingWorker.removeEventListener('statechange', onWorkerStateChange)
+          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
           if (error) reject(error)
           else resolve()
         }
-        const onControllerChange = () => finish()
         const onWorkerStateChange = () => {
-          if (waitingWorker.state === 'activated' && registration.waiting === null) finish()
+          // Activation is sufficient; controllerchange is not guaranteed when
+          // the active worker does not claim existing clients.
+          if (waitingWorker.state === 'activated') finish()
+          else if (waitingWorker.state === 'redundant') finish(new Error('update-activation-failed'))
         }
-        const timeout = window.setTimeout(() => finish(new Error('update-activation-timeout')), 20000)
-        navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
+        const onControllerChange = () => onWorkerStateChange()
+        const timeout = window.setTimeout(() => finish(new Error('update-activation-timeout')), 30000)
         waitingWorker.addEventListener('statechange', onWorkerStateChange)
+        navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
 
-        // Prompt-mode PWA: tell the waiting Workbox worker to skip waiting.
-        void updateServiceWorker(false).then(onWorkerStateChange).catch(error => {
-          finish(error instanceof Error ? error : new Error('update-activation-failed'))
-        })
-        onWorkerStateChange()
+        try {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' })
+          onWorkerStateChange()
+        } catch {
+          finish(new Error('update-activation-failed'))
+        }
       })
 
       setUpdateMessage('Đã kích hoạt phiên bản mới. Đang mở lại ứng dụng…')
