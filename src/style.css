@@ -2658,3 +2658,23 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .lookup-panel form .lookup-field .field-help { margin-bottom:0; }
 .lookup-panel form button { grid-column:1 / -1; justify-self:start; }
 @media (max-width: 640px) { .lookup-panel form button { justify-self:stretch; } }
+
+/* Step 8: public contact hub only */
+.contact-public .intro-panel{height:auto}
+.contact-public .intro-panel>p:not(.eyebrow){max-width:none}
+.contact-public .notice-card{margin:16px 0;padding:14px 16px}
+.contact-public .notice-card p,.contact-public .privacy-note p{font-size:14px;line-height:1.65}
+.contact-public .contact-cards-panel{min-width:0}
+.contact-public .contact-cards-panel h3{padding-bottom:8px;border-bottom:1px solid #e2e8f0}
+.contact-public .contact-call-card{flex-wrap:wrap;box-shadow:0 3px 10px #15274412}
+.contact-public .contact-call-copy strong{font-size:15px}
+.contact-public .contact-call-copy small,.contact-public .contact-call-action small{font-size:13px}
+.contact-public .contact-call-action strong{font-size:19px}
+.contact-public .contact-call-card:focus-visible{outline:3px solid #284cae;outline-offset:3px}
+@media(max-width:480px){
+ .contact-public .contact-call-card{gap:10px;padding:13px}
+ .contact-public .contact-call-copy{flex:1 1 130px}
+ .contact-public .contact-call-action{flex:0 1 auto}
+ .contact-public .contact-call-copy strong{font-size:14px}
+ .contact-public .contact-call-action strong{font-size:17px}
+}
