@@ -25,7 +25,7 @@ export const statusLabels: Record<ReportStatus, string> = {
   verifying: 'Đang xác minh',
   processing: 'Đang xử lý',
   resolved: 'Đã hoàn thành',
-  transferred: 'Đã chuyển cơ quan có thẩm quyền'
+  transferred: 'Đã chuyển cơ quan chức năng'
 }
 
 export function makeReportCode() {
