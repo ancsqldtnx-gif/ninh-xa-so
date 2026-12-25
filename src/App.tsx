@@ -309,11 +309,12 @@ export default function App() {
   }
 
   async function handleAppUpdate() {
+    if (checkingUpdate) return
     if (sentCode && sentSecret) {
       setInstallHelp('Vừa gửi phản ánh. Hãy lưu cả mã tiếp nhận và mã bí mật; sau đó nhấn “Gửi phản ánh khác” rồi mới cập nhật ứng dụng để không mất mã tra cứu.')
       return
     }
-    // Only protect an unfinished public report. Admin login/search forms must not block app updates.
+    // Protect only an unfinished public report; admin forms must not block updates.
     const reportForm = document.querySelector<HTMLFormElement>('.report-submit-form')
     const hasFormDraft = reportForm ? (() => {
       const textFields = Array.from(reportForm.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'))
@@ -322,63 +323,83 @@ export default function App() {
       return hasText || hasFiles
     })() : false
     if (hasUnsavedInput || hasFormDraft || busy) {
-      setUpdateMessage('Đang có nội dung chưa gửi hoặc chưa lưu. Hãy gửi/lưu hoặc sao chép nội dung trước khi cập nhật ứng dụng.')
+      setUpdateMessage('Đang có nội dung phản ánh chưa gửi. Hãy lưu nội dung trước khi cập nhật.')
+      return
+    }
+    if (!('serviceWorker' in navigator)) {
+      setUpdateMessage('Thiết bị chưa hỗ trợ Service Worker nên không thể cập nhật tự động.')
       return
     }
 
     setCheckingUpdate(true)
-    setUpdateMessage('Đang kết nối máy chủ để kiểm tra bản cập nhật…')
+    setUpdateMessage('Đang kiểm tra phiên bản mới trên máy chủ…')
     try {
-      const registration = swRegistration ?? await navigator.serviceWorker?.getRegistration()
+      let registration = swRegistration ?? await navigator.serviceWorker.getRegistration('/')
+      if (!registration) registration = await navigator.serviceWorker.ready
       if (!registration) {
-        setUpdateMessage('Chưa tìm thấy bộ cập nhật. Hãy mở lại ứng dụng khi có kết nối mạng.')
+        setUpdateMessage('Chưa tìm thấy bộ cập nhật của ứng dụng. Hãy mở lại bằng Safari rồi thử lại.')
         return
       }
       setSwRegistration(registration)
       await registration.update()
 
-      if (registration.waiting || needRefresh[0] || updateAvailable) {
+      // On iOS standalone PWAs the installing worker can finish after update() resolves.
+      let waitingWorker = registration.waiting
+      let installingWorker = registration.installing
+      if (!waitingWorker && installingWorker) {
+        setUpdateMessage('Đã tìm thấy bản mới. Đang tải và xác minh gói cập nhật…')
+        await new Promise<void>((resolve, reject) => {
+          let settled = false
+          const finish = (error?: Error) => {
+            if (settled) return
+            settled = true
+            window.clearTimeout(timeout)
+            installingWorker?.removeEventListener('statechange', onStateChange)
+            if (error) reject(error)
+            else resolve()
+          }
+          const onStateChange = () => {
+            if (registration.waiting || installingWorker?.state === 'installed') finish()
+            else if (installingWorker?.state === 'redundant') finish(new Error('update-redundant'))
+          }
+          const timeout = window.setTimeout(() => finish(new Error('update-timeout')), 45000)
+          installingWorker?.addEventListener('statechange', onStateChange)
+          onStateChange()
+        })
+        // Give Safari a short turn to publish the installed worker as waiting.
+        for (let attempt = 0; attempt < 8 && !registration.waiting; attempt += 1) {
+          await new Promise(resolve => window.setTimeout(resolve, 250))
+        }
+        waitingWorker = registration.waiting
+      }
+
+      // Use the live registration state, not React state captured before the network check.
+      if (waitingWorker || registration.waiting) {
         setUpdateAvailable(true)
-        setUpdateMessage('Đã tìm thấy phiên bản mới. Đang kích hoạt và tải lại ứng dụng…')
-        await updateServiceWorker(true)
+        setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt và khởi động lại ứng dụng…')
+        let controllerChanged = false
+        const onControllerChange = () => { controllerChanged = true }
+        navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
+        try {
+          await updateServiceWorker(true)
+          // Workbox normally reloads on controllerchange. This fallback covers iOS
+          // standalone sessions where the callback can resolve without navigating.
+          window.setTimeout(() => {
+            if (!controllerChanged) window.location.reload()
+          }, 7000)
+        } finally {
+          navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
+        }
         return
       }
 
-      const installingWorker = registration.installing
-      if (installingWorker) {
-        setUpdateMessage('Đã phát hiện phiên bản mới. Đang tải và xác minh tệp cập nhật…')
-        await new Promise<void>((resolve, reject) => {
-          const timeout = window.setTimeout(() => {
-            installingWorker.removeEventListener('statechange', onStateChange)
-            reject(new Error('update-timeout'))
-          }, 30000)
-          const onStateChange = () => {
-            if (registration.waiting || installingWorker.state === 'installed') {
-              window.clearTimeout(timeout)
-              installingWorker.removeEventListener('statechange', onStateChange)
-              resolve()
-            } else if (installingWorker.state === 'redundant') {
-              window.clearTimeout(timeout)
-              installingWorker.removeEventListener('statechange', onStateChange)
-              reject(new Error('update-redundant'))
-            }
-          }
-          installingWorker.addEventListener('statechange', onStateChange)
-          onStateChange()
-        })
-
-        if (registration.waiting) {
-          setUpdateAvailable(true)
-          setUpdateMessage('Bản mới đã tải xong. Đang kích hoạt và tải lại ứng dụng…')
-          await updateServiceWorker(true)
-          return
-        }
-      }
-
       setUpdateAvailable(false)
-      setUpdateMessage('Ứng dụng đang sử dụng phiên bản mới nhất.')
-    } catch {
-      setUpdateMessage('Chưa cập nhật được. Hãy kiểm tra kết nối mạng rồi nhấn nút thử lại.')
+      setUpdateMessage('Ứng dụng đã ở phiên bản mới nhất. Lần kiểm tra: ' + new Date().toLocaleTimeString('vi-VN'))
+    } catch (error) {
+      const message = error instanceof Error && error.message === 'update-timeout'
+        ? 'Máy chủ đã phản hồi nhưng gói mới chưa tải xong. Hãy giữ ứng dụng mở, kiểm tra mạng rồi thử lại.'
+        : 'Chưa kiểm tra/cập nhật được phiên bản. Hãy kiểm tra kết nối mạng rồi thử lại.'
+      setUpdateMessage(message)
     } finally {
       setCheckingUpdate(false)
     }
