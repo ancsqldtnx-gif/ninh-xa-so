@@ -2561,3 +2561,13 @@ body:has(.install-guide-backdrop){overflow:hidden}
  .report-operation-panel{padding-top:12px}
  .report-summary-line{align-items:flex-start;flex-direction:column;gap:6px}
 }
+
+/* Approved inline report action panels and compact, labelled search controls. */
+.report-operation-tabs{flex-wrap:wrap;overflow:visible}
+.report-operation-tabs button{flex:1 1 145px;white-space:normal}
+.report-operation-panel{margin-top:10px;padding:15px;border:1px solid #e4eaf2;border-radius:12px;background:#fbfcfe}
+.report-search-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.34fr) auto;align-items:end;gap:12px}
+.report-search-tools label{display:grid;gap:6px;min-width:0;color:#65728a;font-size:11px;font-weight:750}
+.report-search-tools input,.report-search-tools select{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:10px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#293850;font:inherit;font-size:12px}
+.report-refresh-button{min-height:42px}
+@media(max-width:640px){.report-search-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.report-search-field{grid-column:1/-1}.report-refresh-button{grid-column:1/-1;width:100%}}
