@@ -718,3 +718,150 @@
  .qr-hub .qr-primary-action strong,.qr-hub .qr-upload-action strong{font-size:16px}
  .qr-hub .qr-primary-action small,.qr-hub .qr-upload-action small{font-size:13px}
 }
+
+
+/* QR landing refinements requested: tighter brand mark, unmistakable actions, gentle planet orbits. */
+.qr-hub .qr-brand-icon{
+  overflow:hidden;
+  flex:0 0 62px;
+  width:62px;
+  height:62px;
+  border-radius:15px;
+}
+.qr-hub .qr-brand-icon img{
+  display:block;
+  width:132%;
+  height:132%;
+  max-width:none;
+  object-fit:cover;
+  transform:scale(1.12);
+  transform-origin:center;
+}
+.qr-hub .qr-landing-actions{gap:13px}
+.qr-hub .qr-primary-action{
+  border:1px solid #52d8e7;
+  border-left:6px solid #5de7ed;
+  background:linear-gradient(112deg,#087eae 0%,#075d91 54%,#124b82 100%);
+  box-shadow:0 10px 24px #04152b88, inset 0 1px #ffffff25;
+}
+.qr-hub .qr-primary-action .qr-action-icon{
+  background:#ffffff24;
+  color:#b9fbff;
+  box-shadow:inset 0 0 0 1px #baf8ff55;
+}
+.qr-hub .qr-primary-action strong{color:#fff}
+.qr-hub .qr-primary-action small{color:#e0fbff}
+.qr-hub .qr-upload-action{
+  border:1px solid #b69bff;
+  border-left:6px solid #b79aff;
+  background:linear-gradient(112deg,#5935a8 0%,#382d83 100%);
+  color:#fff;
+  box-shadow:0 9px 22px #080e2b70,inset 0 1px #ffffff22;
+}
+.qr-hub .qr-upload-action .qr-action-icon{
+  background:#ffffff20;
+  color:#e2d8ff;
+  box-shadow:inset 0 0 0 1px #d8caff55;
+}
+.qr-hub .qr-upload-action strong{color:#fff}
+.qr-hub .qr-upload-action small{color:#f0eaff}
+.qr-hub .qr-manual-inline details{
+  overflow:hidden;
+  border:1px solid #f3c66b;
+  border-left:6px solid #ffc857;
+  border-radius:15px;
+  background:linear-gradient(112deg,#69400f 0%,#493015 100%);
+  box-shadow:0 9px 22px #080e2b70,inset 0 1px #ffffff20;
+}
+.qr-hub .qr-manual-inline summary{
+  display:flex;
+  align-items:center;
+  min-height:64px;
+  padding:12px 16px;
+  color:#fff4d5;
+  font-size:16px;
+  font-weight:850;
+  line-height:1.5;
+  cursor:pointer;
+  text-decoration:none;
+  list-style-position:inside;
+}
+.qr-hub .qr-manual-inline summary::marker{color:#ffd36b}
+.qr-hub .qr-manual-inline details[open] summary{border-bottom:1px solid #f3c66b55}
+.qr-hub .qr-manual-inline form{padding:14px 16px 16px}
+.qr-hub .qr-manual-inline form button{
+  border:1px solid #ffe0a0;
+  background:#ffd36b;
+  color:#3d2a0b;
+  font-weight:900;
+}
+.qr-hub .qr-clean-visual{overflow:visible}
+.qr-hub .qr-clean-card{z-index:2}
+.qr-hub .qr-planet-orbit{
+  position:absolute;
+  z-index:1;
+  top:50%;
+  left:50%;
+  width:min(92%,320px);
+  height:228px;
+  margin:-114px 0 0 min(-46%, -160px);
+  border:1px solid #9fd5ff35;
+  border-radius:50%;
+  pointer-events:none;
+  animation:qr-planet-revolution 18s linear infinite;
+}
+.qr-hub .qr-planet-orbit-b{
+  width:min(78%,270px);
+  height:184px;
+  margin:-92px 0 0 min(-39%, -135px);
+  border-color:#83e8df45;
+  border-style:dashed;
+  animation-duration:13s;
+  animation-direction:reverse;
+}
+.qr-hub .qr-planet-orbit-c{
+  width:min(100%,350px);
+  height:260px;
+  margin:-130px 0 0 min(-50%, -175px);
+  border-color:#a7bfff25;
+  animation-duration:25s;
+}
+.qr-hub .qr-planet{
+  position:absolute;
+  top:-6px;
+  left:50%;
+  display:block;
+  width:11px;
+  height:11px;
+  margin-left:-5.5px;
+  border:2px solid #e8fbff;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 12%,#79e5ee 34%,#1687b9 100%);
+  box-shadow:0 0 0 4px #56d7f02b,0 0 18px #58dff0a8;
+}
+.qr-hub .qr-planet-b{
+  width:8px;
+  height:8px;
+  margin-left:-4px;
+  border-color:#f1edff;
+  background:radial-gradient(circle at 30% 25%,#fff 0 10%,#c4a9ff 38%,#7254c8 100%);
+  box-shadow:0 0 0 4px #b59aff2b,0 0 16px #b59affaa;
+}
+.qr-hub .qr-planet-c{
+  width:7px;
+  height:7px;
+  margin-left:-3.5px;
+  border:1px solid #fff0c7;
+  background:radial-gradient(circle at 30% 25%,#fff 0 10%,#ffd77b 38%,#d48a27 100%);
+  box-shadow:0 0 0 4px #ffd36b25,0 0 14px #ffd36b99;
+}
+@keyframes qr-planet-revolution{to{transform:rotate(360deg)}}
+@media(max-width:680px){
+  .qr-hub .qr-brand-icon{flex-basis:58px;width:58px;height:58px}
+  .qr-hub .qr-planet-orbit{width:94%;height:190px;margin:-95px 0 0 -47%}
+  .qr-hub .qr-planet-orbit-b{width:80%;height:154px;margin:-77px 0 0 -40%}
+  .qr-hub .qr-planet-orbit-c{width:100%;height:220px;margin:-110px 0 0 -50%}
+}
+@media(prefers-reduced-motion:reduce){
+  .qr-hub .qr-planet-orbit{animation:none}
+}
