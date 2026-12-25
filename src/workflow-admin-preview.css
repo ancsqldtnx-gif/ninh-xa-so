@@ -221,3 +221,49 @@
   .intake-workspace .report-search-tools { padding: 10px; }
   .intake-workspace .report-operation-tabs button { flex: 1 1 120px; }
 }
+
+/* Step 3: coordination workspace, visual treatment only. */
+.workflow-admin-preview .intake-workspace .report-operation-panel :is(.report-assignment-form,.report-status-panel,.work-items-related) {
+  display: grid; gap: 14px; min-width: 0; color: var(--nx-ink);
+}
+.workflow-admin-preview .intake-workspace .report-assignment-form > strong,
+.workflow-admin-preview .intake-workspace .work-items-related-heading > strong {
+  font-size: 18px; color: var(--nx-accent); line-height: 1.4;
+}
+.workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form,.work-item-form) label {
+  display: grid; gap: 7px; color: var(--nx-ink); font-size: 14px; font-weight: 650;
+}
+.workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form,.work-item-form) :is(input,select,textarea) {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px;
+  border: 1px solid #b9cbdc; border-radius: 9px; background: #fff; color: var(--nx-ink); font-size: 15px;
+}
+.workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form,.work-item-form) :is(input,select,textarea):focus-visible {
+  outline: 2px solid #4384b8; outline-offset: 2px;
+}
+.workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form) button[type="submit"] {
+  justify-self: start; min-height: 42px; background: var(--nx-accent); color: #fff; border-color: var(--nx-accent);
+}
+.workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form) button:disabled { opacity: .6; }
+.workflow-admin-preview .intake-workspace .report-status-form { display: grid; gap: 12px; }
+.workflow-admin-preview .intake-workspace .report-current-status {
+  display: grid; gap: 5px; padding: 14px; border-radius: 10px; background: #e1edf7; color: var(--nx-accent);
+}
+.workflow-admin-preview .intake-workspace .work-items-related { margin-top: 0; }
+.workflow-admin-preview .intake-workspace .work-items-related-heading {
+  padding: 12px 14px; margin: 0; border-radius: 10px; background: #e1edf7;
+}
+.workflow-admin-preview .intake-workspace .work-items-actions { margin: 0; }
+.workflow-admin-preview .intake-workspace .work-item-form {
+  background: #fff; border-color: var(--nx-line); padding: clamp(12px, 2vw, 20px); margin: 0;
+}
+.workflow-admin-preview .intake-workspace .work-item-card {
+  border: 1px solid var(--nx-line); border-radius: var(--nx-radius); padding: 16px;
+}
+.workflow-admin-preview .intake-workspace .work-item-card-head strong { font-size: 16px; color: var(--nx-ink); }
+.workflow-admin-preview .intake-workspace .work-item-description { font-size: 14px; }
+.workflow-admin-preview .intake-workspace .work-item-controls { gap: 10px; }
+.workflow-admin-preview .intake-workspace .work-item-controls :is(select,button) { min-height: 38px; }
+@media(max-width: 560px) {
+  .workflow-admin-preview .intake-workspace :is(.report-assignment-form,.report-status-form) button[type="submit"] { width: 100%; }
+  .workflow-admin-preview .intake-workspace .work-item-card-head { flex-wrap: wrap; }
+}
