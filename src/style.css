@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .install-hint:hover,.update-hint:hover,.outline:hover{transform:translateY(-1px);border-color:#9aaddd;box-shadow:0 5px 14px #263c7110}
 .update-control{min-width:145px;max-width:190px}
 .update-control .update-hint{width:100%}
-.update-inline-status{margin:5px 0 0;color:#8993a5;font-size:10px;line-height:1.4;text-align:right}
+.update-inline-status{margin:6px 0 0;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#53627a;font-size:11px;line-height:1.45;text-align:right;overflow-wrap:anywhere}.update-inline-status.is-available{border-color:#f3d2a7;background:#fff7ed;color:#9a541f;font-weight:700}.update-hint:disabled{opacity:.65;cursor:wait;transform:none;box-shadow:none}
 .update-inline-status.is-available{color:#9a541f;font-weight:700}
 .update-control:has(.update-inline-status.is-available) .update-hint{background:#244bbd;border-color:#244bbd;color:#fff}
 main{padding-bottom:8px}
