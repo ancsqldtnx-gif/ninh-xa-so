@@ -512,3 +512,64 @@
 @keyframes qr-scan-orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.qr-hub .qr-scan-beam{animation:none}}
 @media(max-width:390px){.qr-hub .qr-digital-heading{font-size:8px;letter-spacing:.8px}.qr-hub .qr-digital-status{font-size:5px}}
+
+
+/* Clean QR identity — replace the busy circuit illustration with one calm focal point. */
+.qr-hub .qr-visual-stage.qr-circuit-stage{
+  min-height:370px;
+  border-radius:22px;
+  background:radial-gradient(ellipse at 50% 48%,#e5f5fa 0%,#f1f6ff 52%,transparent 76%);
+}
+.qr-hub .qr-clean-visual{
+  position:relative;display:grid;place-items:center;width:100%;min-height:350px;isolation:isolate;
+}
+.qr-hub .qr-clean-orbit{
+  position:absolute;z-index:-1;border:1px solid #9bb8d52b;border-radius:50%;
+  transform:rotate(-25deg);
+}
+.qr-hub .qr-clean-orbit-one{width:310px;height:220px}
+.qr-hub .qr-clean-orbit-two{width:250px;height:320px;transform:rotate(35deg);border-style:dashed;opacity:.65}
+.qr-hub .qr-clean-card{
+  position:relative;display:grid;justify-items:center;width:214px;padding:14px 16px 15px;
+  border:1px solid #dce6f1;border-radius:22px;
+  background:linear-gradient(155deg,#fff 0%,#f9fbff 100%);
+  box-shadow:0 18px 42px #243d8218,0 3px 9px #243d820a;
+}
+.qr-hub .qr-clean-brand{
+  display:flex;align-items:center;gap:8px;width:100%;padding:0 1px 10px;
+  border-bottom:1px solid #edf1f6;
+}
+.qr-hub .qr-clean-emblem{
+  display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;
+  border:1px solid #d9e9f1;border-radius:10px;background:#f0f8fb;color:#168f91;
+}
+.qr-hub .qr-clean-emblem svg{width:23px;height:23px}
+.qr-hub .qr-clean-brand>span:nth-child(2){display:grid;gap:2px}
+.qr-hub .qr-clean-brand strong{color:#1c355b;font-size:10px;font-weight:950;letter-spacing:1.1px}
+.qr-hub .qr-clean-brand small{color:#7a8ba2;font-size:6px;font-weight:850;letter-spacing:.8px}
+.qr-hub .qr-clean-brand>i{width:7px;height:7px;margin-left:auto;border-radius:50%;background:#25a99d;box-shadow:0 0 0 4px #25a99d18}
+.qr-hub .qr-clean-card .qr-circuit-qr{
+  width:166px;height:166px;margin:9px 0 5px;filter:none;
+}
+.qr-hub .qr-clean-caption{display:flex;align-items:center;gap:5px;color:#244b9a;white-space:nowrap}
+.qr-hub .qr-clean-caption strong{font-size:7px;font-weight:950;letter-spacing:.75px}
+.qr-hub .qr-clean-caption span{width:3px;height:3px;border-radius:50%;background:#168f91}
+.qr-hub .qr-clean-caption small{color:#168f91;font-size:6px;font-weight:900;letter-spacing:.6px}
+.qr-hub .qr-clean-spark{position:absolute;width:7px;height:7px;border:2px solid #fff;border-radius:50%;background:#168f91;box-shadow:0 0 0 5px #168f9118}
+.qr-hub .qr-clean-spark-a{top:22%;left:17%}
+.qr-hub .qr-clean-spark-b{right:15%;top:32%;background:#5279d9;box-shadow:0 0 0 5px #5279d918}
+.qr-hub .qr-clean-spark-c{right:21%;bottom:17%;width:5px;height:5px;background:#5279d9}
+@media(max-width:680px){
+ .qr-hub .qr-visual-stage.qr-circuit-stage{min-height:285px}
+ .qr-hub .qr-clean-visual{min-height:275px}
+ .qr-hub .qr-clean-card{width:184px;padding:11px 13px 12px;border-radius:18px}
+ .qr-hub .qr-clean-card .qr-circuit-qr{width:140px;height:140px;margin:7px 0 4px}
+ .qr-hub .qr-clean-orbit-one{width:260px;height:185px}
+ .qr-hub .qr-clean-orbit-two{width:210px;height:270px}
+}
+@media(max-width:390px){
+ .qr-hub .qr-visual-stage.qr-circuit-stage{min-height:255px}
+ .qr-hub .qr-clean-visual{min-height:245px}
+ .qr-hub .qr-clean-card{width:170px}
+ .qr-hub .qr-clean-card .qr-circuit-qr{width:128px;height:128px}
+}
