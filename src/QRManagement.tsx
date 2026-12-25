@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import QRCode from 'qrcode'
+import * as QRCode from 'qrcode'
 import { supabase } from './lib'
 
 type AnnouncementOption = { id: string; title: string; category: string; is_published: boolean }
