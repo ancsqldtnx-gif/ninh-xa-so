@@ -27,6 +27,7 @@ export default function QRManagement() {
   const [editingId,setEditingId]=useState<string|null>(null)
   const [selectedId,setSelectedId]=useState<string|null>(null)
   const [qrImage,setQrImage]=useState('')
+  const [audit,setAudit]=useState<Array<{id:number;action:string;actor_id:string|null;created_at:string;details:Record<string,unknown>}>>([])
   const selected=useMemo(()=>rows.find(row=>row.id===selectedId)||null,[rows,selectedId])
 
   async function verifyAndLoad() {
@@ -63,6 +64,7 @@ export default function QRManagement() {
   }
 
   useEffect(()=>{void verifyAndLoad()},[])
+  useEffect(()=>{if(!supabase||!selectedId){setAudit([]);return}void supabase.from('qr_audit_logs').select('id,action,actor_id,created_at,details').eq('qr_code_id',selectedId).order('created_at',{ascending:false}).limit(12).then(({data,error})=>{if(!error)setAudit((data||[]) as typeof audit)})},[selectedId,rows])
 
   function resetForm() {
     setEditingId(null);setLabel('');setCategory(categoryOptions[0]);setTargetType('announcement');setAnnouncementId('');setTargetUrl('')
@@ -128,7 +130,7 @@ export default function QRManagement() {
 
   function printQr() {
     if(!selected||!qrImage)return
-    const popup=window.open('','_blank','noopener,noreferrer')
+    const popup=window.open('','_blank')
     if(!popup){setMessage('Trình duyệt đã chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return}
     const safeTitle=selected.label.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]||char))
     popup.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>QR Ninh Xá</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:24px}img{width:320px;height:320px}h1{font-size:24px}</style></head><body><h1>'+safeTitle+'</h1><img src="'+qrImage+'" alt="Mã QR Ninh Xá"><p>Quét mã để mở nội dung trên Ninh Xá Số</p><script>window.onload=()=>window.print()</script></body></html>')
@@ -154,6 +156,5 @@ export default function QRManagement() {
       <div className="qr-admin-row-main"><div><strong>{row.label}</strong><span>{row.category} · {statusText[row.status]}</span><small>{row.target_type==='announcement'?'Liên kết bài viết Bảng tin':'Liên kết HTTPS'} · {Number(row.scan_count||0)} lượt mở</small></div><button type="button" className="outline" onClick={()=>void prepareQr(row)}>Xem mã</button></div>
       <div className="qr-admin-row-actions"><button type="button" className="outline" onClick={()=>editRow(row)} disabled={row.status==='revoked'}>Sửa</button>{row.status==='draft'||row.status==='paused'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'active')} disabled={busy}>Kích hoạt</button>:row.status==='active'?<button type="button" className="outline" onClick={()=>void changeStatus(row,'paused')} disabled={busy}>Tạm khóa</button>:null}{row.status!=='revoked'&&<button type="button" className="outline danger-outline" onClick={()=>void changeStatus(row,'revoked')} disabled={busy}>Thu hồi</button>}</div>
     </article>)}</div>}
-    {selected&&qrImage&&<div className="qr-admin-preview"><div><h3>{selected.label}</h3><p className="muted">Mã chỉ mở được nội dung khi ở trạng thái Đang hoạt động.</p><img src={qrImage} alt={'Mã QR '+selected.label}/></div><div className="qr-admin-actions"><button type="button" className="primary" onClick={downloadQr}>Tải ảnh PNG</button><button type="button" className="outline" onClick={printQr}>In mã QR</button><button type="button" className="outline" onClick={()=>{setSelectedId(null);setQrImage('')}}>Đóng</button></div></div>}
-  </section>
+    {selected&&qrImage&&<div className="qr-admin-preview"><div><h3>{selected.label}</h3><p className="muted">Mã chỉ mở được nội dung khi ở trạng thái Đang hoạt động.</p><img src={qrImage} alt={'Mã QR '+selected.label}/></div><div className="qr-admin-actions"><button type="button" className="primary" onClick={downloadQr}>Tải ảnh PNG</button><button type="button" className="outline" onClick={printQr}>In mã QR</button><button type="button" className="outline" onClick={()=>{setSelectedId(null);setQrImage('')}}>Đóng</button></div><div className="qr-audit-history"><h4>Lịch sử thao tác gần đây</h4>{audit.length===0?<p className="muted">Chưa có nhật ký.</p>:audit.map(item=><div key={item.id}><strong>{({created:'Tạo mã',updated:'Cập nhật',activated:'Kích hoạt',paused:'Tạm khóa',revoked:'Thu hồi'} as Record<string,string>)[item.action]||item.action}</strong><time>{new Date(item.created_at).toLocaleString('vi-VN')}</time></div>)}</div></div>}
 }
