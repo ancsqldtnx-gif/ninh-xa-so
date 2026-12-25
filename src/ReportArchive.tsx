@@ -17,6 +17,7 @@ const buttonStyle: React.CSSProperties = { border: '1px solid #9aabb5', borderRa
 function ActivityList({ reportId }: { reportId: string }) {
   const [items, setItems] = useState<Activity[]>([])
   const [note, setNote] = useState('')
+  const [workflowItems, setWorkflowItems] = useState<Array<{id:number;assignee:string;implementer:string;collaborators:string;work_status:string;changed_at:string}>>([])
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -25,8 +26,11 @@ function ActivityList({ reportId }: { reportId: string }) {
     const { data, error } = await supabase.from('report_activity')
       .select('id,event_type,summary,details,actor_label,created_at')
       .eq('report_id', reportId).order('created_at', { ascending: true }).limit(500)
-    if (error) setMessage('Chưa tải được lịch sử. Kiểm tra quyền quản trị hoặc migration.')
-    else setItems((data ?? []) as Activity[])
+    const { data: workflow, error: workflowError } = await supabase.from('report_workflow_history')
+      .select('id,assignee,implementer,collaborators,work_status,changed_at')
+      .eq('report_id', reportId).order('changed_at', { ascending: true }).limit(300)
+    if (error || workflowError) setMessage('Chưa tải được đầy đủ lịch sử. Kiểm tra quyền quản trị hoặc migration.')
+    else { setItems((data ?? []) as Activity[]); setWorkflowItems((workflow ?? []) as typeof workflowItems) }
   }
   useEffect(() => { void load() }, [reportId])
 
@@ -41,8 +45,8 @@ function ActivityList({ reportId }: { reportId: string }) {
 
   return <div style={panelStyle}>
     <strong>Lịch sử xử lý</strong>
-    {items.length === 0 ? <p className="muted">Chưa có sự kiện lịch sử.</p> : <ol style={{ paddingLeft: 20 }}>
-      {items.map(item => <li key={item.id} style={{ margin: '10px 0' }}>
+    {items.length === 0 && workflowItems.length === 0 ? <p className="muted">Chưa có sự kiện lịch sử.</p> : <ol style={{ paddingLeft: 20 }}>
+      {items.map(item => <li key={'event-' + item.id} style={{ margin: '10px 0' }}>
         <strong>{item.summary}</strong>
         <div className="small-muted">{new Date(item.created_at).toLocaleString('vi-VN')} · {item.actor_label || 'Hệ thống'}</div>
         {typeof item.details.note === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>{item.details.note}</p>}
@@ -50,6 +54,7 @@ function ActivityList({ reportId }: { reportId: string }) {
         {typeof item.details.from === 'string' && typeof item.details.to === 'string' && <p className="small-muted">{item.details.from} → {item.details.to}</p>}
         {item.details.after !== undefined && item.details.after !== null && typeof item.details.after === 'object' && <p className="small-muted">Thông tin mới: {JSON.stringify(item.details.after)}</p>}
       </li>)}
+      {workflowItems.map(item => <li key={'workflow-' + item.id} style={{ margin: '10px 0' }}><strong>Cập nhật phân công / tiến độ</strong><div className="small-muted">{new Date(item.changed_at).toLocaleString('vi-VN')} · Quản trị viên</div><p>Người phụ trách: {item.assignee || 'Chưa phân công'} · Người thực hiện: {item.implementer || 'Chưa phân công'}</p><p>Tiến độ: {item.work_status || 'Chưa cập nhật'}</p>{item.collaborators && <p>Phối hợp: {item.collaborators}</p>}</li>)}
     </ol>}
     <label style={{ display: 'block', marginTop: 10 }}>Ghi chú cập nhật xử lý
       <textarea value={note} onChange={e => setNote(e.target.value)} rows={3} maxLength={2000} placeholder="Ghi lại kết quả xác minh, trao đổi hoặc công việc đã thực hiện…" style={{ width: '100%', marginTop: 6 }} />
@@ -60,11 +65,7 @@ function ActivityList({ reportId }: { reportId: string }) {
 }
 
 export function ReportHistory({ reportId }: { reportId: string }) {
-  const [open, setOpen] = useState(false)
-  return <div style={{ marginTop: 10 }}>
-    <button type="button" style={buttonStyle} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? 'Ẩn lịch sử' : 'Xem lịch sử & ghi chú'}</button>
-    {open && <ActivityList reportId={reportId} />}
-  </div>
+  return <ActivityList reportId={reportId} />
 }
 
 export function ArchiveReportButton({ report, onArchived }: { report: Report; onArchived: () => void }) {

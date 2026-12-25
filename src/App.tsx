@@ -7,6 +7,7 @@ import ReportImages from './ReportImages'
 import ContactHub from './ContactHub'
 import WorkflowAdminPreview from './WorkflowAdminPreview'
 import ReportAssignment, { type WorkflowAssignment } from './ReportAssignment'
+import ReportStatusPanel from './ReportStatusPanel'
 import ReportArchivePanel, { ArchiveReportButton, ReportHistory } from './ReportArchive'
 import { ReportWorkItems, StandaloneWorkItems } from './WorkItems'
 import DemoWorkbench from './DemoWorkbench'
@@ -36,7 +37,7 @@ export default function App() {
   const [assignmentAvailable, setAssignmentAvailable] = useState(false)
   const [filter, setFilter] = useState('all')
   const [reportSearch, setReportSearch] = useState('')
-  const [reportPanels, setReportPanels] = useState<Record<string, 'manage' | 'history'>>({})
+  const [reportPanels, setReportPanels] = useState<Record<string, 'detail' | 'assignment' | 'status' | 'history' | 'work'>>({})
   const [sentSecret, setSentSecret] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [copyNotice, setCopyNotice] = useState('')
@@ -419,7 +420,7 @@ export default function App() {
       setReports((data ?? []) as Report[])
       setNotice('')
       const { data: workflow, error: workflowError } = await supabase.from('report_workflow')
-        .select('report_id,assignee,collaborators,work_status,updated_at')
+        .select('report_id,assignee,implementer,collaborators,work_status,updated_at')
       if (workflowError) {
         setAssignments({})
         setAssignmentAvailable(false)
@@ -665,19 +666,25 @@ export default function App() {
               <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh{reportSearch.trim() ? ' phù hợp tìm kiếm' : ''}.</p>
               {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc bỏ bộ lọc trạng thái.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
                 <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
-                <div className="report-code">{r.report_code}</div><p className="report-location">⌖ {r.location_text}</p><p>{r.description}</p>
-                {r.contact && <p className="contact">Liên hệ: {r.contact}</p>}{r.transfer_agency && <p className="small-muted">Cơ quan tiếp nhận: {r.transfer_agency}</p>}
-                <ReportImages reportCode={r.report_code} />
-                <div className="status-row"><label>Trạng thái hiện tại</label><span className="status-value">{statusLabels[r.status]}</span>{r.status !== 'transferred' && r.status !== 'resolved' && <button type="button" className="outline" disabled={transferringId !== null} onClick={() => void markTransferred(r)}>{transferringId === r.id ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>}</div>
-                <nav className="tabs report-operation-tabs" aria-label={'Các mục quản lý phản ánh ' + r.report_code}>
-                  <button type="button" role="tab" aria-selected={(reportPanels[r.id] ?? 'manage') === 'manage'} className={(reportPanels[r.id] ?? 'manage') === 'manage' ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: 'manage' }))}>Điều hành công việc</button>
-                  <button type="button" role="tab" aria-selected={reportPanels[r.id] === 'history'} className={reportPanels[r.id] === 'history' ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: 'history' }))}>Lịch sử phản ánh</button>
+                <div className="report-summary-line"><span className="report-code">{r.report_code}</span><span className="status-value">{statusLabels[r.status]}</span></div>
+                <nav className="tabs report-operation-tabs" role="tablist" aria-label={'Các mục quản lý phản ánh ' + r.report_code}>
+                  {([
+                    ['detail','Chi tiết'],['assignment','Phân công'],['status','Trạng thái phản ánh'],['history','Lịch sử'],['work','Tạo công việc liên quan']
+                  ] as const).map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={(reportPanels[r.id] ?? 'detail') === key} className={(reportPanels[r.id] ?? 'detail') === key ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: key }))}>{label}</button>)}
                 </nav>
-                {(reportPanels[r.id] ?? 'manage') === 'manage' ? <>
-                  <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />
-                  <ReportWorkItems reportId={r.id} reportCode={r.report_code} />
-                </> : <ReportHistory reportId={r.id} />}
-                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}><ArchiveReportButton report={r} onArchived={() => void loadReports()} /></div>
+                <section className="report-operation-panel" role="tabpanel">
+                  {(reportPanels[r.id] ?? 'detail') === 'detail' && <>
+                    <p className="report-location">⌖ {r.location_text}</p>
+                    <p className="report-description">{r.description}</p>
+                    {r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}
+                    <ReportImages reportCode={r.report_code} />
+                  </>}
+                  {reportPanels[r.id] === 'assignment' && <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />}
+                  {reportPanels[r.id] === 'status' && <ReportStatusPanel report={r} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} onTransfer={() => void markTransferred(r)} transferring={transferringId === r.id} />}
+                  {reportPanels[r.id] === 'history' && <ReportHistory reportId={r.id} />}
+                  {reportPanels[r.id] === 'work' && <ReportWorkItems reportId={r.id} reportCode={r.report_code} />}
+                </section>
+                <div className="report-card-footer"><ArchiveReportButton report={r} onArchived={() => void loadReports()} /></div>
               </article>)}</div>}
             </>}
           </div>

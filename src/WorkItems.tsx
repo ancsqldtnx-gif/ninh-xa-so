@@ -235,13 +235,7 @@ function WorkItems({ reportId, reportCode, standalone = false }: Props) {
 }
 
 export function ReportWorkItems({ reportId, reportCode }: { reportId: string; reportCode: string }) {
-  const [open, setOpen] = useState(false)
-  return <div className="work-items-tab">
-    <button type="button" className="work-items-tab-trigger" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-      <span>Công việc liên quan</span><span className="work-items-tab-indicator">{open ? '−' : '+'}</span>
-    </button>
-    {open && <WorkItems reportId={reportId} reportCode={reportCode} />}
-  </div>
+  return <WorkItems reportId={reportId} reportCode={reportCode} />
 }
 
 export function StandaloneWorkItems() {

@@ -2532,3 +2532,32 @@ footer{font-size:12px}
   .install-guide-backdrop .install-help{max-height:calc(100dvh - max(32px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))}
 }
 body:has(.install-guide-backdrop){overflow:hidden}
+
+
+/* Per-report workspace: one compact tab rail and one visible panel at a time. */
+.report-summary-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 12px}
+.report-operation-tabs{display:flex;align-items:stretch;gap:5px;width:100%;margin:10px 0 0;padding:5px;border:1px solid #e2e8f1;border-radius:11px;background:#f5f7fb;overflow-x:auto;scrollbar-width:thin}
+.report-operation-tabs button{flex:1 0 auto;min-width:0;min-height:39px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#65728a;font:inherit;font-size:11px;font-weight:750;line-height:1.35;white-space:nowrap;cursor:pointer}
+.report-operation-tabs button.active,.report-operation-tabs button[aria-selected="true"]{border-color:#dce4f1;background:#fff;color:#244da5;box-shadow:0 2px 7px #15274410}
+.report-operation-panel{min-width:0;padding:15px 2px 3px}
+.report-operation-panel>.report-location{margin-top:0}
+.report-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.report-card-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid #edf0f6}
+.report-assignment-form,.report-status-form{display:grid;gap:11px;margin:0;padding:0}
+.report-assignment-form>strong{color:#2c3e5d;font-size:13px}
+.report-assignment-form label,.report-status-form label{display:grid;gap:6px;color:#44536c;font-size:12px;font-weight:700}
+.report-assignment-form input,.report-assignment-form select,.report-status-form input,.report-status-form select,.report-status-form textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid #dce3ed;border-radius:9px;background:#fff;color:#293850;font:inherit;font-size:12px}
+.report-status-panel{display:grid;gap:14px}
+.report-current-status{display:grid;gap:5px;padding:12px 14px;border:1px solid #e0e7f1;border-radius:10px;background:#f8faff}
+.report-current-status span{color:#78859a;font-size:10px;font-weight:700}
+.report-current-status strong{color:#2f4c8a;font-size:14px}
+.report-current-status small{color:#68758b;font-size:11px}
+.report-transfer-action{display:grid;gap:7px;padding-top:12px;border-top:1px solid #edf0f6}
+.report-transfer-action strong{color:#33445f;font-size:12px}
+.report-transfer-action p{margin:0}
+@media(max-width:760px){
+ .report-operation-tabs{gap:4px;margin-right:-2px;padding:4px}
+ .report-operation-tabs button{flex:0 0 auto;padding:9px 10px;font-size:10px}
+ .report-operation-panel{padding-top:12px}
+ .report-summary-line{align-items:flex-start;flex-direction:column;gap:6px}
+}
