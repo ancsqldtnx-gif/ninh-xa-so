@@ -13,6 +13,7 @@ type Props = {
   announcementsNode: ReactNode
   contactsNode: ReactNode
   coordinationNode: ReactNode
+  qrManagementNode: ReactNode
 }
 
 const sections: Record<Exclude<SectionKey, 'intake' | 'overview' | 'announcements' | 'contacts'>, { eyebrow: string; title: string; summary: string; notice: string; features: string[] }> = {
@@ -84,7 +85,7 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? 'Chưa xác định' : date.toLocaleString('vi-VN')
 }
 
-export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode, coordinationNode }: Props) {
+export default function WorkflowAdminPreview({ children, sessionEmail, reports, onLogout, announcementsNode, contactsNode, coordinationNode, qrManagementNode }: Props) {
   const [primary, setPrimary] = useState<PrimaryKey>('overview')
   const [inboxSection, setInboxSection] = useState<'intake' | 'coordination' | 'followup' | null>(null)
   const [systemSection, setSystemSection] = useState<'staff' | 'reports' | 'catalog' | 'announcements' | 'contacts' | null>(null)
@@ -201,6 +202,7 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
                 </section>
               ))}</div>
             </div>
+            {primary === 'system' && systemSection === 'catalog' && <div className="workflow-module-panel">{qrManagementNode}</div>}
             {primary === 'system' && systemSection === 'staff' && <div className="workflow-panel workflow-account-panel"><h3>Tài khoản đang đăng nhập</h3><p>{sessionEmail}</p><small>Đã xác thực qua danh sách admin_members. Vai trò chi tiết chưa được cấu hình.</small></div>}
           </section>
         ) : null}
