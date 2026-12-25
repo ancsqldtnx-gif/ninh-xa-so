@@ -45,6 +45,9 @@ begin
   if not has_column_privilege('authenticated', 'public.reports', 'status', 'UPDATE') then
     raise exception 'admin must be able to update report status';
   end if;
+  if not has_column_privilege('authenticated', 'public.reports', 'transfer_agency', 'UPDATE') then
+    raise exception 'admin must be able to record the receiving authority';
+  end if;
   if has_column_privilege('anon', 'public.public_announcements', 'created_by', 'SELECT') then
     raise exception 'public visitors must not read announcement creator identifiers';
   end if;
@@ -149,12 +152,24 @@ reset role;
 -- A real admin can view private images and manage announcement drafts.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
-do $$
+update public.reports
+set status = 'transferred', transfer_agency = 'Cơ quan kiểm thử'
+where report_code = 'NXS-ABCDEF1234';
+do $transfer_assert$
+begin
+  if not exists (select 1 from public.reports where report_code = 'NXS-ABCDEF1234' and status = 'transferred' and transfer_agency = 'Cơ quan kiểm thử') then
+    raise exception 'admin transfer update must persist both status and receiving authority';
+  end if;
+  if not exists (select 1 from public.report_activity where report_code = 'NXS-ABCDEF1234' and event_type = 'transferred_to_authority') then
+    raise exception 'transfer authority update must be recorded in report activity';
+  end if;
+end $transfer_assert$;
+do $
 begin
   if (select count(*) from storage.objects where bucket_id = 'report-images') <> 5 then
     raise exception 'admin should be able to read report images';
   end if;
-end $$;
+end $;
 insert into public.public_announcements(category, title, content, created_by)
 values ('Thông báo', 'Bản nháp kiểm thử', 'Nội dung bản nháp kiểm thử.', '11111111-1111-4111-8111-111111111111');
 reset role;
@@ -194,6 +209,12 @@ begin
   get diagnostics affected = row_count;
   if affected <> 0 then
     raise exception 'non-admin authenticated user must not change report status';
+  end if;
+  update public.reports set transfer_agency = 'Cơ quan không được phép'
+  where report_code = 'NXS-ABCDEF1234';
+  get diagnostics affected = row_count;
+  if affected <> 0 then
+    raise exception 'non-admin authenticated user must not record a transfer authority';
   end if;
   if (select count(*) from storage.objects where bucket_id = 'report-images') <> 0 then
     raise exception 'non-admin authenticated user must not read private images';
