@@ -182,6 +182,8 @@ jobs:
         run: pg_dump "$DATABASE_URL" --format=custom --file=/tmp/nx-supabase-before.dump
       - name: Apply review-only workflow candidate to isolated local Supabase
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$WORKFLOW_MIGRATION_FILE"
+      - name: Apply report workflow implementer extension
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225011000_report_workflow_implementer.sql
       - name: Apply and verify related work items
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225010201_work_items_related_standalone.sql
@@ -299,6 +301,10 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Apply combined workflow V1.1 migration candidate to isolated CI database
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/technical/report-workflow-v1.1-migration-candidate.sql
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
+      - name: Apply report workflow implementer extension
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225011000_report_workflow_implementer.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
       - name: Apply and verify related work items
