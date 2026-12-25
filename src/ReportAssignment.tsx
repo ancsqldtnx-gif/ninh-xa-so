@@ -35,7 +35,7 @@ export default function ReportAssignment({ reportId, value, available, onSaved }
   useEffect(() => {
     if (!supabase || !available) return
     let active = true
-    void supabase.rpc('list_workflow_assignees').then(({ data, error }) => {
+    void Promise.resolve(supabase.rpc('list_workflow_assignees')).then(({ data, error }) => {
       if (!active) return
       setMemberError(Boolean(error))
       setMembers(error ? [] : (data ?? []) as Member[])
