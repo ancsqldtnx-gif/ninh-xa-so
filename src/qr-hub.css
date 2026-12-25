@@ -749,7 +749,7 @@
 }
 
 
-/* QR-centered planetary motion: only the three decorative points orbit; QR artwork remains fixed. */
+/* QR-centered planetary motion: planets alternate behind and in front of the stationary QR artwork. */
 .qr-hub .qr-clean-visual{position:relative;isolation:isolate}
 .qr-hub .qr-clean-card{z-index:2}
 .qr-hub .qr-planet-orbit{
@@ -782,16 +782,18 @@
   box-shadow:0 0 0 3px #91b5ff2b,0 0 13px 4px #7ba5ff99;
 }
 @keyframes qr-planet-revolve-a{
-  from{transform:translate(-50%,-50%) rotate(0deg)}
-  to{transform:translate(-50%,-50%) rotate(360deg)}
+  0%,49.99%{z-index:3;transform:translate(-50%,-50%) rotate(0deg)}
+  50%,100%{z-index:1;transform:translate(-50%,-50%) rotate(360deg)}
 }
 @keyframes qr-planet-revolve-b{
-  from{transform:translate(-50%,-50%) rotate(120deg)}
-  to{transform:translate(-50%,-50%) rotate(-240deg)}
+  0%,33.32%{z-index:3;transform:translate(-50%,-50%) rotate(120deg)}
+  33.34%,83.32%{z-index:1;transform:translate(-50%,-50%) rotate(-240deg)}
+  83.34%,100%{z-index:3;transform:translate(-50%,-50%) rotate(-240deg)}
 }
 @keyframes qr-planet-revolve-c{
-  from{transform:translate(-50%,-50%) rotate(245deg)}
-  to{transform:translate(-50%,-50%) rotate(605deg)}
+  0%,31.92%{z-index:1;transform:translate(-50%,-50%) rotate(245deg)}
+  31.94%,81.92%{z-index:3;transform:translate(-50%,-50%) rotate(605deg)}
+  81.94%,100%{z-index:1;transform:translate(-50%,-50%) rotate(605deg)}
 }
 @media(max-width:680px){
   .qr-hub .qr-planet-orbit-a{width:260px;height:280px}
