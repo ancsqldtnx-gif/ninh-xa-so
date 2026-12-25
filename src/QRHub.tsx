@@ -55,11 +55,11 @@ export default function QRHub({ onOpenBoard }: { onOpenBoard: () => void }) {
       setResult('')
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
       streamRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play()
-      }
       setScanning(true)
+      await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+      if (!videoRef.current) throw new Error('video-not-ready')
+      videoRef.current.srcObject = stream
+      await videoRef.current.play()
       const detector = new Detector({ formats: ['qr_code'] })
       const scan = async () => {
         if (!streamRef.current || !videoRef.current) return
