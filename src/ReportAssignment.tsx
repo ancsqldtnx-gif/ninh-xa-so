@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from './lib'
 
 export type WorkflowAssignment = {
@@ -22,6 +22,11 @@ export default function ReportAssignment({ reportId, value, available, onSaved }
   const [workStatus, setWorkStatus] = useState(value?.work_status ?? '')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  useEffect(() => {
+    setAssignee(value?.assignee ?? '')
+    setCollaborators(value?.collaborators ?? '')
+    setWorkStatus(value?.work_status ?? '')
+  }, [value])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
