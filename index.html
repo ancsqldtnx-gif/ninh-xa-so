@@ -40,13 +40,43 @@
           main.append(title, message, code);
           root.append(main);
         };
+        const recoverStaleAppShell = async (detail) => {
+          const root = document.getElementById('root');
+          if (!root || root.querySelector('.app-shell')) return false;
+          let alreadyRetried = false;
+          try {
+            alreadyRetried = sessionStorage.getItem('ninh-xa-pwa-recovery') === '1';
+            if (!alreadyRetried) sessionStorage.setItem('ninh-xa-pwa-recovery', '1');
+          } catch {}
+          if (alreadyRetried) {
+            showStartupError(detail);
+            return false;
+          }
+          try {
+            if ('serviceWorker' in navigator) {
+              const registrations = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(registrations.map(registration => registration.unregister()));
+            }
+          } catch {}
+          const url = new URL(window.location.href);
+          url.searchParams.set('pwa_recovery', String(Date.now()));
+          window.location.replace(url.toString());
+          return true;
+        };
         window.addEventListener('error', (event) => {
-          if (event instanceof ErrorEvent) showStartupError(event.message);
-          else if (event.target instanceof HTMLScriptElement) showStartupError('Không tải được tệp JavaScript của ứng dụng.');
+          const isScriptFailure = event.target instanceof HTMLScriptElement;
+          const isAppScriptError = event instanceof ErrorEvent && /\\.js(?:\\?|$)/i.test(event.filename || '');
+          if (isScriptFailure || isAppScriptError) {
+            void recoverStaleAppShell(event instanceof ErrorEvent ? event.message : 'Không tải được tệp JavaScript của ứng dụng.')
+              .then(recovered => { if (!recovered) showStartupError('Không tải được JavaScript: ' + (event instanceof ErrorEvent ? event.message : 'lỗi tải tệp.')); });
+          } else if (event instanceof ErrorEvent) {
+            showStartupError(event.message);
+          }
         }, true);
         window.addEventListener('unhandledrejection', (event) => {
           const reason = event.reason;
-          showStartupError(reason && reason.message ? reason.message : 'Lỗi khởi động không xác định.');
+          const detail = reason && reason.message ? reason.message : 'Lỗi khởi động không xác định.';
+          void recoverStaleAppShell(detail).then(recovered => { if (!recovered) showStartupError(detail); });
         });
         window.__ninhXaShowStartupError = showStartupError;
       })();
