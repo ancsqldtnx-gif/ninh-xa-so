@@ -639,7 +639,7 @@ export default function App() {
         </button>
         <button role="tab" aria-selected={publicSection === 'qr'} className={publicSection === 'qr' ? 'active' : ''} onClick={() => { if (hasUnsavedInput && !window.confirm('Biểu mẫu đang có nội dung chưa gửi. Chuyển mục có thể làm mất nội dung. Anh/chị vẫn muốn chuyển?')) return; setPublicSection('qr') }}>
           <svg className="section-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h3v2h-3z"/></svg>
-          <span>QR Ninh Xá</span>
+          <span>QR Ninh Xá Số</span>
         </button>
       </nav>{publicSection === 'submit' ? <section className="content-grid">
         <ContactHub />
