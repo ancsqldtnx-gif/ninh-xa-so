@@ -36,6 +36,9 @@ on conflict do nothing;
 
 select id as test_report_id from public.reports where report_code='NXS-ABCDEF1234' \gset
 
+create temporary table ci_initial_report_status on commit drop as
+select status from public.reports where report_code='NXS-ABCDEF1234';
+
 create function pg_temp.mark_report_resolved(p_report_code text)
 returns void language sql security definer
 set search_path = public, pg_temp
@@ -64,7 +67,7 @@ begin
   if not exists (select 1 from public.report_activity where report_code='NXS-ABCDEF1234' and event_type='related_work_created') then
     raise exception 'related work creation was not appended to the source report history';
   end if;
-  if (select status from public.reports where report_code='NXS-ABCDEF1234') <> 'received' then
+  if (select status from public.reports where report_code='NXS-ABCDEF1234') is distinct from (select status from ci_initial_report_status) then
     raise exception 'work item status must not change the citizen report status';
   end if;
 end $check$;
