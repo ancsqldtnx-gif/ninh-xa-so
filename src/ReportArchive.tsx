@@ -34,6 +34,11 @@ function ActivityList({ reportId }: { reportId: string }) {
   }
   useEffect(() => { void load() }, [reportId])
 
+  const timeline = [
+    ...items.map(item => ({ kind: 'activity' as const, timestamp: item.created_at, item })),
+    ...workflowItems.map(item => ({ kind: 'workflow' as const, timestamp: item.changed_at, item }))
+  ].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+
   async function addNote() {
     if (!supabase || note.trim().length < 2 || busy) return
     setBusy(true); setMessage('')
@@ -46,15 +51,14 @@ function ActivityList({ reportId }: { reportId: string }) {
   return <div style={panelStyle}>
     <strong>Lịch sử xử lý</strong>
     {items.length === 0 && workflowItems.length === 0 ? <p className="muted">Chưa có sự kiện lịch sử.</p> : <ol style={{ paddingLeft: 20 }}>
-      {items.map(item => <li key={'event-' + item.id} style={{ margin: '10px 0' }}>
-        <strong>{item.summary}</strong>
-        <div className="small-muted">{new Date(item.created_at).toLocaleString('vi-VN')} · {item.actor_label || 'Hệ thống'}</div>
-        {typeof item.details.note === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>{item.details.note}</p>}
-        {typeof item.details.reason === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>Lý do: {item.details.reason}</p>}
-        {typeof item.details.from === 'string' && typeof item.details.to === 'string' && <p className="small-muted">{item.details.from} → {item.details.to}</p>}
-        {item.details.after !== undefined && item.details.after !== null && typeof item.details.after === 'object' && <p className="small-muted">Thông tin mới: {JSON.stringify(item.details.after)}</p>}
-      </li>)}
-      {workflowItems.map(item => <li key={'workflow-' + item.id} style={{ margin: '10px 0' }}><strong>Cập nhật phân công / tiến độ</strong><div className="small-muted">{new Date(item.changed_at).toLocaleString('vi-VN')} · Quản trị viên</div><p>Người phụ trách: {item.assignee || 'Chưa phân công'} · Người thực hiện: {item.implementer || 'Chưa phân công'}</p><p>Tiến độ: {item.work_status || 'Chưa cập nhật'}</p>{item.collaborators && <p>Phối hợp: {item.collaborators}</p>}</li>)}
+      {timeline.map(entry => entry.kind === 'activity' ? <li key={'event-' + entry.item.id} style={{ margin: '10px 0' }}>
+        <strong>{entry.item.summary}</strong>
+        <div className="small-muted">{new Date(entry.item.created_at).toLocaleString('vi-VN')} · {entry.item.actor_label || 'Hệ thống'}</div>
+        {typeof entry.item.details.note === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>{entry.item.details.note}</p>}
+        {typeof entry.item.details.reason === 'string' && <p style={{ whiteSpace: 'pre-wrap' }}>Lý do: {entry.item.details.reason}</p>}
+        {typeof entry.item.details.from === 'string' && typeof entry.item.details.to === 'string' && <p className="small-muted">{entry.item.details.from} → {entry.item.details.to}</p>}
+        {entry.item.details.after !== undefined && entry.item.details.after !== null && typeof entry.item.details.after === 'object' && <p className="small-muted">Thông tin mới: {JSON.stringify(entry.item.details.after)}</p>}
+      </li> : <li key={'workflow-' + entry.item.id} style={{ margin: '10px 0' }}><strong>Cập nhật phân công / tiến độ</strong><div className="small-muted">{new Date(entry.item.changed_at).toLocaleString('vi-VN')} · Quản trị viên</div><p>Người phụ trách: {entry.item.assignee || 'Chưa phân công'} · Người thực hiện: {entry.item.implementer || 'Chưa phân công'}</p><p>Tiến độ: {entry.item.work_status || 'Chưa cập nhật'}</p>{entry.item.collaborators && <p>Phối hợp: {entry.item.collaborators}</p>}</li>)}
     </ol>}
     <label style={{ display: 'block', marginTop: 10 }}>Ghi chú cập nhật xử lý
       <textarea value={note} onChange={e => setNote(e.target.value)} rows={3} maxLength={2000} placeholder="Ghi lại kết quả xác minh, trao đổi hoặc công việc đã thực hiện…" style={{ width: '100%', marginTop: 6 }} />
