@@ -91,6 +91,10 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
   const [featureGroup, setFeatureGroup] = useState<number | null>(null)
   const selectedSection: SectionKey | null = primary === 'inbox' ? inboxSection : primary === 'system' ? systemSection : 'overview'
   const selected = selectedSection === null || selectedSection === 'overview' || selectedSection === 'intake' || selectedSection === 'announcements' || selectedSection === 'contacts' ? null : sections[selectedSection]
+  const [followStatus, setFollowStatus] = useState<ReportStatus | 'all'>('all')
+  const [followId, setFollowId] = useState<string | null>(null)
+  const followReports = [...reports].filter(r => followStatus === 'all' || r.status === followStatus).sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+  const followReport = followReports.find(r => r.id === followId)
   const counts = statusOrder.map(status => ({ status, count: reports.filter(report => report.status === status).length }))
   const latest = [...reports].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5)
 
@@ -166,7 +170,22 @@ export default function WorkflowAdminPreview({ children, sessionEmail, reports, 
               {latest.length === 0 ? <div className="workflow-empty">Chưa có hồ sơ trong danh sách đang tải.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã hồ sơ</th><th>Lĩnh vực</th><th>Thời điểm tiếp nhận</th><th>Trạng thái</th></tr></thead><tbody>{latest.map(report => <tr key={report.id}><td><strong>{report.report_code}</strong></td><td>{report.category}</td><td>{formatDate(report.created_at)}</td><td>{statusLabels[report.status]}</td></tr>)}</tbody></table></div>}
             </div>
           </section>
-        ) : ((primary === 'inbox' && inboxSection === 'followup') || (primary === 'system' && (systemSection === 'staff' || systemSection === 'reports' || systemSection === 'catalog'))) && selected ? (
+        ) : primary === 'inbox' && inboxSection === 'followup' ? (
+          <section className="workflow-screen">
+            <div className="workflow-screen-heading">
+              <div><p className="eyebrow">THEO DÕI VÀ KIỂM SOÁT</p><h2>Theo dõi kết quả</h2><p className="muted">Theo dõi trạng thái và thời điểm cập nhật của các phản ánh đã tải.</p></div>
+            </div>
+            <div className="workflow-preview-note"><strong>Phạm vi dữ liệu</strong><span>Danh sách tối đa 200 hồ sơ đã tải. Thời điểm cập nhật không phải nhật ký xử lý; chưa có dữ liệu kiểm tra, phê duyệt hoặc kết quả riêng.</span></div>
+            <div className="overview-metrics">{statusOrder.map(status => <article key={status} className="overview-metric"><span>{statusLabels[status]}</span><strong>{reports.filter(r => r.status === status).length}</strong></article>)}</div>
+            <div className="workflow-panel">
+              <div className="workflow-panel-heading"><div><h3>Danh sách theo dõi</h3><p>Hiển thị {followReports.length}/{reports.length} phản ánh đã tải</p></div>
+                <label>Trạng thái <select value={followStatus} onChange={e => { setFollowStatus(e.target.value as ReportStatus | 'all'); setFollowId(null) }}><option value="all">Tất cả</option>{statusOrder.map(status => <option key={status} value={status}>{statusLabels[status]}</option>)}</select></label>
+              </div>
+              {followReports.length === 0 ? <div className="workflow-empty">Không có phản ánh phù hợp.</div> : <div className="workflow-table-wrap"><table className="workflow-table"><thead><tr><th>Mã phản ánh</th><th>Lĩnh vực</th><th>Trạng thái</th><th>Cập nhật gần nhất</th><th>Chi tiết</th></tr></thead><tbody>{followReports.map(r => <tr key={r.id}><td><strong>{r.report_code}</strong></td><td>{r.category}</td><td>{statusLabels[r.status]}</td><td>{formatDate(r.updated_at)}</td><td><button type="button" className="workflow-text-action" onClick={() => setFollowId(followId === r.id ? null : r.id)}>{followId === r.id ? 'Đóng' : 'Xem'}</button></td></tr>)}</tbody></table></div>}
+              {followReport && <div className="workflow-preview-note"><strong>Chi tiết {followReport.report_code}</strong><span>Địa điểm: {followReport.location_text}</span><span>Nội dung: {followReport.description}</span><span>Tiếp nhận: {formatDate(followReport.created_at)} · Cập nhật: {formatDate(followReport.updated_at)}</span>{followReport.transfer_agency && <span>Cơ quan chuyển: {followReport.transfer_agency}</span>}</div>}
+            </div>
+          </section>
+        ) : (primary === 'system' && (systemSection === 'staff' || systemSection === 'reports' || systemSection === 'catalog')) && selected ? (
           <section className="workflow-screen">
             <div className="workflow-screen-heading">
               <div><p className="eyebrow">{selected.eyebrow}</p><h2>{selected.title}</h2><p className="muted">{selected.summary}</p></div>
