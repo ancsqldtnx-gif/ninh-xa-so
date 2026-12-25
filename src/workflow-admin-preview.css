@@ -215,7 +215,7 @@
 .intake-workspace .report-top span, .intake-workspace .report-code { color: var(--nx-muted); font-size: 13px; }
 .intake-workspace .report-operation-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; overflow: visible; background: var(--nx-soft); border: 1px solid var(--nx-line); }
 .intake-workspace .report-operation-tabs button { flex: 1 1 auto; min-height: 40px; white-space: normal; font-size: 13px; color: var(--nx-muted); }
-.intake-workspace .report-operation-tabs button.active { background: #e1edf7; color: var(--nx-accent); box-shadow: none; }
+.intake-workspace .report-operation-tabs button.active { border-color: transparent; background: #edf2ff; color: #2b50c1; box-shadow: none; }
 .intake-workspace .report-operation-panel { border: 1px solid var(--nx-line); border-radius: 12px; background: var(--nx-soft); padding: 14px; }
 .intake-workspace .report-card-footer { border-top-color: var(--nx-line); }
 @media(max-width: 640px) {
