@@ -38,6 +38,7 @@ export default function App() {
   const [assignmentAvailable, setAssignmentAvailable] = useState(false)
   const [filter, setFilter] = useState('all')
   const [reportSearch, setReportSearch] = useState('')
+  const [reportPanels, setReportPanels] = useState<Record<string, 'detail' | 'assignment' | 'status' | 'history' | 'work' | undefined>>({})
   const [sentSecret, setSentSecret] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [copyNotice, setCopyNotice] = useState('')
@@ -658,19 +659,19 @@ export default function App() {
         >
           <div className="panel dashboard"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Hộp thư phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
-              <div className="dash-tools">
-                <input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Tìm theo mã, lĩnh vực, địa điểm, nội dung, liên hệ…" aria-label="Tìm kiếm phản ánh" />
-                <select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Lọc theo trạng thái"><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select>
-                <button className="outline" onClick={() => void loadReports()}>Làm mới</button>
+              <div className="dash-tools report-search-tools">
+                <label className="report-search-field"><span>Tìm kiếm phản ánh</span><input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Mã, lĩnh vực, địa điểm, nội dung hoặc liên hệ…" aria-label="Tìm kiếm phản ánh" /></label>
+                <label className="report-filter-field"><span>Lọc trạng thái</span><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Lọc theo trạng thái"><option value="all">Tất cả trạng thái</option>{statuses.map(s=><option value={s} key={s}>{statusLabels[s]}</option>)}</select></label>
+                <button className="outline report-refresh-button" onClick={() => void loadReports()}>Làm mới</button>
               </div>
               <p className="small-muted" aria-live="polite">Hiển thị {visibleReports.length}/{reports.length} phản ánh{reportSearch.trim() ? ' phù hợp tìm kiếm' : ''}.</p>
               {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc bỏ bộ lọc trạng thái.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
                 <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
                 <div className="report-summary-line"><span className="report-code">{r.report_code}</span><span className="status-value">{statusLabels[r.status]}</span></div>
-                <nav className="tabs report-operation-tabs" role="tablist" aria-label={'Các mục quản lý phản ánh ' + r.report_code}>
+                <nav className="tabs report-operation-tabs" aria-label={'Các thao tác phản ánh ' + r.report_code}>
                   {([
                     ['detail','Chi tiết'],['assignment','Phân công'],['status','Trạng thái phản ánh'],['history','Lịch sử'],['work','Tạo công việc liên quan']
-                  ] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: current[r.id] === key ? undefined as never : key }))>{label}</button>)}
+                  ] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => ({ ...current, [r.id]: current[r.id] === key ? undefined : key }))>{label}</button>)}
                 </nav>
                 {reportPanels[r.id] && <section className="report-operation-panel" aria-label={labelForReportPanel(reportPanels[r.id])}>
                   {reportPanels[r.id] === 'detail' && <><p className="report-location">⌖ {r.location_text}</p><p className="report-description">{r.description}</p>{r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}<ReportImages reportCode={r.report_code} /></>}
