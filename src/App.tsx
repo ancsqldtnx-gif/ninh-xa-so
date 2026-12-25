@@ -682,8 +682,12 @@ export default function App() {
           </section>}
         >
           <div className="panel dashboard intake-workspace"><div className="dash-head"><div><p className="eyebrow">BẢNG ĐIỀU HÀNH</p><h2>{showArchive ? 'Lưu trữ phản ánh' : showStandaloneWork ? 'Công việc độc lập' : 'Tiếp nhận phản ánh'}</h2></div><div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}}>{!showArchive && !showStandaloneWork && <button type="button" className="outline" onClick={() => {setShowStandaloneWork(true);setShowArchive(false)}}>Công việc độc lập</button>}{showStandaloneWork && <button type="button" className="outline" onClick={() => setShowStandaloneWork(false)}>← Hộp thư phản ánh</button>}<button type="button" className="outline" onClick={() => {setShowArchive(value => !value);setShowStandaloneWork(false)}}>{showArchive ? '← Hộp thư phản ánh' : 'Lưu trữ phản ánh'}</button></div></div>
+            {!showArchive && !showStandaloneWork && <div className="intake-metrics" aria-label="Thống kê phản ánh đã tải">
+              <article className="overview-metric total"><span>Tổng phản ánh đã tải</span><strong>{reports.length}</strong></article>
+              {statuses.map(status => <article key={status} className={'overview-metric intake-metric-' + status}><span>{statusLabels[status]}</span><strong>{reports.filter(r => r.status === status).length}</strong></article>)}
+            </div>}
             {showArchive ? <ReportArchivePanel onChanged={() => void loadReports()} /> : showStandaloneWork ? <StandaloneWorkItems /> : <>
-              <div className="report-search-tools">
+              <div className="report-search-tools intake-search-tools">
                 <div className="report-search-bar">
                   <label className="report-search-field"><span>Tìm kiếm phản ánh</span><input type="search" value={reportSearch} onChange={e=>setReportSearch(e.target.value)} placeholder="Nhập mã, địa điểm, nội dung…" aria-label="Tìm kiếm phản ánh" /></label>
                   {reportSearch && <button className="outline" type="button" onClick={()=>setReportSearch('')} aria-label="Xóa từ khóa">×</button>}
@@ -704,13 +708,15 @@ export default function App() {
               {visibleReports.length === 0 ? <div className="empty">{reports.length === 0 ? 'Chưa có phản ánh trong danh sách này.' : 'Không tìm thấy phản ánh phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.'}</div> : <div className="report-list">{visibleReports.map(r=><article className="report-card" key={r.id}>
                 <div className="report-top"><strong>{r.category}</strong><span>{new Date(r.created_at).toLocaleString('vi-VN')}</span></div>
                 <div className="report-summary-line"><span className="report-code">{r.report_code}</span><span className="status-value">{statusLabels[r.status]}</span></div>
+                <p className="intake-location">⌖ {r.location_text}</p>
+                <p className="intake-description">{r.description}</p>
                 <nav className="tabs report-operation-tabs" aria-label={'Các thao tác phản ánh ' + r.report_code}>
                   {([
                     ['detail','Chi tiết'],['assignment','Phân công'],['status','Trạng thái phản ánh'],['history','Lịch sử'],['work','Tạo công việc liên quan']
                   ] as const).map(([key,label]) => <button key={key} type="button" aria-expanded={reportPanels[r.id] === key} className={reportPanels[r.id] === key ? 'active' : ''} onClick={() => setReportPanels(current => { const next = { ...current }; if (next[r.id] === key) delete next[r.id]; else next[r.id] = key; return next })}>{label}</button>)}
                 </nav>
                 {reportPanels[r.id] && <section className="report-operation-panel" aria-label={labelForReportPanel(reportPanels[r.id]!)}>
-                  {reportPanels[r.id] === 'detail' && <><p className="report-location">⌖ {r.location_text}</p><p className="report-description">{r.description}</p>{r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}<ReportImages reportCode={r.report_code} /></>}
+                  {reportPanels[r.id] === 'detail' && <>{r.contact && <p className="contact">Liên hệ người gửi: {r.contact}</p>}<ReportImages reportCode={r.report_code} /></>}
                   {reportPanels[r.id] === 'assignment' && <ReportAssignment reportId={r.id} value={assignments[r.id]} available={assignmentAvailable} onSaved={value => { setAssignments(current => ({ ...current, [value.report_id]: value })); void loadReports() }} />}
                   {reportPanels[r.id] === 'status' && <ReportStatusPanel report={r} onSaved={updated => { setReports(current => current.map(item => item.id === updated.id ? updated : item)); setNotice('Đã cập nhật trạng thái phản ánh ' + r.report_code + '.') }} />}
                   {reportPanels[r.id] === 'history' && <ReportHistory reportId={r.id} />}
