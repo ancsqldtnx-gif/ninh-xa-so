@@ -185,6 +185,7 @@ jobs:
       - name: Apply and verify related work items
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225010201_work_items_related_standalone.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225010800_archive_guard_related_work_items.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/work_items_smoke.sql
       - name: Verify internal schema is not exposed through the Data API
         shell: bash
@@ -303,6 +304,7 @@ jobs:
       - name: Apply and verify related work items
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225010201_work_items_related_standalone.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225010800_archive_guard_related_work_items.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/work_items_smoke.sql
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ninh_xa_test
