@@ -2632,3 +2632,11 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-search-tools .report-search-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
 .report-search-tools .report-search-actions:empty{display:none}
 .report-search-tools .report-search-actions button{box-sizing:border-box;min-height:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;line-height:1.2;font-size:14px;margin:0;width:auto;grid-column:auto}
+
+/* Search and actions share a single aligned row; guidance sits below. */
+.intake-search-tools .report-search-inline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px}
+.intake-search-tools .report-search-inline .report-search-field{min-width:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.intake-search-tools .report-search-inline input,.intake-search-tools .report-search-inline button{box-sizing:border-box;height:42px;min-height:42px;margin:0;align-self:end}
+.intake-search-tools .report-search-inline button{width:auto;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;grid-column:auto}
+.intake-search-tools .report-search-hint{margin:6px 0 0;font-size:13px;line-height:1.4;color:#64748b}
+@media(max-width:480px){.intake-search-tools .report-search-inline{gap:6px}.intake-search-tools .report-search-inline button{padding:0 8px;font-size:13px}}
