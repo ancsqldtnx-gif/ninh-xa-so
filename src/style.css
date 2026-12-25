@@ -2538,7 +2538,7 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .report-summary-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 12px}
 .report-operation-tabs{display:flex;align-items:stretch;gap:5px;width:100%;margin:10px 0 0;padding:5px;border:1px solid #e2e8f1;border-radius:11px;background:#f5f7fb;overflow-x:auto;scrollbar-width:thin}
 .report-operation-tabs button{flex:1 0 auto;min-width:0;min-height:39px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#65728a;font:inherit;font-size:11px;font-weight:750;line-height:1.35;white-space:nowrap;cursor:pointer}
-.report-operation-tabs button.active,.report-operation-tabs button[aria-selected="true"]{border-color:#dce4f1;background:#fff;color:#244da5;box-shadow:0 2px 7px #15274410}
+.report-operation-tabs button.active,.report-operation-tabs button[aria-selected="true"]{border-color:transparent;background:#edf2ff;color:#2b50c1;box-shadow:none}
 .report-operation-panel{min-width:0;padding:15px 2px 3px}
 .report-operation-panel>.report-location{margin-top:0}
 .report-description{white-space:pre-wrap;overflow-wrap:anywhere}
