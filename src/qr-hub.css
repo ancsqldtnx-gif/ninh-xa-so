@@ -914,30 +914,31 @@
   .qr-hub .qr-planet-orbit-j{transform:translate(-50%,-50%) rotate(327deg)}
 }
 
-/* QR-only depth pass: each existing planet alternates behind and in front of the fixed QR card. */
+/* QR-only orbital balance: keep all ten existing paths, but let each planet spend more time in front of the QR card.
+   Staggered negative delays prevent the ten planets from switching depth in sync. */
+.qr-hub .qr-clean-visual{isolation:isolate}
 .qr-hub .qr-clean-card{position:relative;z-index:2}
 .qr-hub .qr-planet-orbit{z-index:1}
-.qr-hub .qr-planet-orbit-a{animation:qr-planet-revolve-a 27s linear infinite,qr-planet-depth-a 27s step-end infinite}
-.qr-hub .qr-planet-orbit-b{animation:qr-planet-revolve-b 36s linear infinite,qr-planet-depth-b 36s step-end infinite}
-.qr-hub .qr-planet-orbit-c{animation:qr-planet-revolve-c 44s linear infinite,qr-planet-depth-c 44s step-end infinite}
-.qr-hub .qr-planet-orbit-d{animation:qr-planet-revolve-d 32s linear infinite,qr-planet-depth-d 32s step-end infinite}
-.qr-hub .qr-planet-orbit-e{animation:qr-planet-revolve-e 41s linear infinite,qr-planet-depth-e 41s step-end infinite}
-.qr-hub .qr-planet-orbit-f{animation:qr-planet-revolve-f 49s linear infinite,qr-planet-depth-f 49s step-end infinite}
-.qr-hub .qr-planet-orbit-g{animation:qr-planet-revolve-g 57s linear infinite,qr-planet-depth-g 57s step-end infinite}
-.qr-hub .qr-planet-orbit-h{animation:qr-planet-revolve-h 63s linear infinite,qr-planet-depth-h 63s step-end infinite}
-.qr-hub .qr-planet-orbit-i{animation:qr-planet-revolve-i 71s linear infinite,qr-planet-depth-i 71s step-end infinite}
-.qr-hub .qr-planet-orbit-j{animation:qr-planet-revolve-j 79s linear infinite,qr-planet-depth-j 79s step-end infinite}
-@keyframes qr-planet-depth-a{0%,20%,80%,100%{z-index:1}25%,75%{z-index:3}30%,70%{z-index:3}}
-@keyframes qr-planet-depth-b{0%,8%,58%,100%{z-index:3}12%,54%,62%,96%{z-index:1}}
-@keyframes qr-planet-depth-c{0%,14%,57%,100%{z-index:3}18%,53%,61%,96%{z-index:1}}
-@keyframes qr-planet-depth-d{0%,13%,63%,100%{z-index:1}18%,58%{z-index:3}}
-@keyframes qr-planet-depth-e{0%,18%,68%,100%{z-index:3}22%,64%,72%,96%{z-index:1}}
-@keyframes qr-planet-depth-f{0%,39%,89%,100%{z-index:1}44%,84%{z-index:3}}
-@keyframes qr-planet-depth-g{0%,20%,70%,100%{z-index:1}25%,65%{z-index:3}}
-@keyframes qr-planet-depth-h{0%,35%,85%,100%{z-index:3}39%,81%,89%,96%{z-index:1}}
-@keyframes qr-planet-depth-i{0%,2%,52%,100%{z-index:3}6%,48%,56%,96%{z-index:1}}
-@keyframes qr-planet-depth-j{0%,34%,84%,100%{z-index:1}39%,79%{z-index:3}}
+.qr-hub .qr-planet-orbit-a{animation:qr-planet-revolve-a 27s linear infinite -1.5s,qr-planet-depth-a 27s step-end infinite -1.5s}
+.qr-hub .qr-planet-orbit-b{animation:qr-planet-revolve-b 36s linear infinite -5s,qr-planet-depth-b 36s step-end infinite -5s}
+.qr-hub .qr-planet-orbit-c{animation:qr-planet-revolve-c 44s linear infinite -9s,qr-planet-depth-c 44s step-end infinite -9s}
+.qr-hub .qr-planet-orbit-d{animation:qr-planet-revolve-d 32s linear infinite -13s,qr-planet-depth-d 32s step-end infinite -13s}
+.qr-hub .qr-planet-orbit-e{animation:qr-planet-revolve-e 41s linear infinite -17s,qr-planet-depth-e 41s step-end infinite -17s}
+.qr-hub .qr-planet-orbit-f{animation:qr-planet-revolve-f 49s linear infinite -21s,qr-planet-depth-f 49s step-end infinite -21s}
+.qr-hub .qr-planet-orbit-g{animation:qr-planet-revolve-g 57s linear infinite -25s,qr-planet-depth-g 57s step-end infinite -25s}
+.qr-hub .qr-planet-orbit-h{animation:qr-planet-revolve-h 63s linear infinite -29s,qr-planet-depth-h 63s step-end infinite -29s}
+.qr-hub .qr-planet-orbit-i{animation:qr-planet-revolve-i 71s linear infinite -33s,qr-planet-depth-i 71s step-end infinite -33s}
+.qr-hub .qr-planet-orbit-j{animation:qr-planet-revolve-j 79s linear infinite -37s,qr-planet-depth-j 79s step-end infinite -37s}
+@keyframes qr-planet-depth-a{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-b{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-c{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-d{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-e{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-f{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-g{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-h{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-i{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
+@keyframes qr-planet-depth-j{0%,18%,82%,100%{z-index:1}18.01%,81.99%{z-index:3}}
 @media(prefers-reduced-motion:reduce){
-  .qr-hub .qr-planet-orbit{animation:none!important}
-  .qr-hub .qr-planet-orbit{z-index:1!important}
+  .qr-hub .qr-planet-orbit{animation:none!important;z-index:1!important}
 }
