@@ -38,7 +38,9 @@ alter table public.qr_codes enable row level security;
 alter table public.qr_audit_logs enable row level security;
 revoke all on public.qr_codes from anon, authenticated;
 revoke all on public.qr_audit_logs from anon, authenticated;
-grant select, insert, update on public.qr_codes to authenticated;
+grant select on public.qr_codes to authenticated;
+grant insert (label, category, target_type, announcement_id, target_url) on public.qr_codes to authenticated;
+grant update (label, category, target_type, announcement_id, target_url, status) on public.qr_codes to authenticated;
 grant select on public.qr_audit_logs to authenticated;
 
 drop policy if exists "qr admin read" on public.qr_codes;
