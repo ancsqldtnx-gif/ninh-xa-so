@@ -1,52 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { statusLabels, supabase, type Report, type ReportStatus } from './lib'
-import type { WorkflowAssignment } from './ReportAssignment'
-
-const workflowStatuses = ['Chưa xử lý', 'Đang xử lý', 'Chờ phối hợp', 'Đã hoàn thành']
-
-export default function ReportStatusPanel({ report, value, available, onSaved, onTransfer, transferring }: {
-  report: Report; value?: WorkflowAssignment; available: boolean; onSaved: (value: WorkflowAssignment) => void
-  onTransfer: () => void; transferring: boolean
-}) {
-  const [workStatus, setWorkStatus] = useState(value?.work_status || 'Chưa xử lý')
-  const [collaborators, setCollaborators] = useState(value?.collaborators || '')
-  const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
-  useEffect(() => { setWorkStatus(value?.work_status || 'Chưa xử lý'); setCollaborators(value?.collaborators || '') }, [value])
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!supabase || !available || saving) return
-    setSaving(true); setMessage('')
-    try {
-      const { data, error } = await supabase.from('report_workflow').upsert({
-        report_id: report.id, assignee: value?.assignee ?? '', implementer: value?.implementer ?? '',
-        collaborators: collaborators.trim(), work_status: workStatus
-      }, { onConflict: 'report_id' }).select('report_id,assignee,implementer,collaborators,work_status,updated_at').single()
-      if (error || !data) throw new Error('Không lưu được')
-      onSaved(data as WorkflowAssignment); setMessage('Đã cập nhật trạng thái và thông tin phối hợp.')
-    } catch { setMessage('Chưa lưu được. Kiểm tra kết nối, migration và quyền quản trị.') }
-    finally { setSaving(false) }
-  }
-
-  return <div className="report-status-panel">
-    <div className="report-current-status"><span>Trạng thái phản ánh hiện tại</span><strong>{statusLabels[report.status as ReportStatus] ?? report.status}</strong>{report.transfer_agency && <small>Cơ quan tiếp nhận: {report.transfer_agency}</small>}</div>
-    <form className="report-status-form" onSubmit={save}>
-      <label>Tiến độ xử lý
-        <select value={workStatus} onChange={e => setWorkStatus(e.target.value)} disabled={!available || saving}>
-          {workflowStatuses.map(status => <option key={status}>{status}</option>)}
-        </select>
-      </label>
-      <label>Người / đơn vị phối hợp
-        <textarea value={collaborators} onChange={e => setCollaborators(e.target.value)} rows={3} maxLength={500} placeholder="Ghi người, bộ phận hoặc đơn vị phối hợp và nội dung cần phối hợp…" disabled={!available || saving} />
-      </label>
-      <small className="muted">Cập nhật tiến độ sẽ đồng bộ trạng thái phản ánh dùng cho chức năng tra cứu của người dân. Mỗi lần thay đổi được ghi nhận trong lịch sử.</small>
-      <button className="outline" type="submit" disabled={!available || saving}>{saving ? 'Đang lưu…' : 'Lưu trạng thái và phối hợp'}</button>
-      {message && <p role="status" className="muted">{message}</p>}
-    </form>
-    {report.status !== 'transferred' && report.status !== 'resolved' && <div className="report-transfer-action">
-      <strong>Chuyển cơ quan có thẩm quyền</strong><p className="small-muted">Ghi nhận cơ quan tiếp nhận và chuyển trạng thái phản ánh. Thao tác được lưu vào lịch sử.</p>
-      <button type="button" className="outline" disabled={transferring} onClick={onTransfer}>{transferring ? 'Đang cập nhật…' : 'Chuyển cơ quan có thẩm quyền'}</button>
-    </div>}
-  </div>
+const reportStatuses: ReportStatus[] = ['received', 'verifying', 'processing', 'resolved', 'transferred']
+export default function ReportStatusPanel({ report, onSaved }: { report: Report; onSaved: (report: Report) => void }) {
+ const [nextStatus,setNextStatus]=useState<ReportStatus>(report.status), [agency,setAgency]=useState(report.transfer_agency??''), [saving,setSaving]=useState(false), [message,setMessage]=useState('')
+ async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!supabase||saving)return;if(nextStatus==='transferred'&&agency.trim().length<2){setMessage('Cần ghi rõ tên cơ quan chức năng tiếp nhận.');return}setSaving(true);setMessage('');try{const {data,error}=await supabase.from('reports').update({status:nextStatus,transfer_agency:nextStatus==='transferred'?agency.trim():report.transfer_agency??null}).eq('id',report.id).select('id,report_code,category,description,location_text,contact,status,created_at,updated_at,transfer_agency').single();if(error||!data)throw error??new Error('Không lưu được');onSaved(data as Report);setMessage('Đã cập nhật trạng thái phản ánh; trạng thái này dùng chung ở quản lý và tra cứu của người dân.')}catch{setMessage('Chưa cập nhật được trạng thái. Kiểm tra kết nối và quyền quản trị, sau đó làm mới để xác nhận.')}finally{setSaving(false)}}
+ return <div className="report-status-panel"><div className="report-current-status"><span>Trạng thái phản ánh hiện tại</span><strong>{statusLabels[report.status]}</strong>{report.transfer_agency&&<small>Cơ quan tiếp nhận: {report.transfer_agency}</small>}</div><form className="report-status-form" onSubmit={save}><label>Chọn trạng thái phản ánh<select value={nextStatus} onChange={e=>setNextStatus(e.target.value as ReportStatus)} disabled={saving}>{reportStatuses.map(value=><option key={value} value={value}>{statusLabels[value]}</option>)}</select></label>{nextStatus==='transferred'&&<label>Cơ quan chức năng tiếp nhận<input value={agency} onChange={e=>setAgency(e.target.value)} maxLength={250} required placeholder="Nhập tên cơ quan/đơn vị tiếp nhận" disabled={saving}/></label>}<small className="muted">Đây là trạng thái chính thức của phản ánh, đồng bộ với màn hình tra cứu của người dân. Trạng thái công việc liên quan được quản lý riêng và không tự thay đổi trạng thái phản ánh.</small><button className="outline" type="submit" disabled={saving||(nextStatus===report.status&&(nextStatus!=='transferred'||agency.trim()===(report.transfer_agency??'')))}>{saving?'Đang lưu…':'Lưu trạng thái phản ánh'}</button>{message&&<p role="status" className="muted">{message}</p>}</form></div>
 }
