@@ -3,6 +3,19 @@ import { BrowserMultiFormatReader } from '@zxing/browser'
 import { supabase } from './lib'
 import './qr-hub.css'
 
+type QrIconName = 'scan'|'image'|'users'|'file'|'pin'|'message'
+function QrIcon({name}:{name:QrIconName}){
+ const common={fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round' as const,strokeLinejoin:'round' as const}
+ return <svg className="qr-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...common}>
+  {name==='scan'&&<><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M7 7h10v10H7zM3 12h18"/></>}
+  {name==='image'&&<><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 2-2 6 5"/></>}
+  {name==='users'&&<><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>}
+  {name==='file'&&<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></>}
+  {name==='pin'&&<><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>}
+  {name==='message'&&<><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></>}
+ </svg>
+}
+
 type ResolvedQr = { target_type:'announcement'|'url'; category:string|null; title:string; content:string|null; target_url:string|null; published_at:string|null }
 function safeDestination(value:string){try{const url=new URL(value,window.location.origin);if(url.protocol!=='https:'&&url.origin!==window.location.origin)return null;if(url.protocol!=='https:'&&url.protocol!=='http:')return null;return url}catch{return null}}
 
@@ -48,37 +61,38 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
      <h2 className="qr-slogan"><span className="qr-slogan-line qr-slogan-one">Từ một điểm chạm</span><span className="qr-slogan-line qr-slogan-two">Đến muôn vàn kết nối</span><span className="qr-slogan-line qr-slogan-three">Cùng Ninh Xá vươn xa</span></h2>
      <p>Quét mã QR trực tiếp bằng camera hoặc chọn ảnh mã QR đã lưu trên điện thoại để nhanh chóng truy cập thông tin, thông báo, giấy mời và các tiện ích số của Tổ dân phố Ninh Xá. Mã QR có thể được chia sẻ qua nhóm Zalo, tin nhắn, mạng xã hội, in trên giấy mời, niêm yết tại bảng tin hoặc đặt tại các địa điểm công cộng. Chỉ với vài thao tác đơn giản, người dân có thể tiếp cận thông tin thuận tiện, nhanh chóng và mọi lúc, mọi nơi.</p>
      <div className="qr-landing-actions">
-      <button type="button" className="qr-primary-action" onClick={()=>void startCamera()}><span className="qr-action-icon">⌗</span><span><strong>Quét mã bằng camera</strong><small>Mở camera và căn mã vào khung</small></span><b>→</b></button>
-      <label className="qr-upload-action"><span className="qr-action-icon">▧</span><span><strong>Chọn ảnh QR từ điện thoại</strong><small>Dùng ảnh tải từ Zalo, tin nhắn hoặc thư viện</small></span><b>＋</b><input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label>
+      <button type="button" className="qr-primary-action" onClick={()=>void startCamera()}><span className="qr-action-icon"><QrIcon name="scan"/></span><span><strong>Quét mã bằng camera</strong><small>Mở camera và căn mã vào khung</small></span><b>→</b></button>
+      <label className="qr-upload-action"><span className="qr-action-icon"><QrIcon name="image"/></span><span><strong>Chọn ảnh QR từ điện thoại</strong><small>Dùng ảnh tải từ Zalo, tin nhắn hoặc thư viện</small></span><b>＋</b><input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label>
       <div className="qr-manual-inline"><details><summary>Không thể quét? Nhập nội dung mã QR thủ công</summary><form onSubmit={submitManual}><label htmlFor="qr-manual-value">Nội dung mã QR</label><input id="qr-manual-value" value={manualValue} onChange={event=>setManualValue(event.target.value)} placeholder="Dán đường dẫn hoặc nội dung mã QR" maxLength={2000}/><button type="submit" className="outline" disabled={!manualValue.trim()}>Kiểm tra nội dung</button></form></details></div>
      </div>
      <div className="qr-trust-line"><span>✓</span> Kiểm tra liên kết trước khi truy cập</div>
     </div>
     <div className="qr-visual-stage" aria-hidden="true">
-     <div className="qr-orbit qr-orbit-one"/><div className="qr-orbit qr-orbit-two"/>
-     <div className="qr-float-chip qr-float-top"><span>●</span> KẾT NỐI SỐ</div>
+     <div className="qr-network-grid"/><div className="qr-network-ring qr-network-ring-one"/><div className="qr-network-ring qr-network-ring-two"/>
+     <div className="qr-network-node qr-network-node-one"><span>01</span></div><div className="qr-network-node qr-network-node-two"><span>02</span></div><div className="qr-network-node qr-network-node-three"><span>03</span></div>
      <div className="qr-visual-card">
-      <div className="qr-visual-card-top"><span className="brand-mark-frame qr-visual-logo"><img className="brand-mark" src="/images/ninh-xa-logo.JPG" alt="" /></span><i/><i/><i/></div>
-      <div className="qr-visual-code"><span/><span/><span/><span/><span/><span/><span/><span/><span/></div>
+      <div className="qr-visual-card-top"><span className="brand-mark-frame qr-visual-logo"><img className="brand-mark" src="/images/ninh-xa-logo.JPG" alt="" /></span><span className="qr-card-label">CỔNG KẾT NỐI SỐ</span><i/></div>
+      <div className="qr-code-art"><span className="qr-code-finder qr-code-finder-a"/><span className="qr-code-finder qr-code-finder-b"/><span className="qr-code-finder qr-code-finder-c"/><span className="qr-code-data"/></div>
       <div className="qr-visual-scan"><span/></div>
-      <div className="qr-visual-card-bottom"><strong>NINH XÁ SỐ</strong><small>SCAN · CONNECT · DISCOVER</small></div>
+      <div className="qr-visual-card-bottom"><strong>NINH XÁ SỐ</strong><small>MỘT ĐIỂM CHẠM · MUÔN KẾT NỐI</small></div>
      </div>
+     <div className="qr-visual-caption"><span className="qr-caption-pulse"/> KẾT NỐI THÔNG TIN CỘNG ĐỒNG</div>
      <div className="qr-visual-glow"/>
     </div>
    </div>
    <div className="qr-howto">
     <div className="qr-howto-heading"><span className="qr-kicker">BẮT ĐẦU THẬT DỄ DÀNG</span><h3>Mã QR ở đâu, Ninh Xá Số ở đó</h3><p>Không cần mã QR phải ở trước mặt. Anh/chị có thể mở mã từ ảnh đã nhận trên điện thoại.</p></div>
     <div className="qr-howto-grid">
-     <article><span className="qr-howto-symbol">▣</span><strong>Nhóm Zalo xóm</strong><small>Mở ảnh QR được chia sẻ trong nhóm hoặc tải ảnh về máy.</small></article>
-     <article><span className="qr-howto-symbol">▤</span><strong>Giấy mời, thông báo</strong><small>Quét mã in trên giấy hoặc chọn ảnh chụp, ảnh lưu trong máy.</small></article>
-     <article><span className="qr-howto-symbol">⌖</span><strong>Bảng tin, địa điểm công cộng</strong><small>Dùng camera điện thoại quét mã được niêm yết tại địa điểm.</small></article>
-     <article><span className="qr-howto-symbol">↗</span><strong>Tin nhắn, mạng xã hội</strong><small>Chọn ảnh QR nhận được qua tin nhắn hoặc nền tảng mạng xã hội.</small></article>
+     <article><span className="qr-howto-symbol"><QrIcon name="users"/></span><strong>Nhóm Zalo xóm</strong><small>Mở ảnh QR được chia sẻ trong nhóm hoặc tải ảnh về máy.</small></article>
+     <article><span className="qr-howto-symbol"><QrIcon name="file"/></span><strong>Giấy mời, thông báo</strong><small>Quét mã in trên giấy hoặc chọn ảnh chụp, ảnh lưu trong máy.</small></article>
+     <article><span className="qr-howto-symbol"><QrIcon name="pin"/></span><strong>Bảng tin, địa điểm công cộng</strong><small>Dùng camera điện thoại quét mã được niêm yết tại địa điểm.</small></article>
+     <article><span className="qr-howto-symbol"><QrIcon name="message"/></span><strong>Tin nhắn, mạng xã hội</strong><small>Chọn ảnh QR nhận được qua tin nhắn hoặc nền tảng mạng xã hội.</small></article>
     </div>
    </div>
    <div className="qr-landing-footer"><div><strong>Thông tin đúng nguồn · Truy cập thuận tiện</strong><p>Bảng tin Ninh Xá Số là nơi phát hành thông báo và bài tuyên truyền chính thức. QR là cầu nối giúp người dân tiếp cận nhanh nội dung và tiện ích, không tạo thêm bản tin riêng.</p><button type="button" className="outline qr-board-link" onClick={onOpenBoard}>Mở Bảng tin Ninh Xá Số</button></div></div>
   </section>}
   {(scanning||initialCode||resolved||resolving||qrLookupAttempted)&&<div className="panel qr-public-result" aria-live="polite"><p className="eyebrow">NỘI DUNG QR NINH XÁ SỐ</p>{resolving?<p className="muted">Đang xác minh mã QR…</p>:resolved?<><div className="announcement-meta"><span>{resolved.category||'Thông tin cộng đồng'}</span>{resolved.published_at&&<time>{new Date(resolved.published_at).toLocaleDateString('vi-VN')}</time>}</div><h2>{resolved.title}</h2>{resolved.content&&<div className="announcement-content" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><p>{resolved.content}</p></div>}{resolved.target_url&&<div className="qr-external-destination"><p>Địa chỉ đích: <strong>{resolvedDestination?.host||'Liên kết không hợp lệ'}</strong></p><button type="button" className="primary" disabled={!resolvedDestination} onClick={()=>{if(resolvedDestination)window.open(resolvedDestination.href,'_blank','noopener,noreferrer')}}>Mở trang liên kết</button></div>}</>:<p className="alert">{message||'Không tìm thấy nội dung QR.'}</p>}</div>}
-  {(scanning||result)&&<div className="panel qr-scanner-panel"><div className="qr-section-heading"><div><p className="eyebrow">TRÌNH QUÉT THÔNG MINH</p><h3>{scanning?'Đưa mã QR vào khung hình':'Kết quả nhận diện mã'}</h3></div><span className="qr-status-dot">{scanning?'Đang quét':'Đã nhận diện'}</span></div><div className={'qr-camera-frame'+(scanning?' is-scanning':'')}>{scanning?<video ref={videoRef} muted playsInline aria-label="Hình ảnh camera quét mã QR"/>:<div className="qr-camera-placeholder"><span aria-hidden="true">⌗</span><strong>Đã nhận diện mã QR</strong><small>Kiểm tra nội dung ở phần bên dưới</small></div>}{scanning&&<><span className="qr-scan-corner top-left"/><span className="qr-scan-corner top-right"/><span className="qr-scan-corner bottom-left"/><span className="qr-scan-corner bottom-right"/><span className="qr-scan-line"/></>}</div><div className="qr-actions">{scanning?<button type="button" className="outline" onClick={stopCamera}>Dừng quét</button>:<button type="button" className="primary" onClick={()=>{setResult('');void startCamera()}}>Quét mã khác</button>}<label className="outline qr-file-button">Chọn ảnh QR<input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label></div>{message&&!initialCode&&<p className="alert" role="status">{message}</p>}</div>}
+  {(scanning||result)&&<div className="panel qr-scanner-panel"><div className="qr-section-heading"><div><p className="eyebrow">TRÌNH QUÉT THÔNG MINH</p><h3>{scanning?'Đưa mã QR vào khung hình':'Kết quả nhận diện mã'}</h3></div><span className="qr-status-dot">{scanning?'Đang quét':'Đã nhận diện'}</span></div><div className={'qr-camera-frame'+(scanning?' is-scanning':'')}>{scanning?<video ref={videoRef} muted playsInline aria-label="Hình ảnh camera quét mã QR"/>:<div className="qr-camera-placeholder"><span aria-hidden="true"><QrIcon name="scan"/></span><strong>Đã nhận diện mã QR</strong><small>Kiểm tra nội dung ở phần bên dưới</small></div>}{scanning&&<><span className="qr-scan-corner top-left"/><span className="qr-scan-corner top-right"/><span className="qr-scan-corner bottom-left"/><span className="qr-scan-corner bottom-right"/><span className="qr-scan-line"/></>}</div><div className="qr-actions">{scanning?<button type="button" className="outline" onClick={stopCamera}>Dừng quét</button>:<button type="button" className="primary" onClick={()=>{setResult('');void startCamera()}}>Quét mã khác</button>}<label className="outline qr-file-button">Chọn ảnh QR<input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label></div>{message&&!initialCode&&<p className="alert" role="status">{message}</p>}</div>}
   {result&&<div className="panel qr-result-panel" aria-live="polite"><p className="eyebrow">KẾT QUẢ NHẬN DIỆN</p><h3>Nội dung mã QR</h3><p className="qr-result-value">{result}</p>{destination?<div className="qr-result-actions"><button type="button" className="primary" onClick={()=>void openScannedResult()}>Kiểm tra và mở nội dung</button><button type="button" className="outline" onClick={()=>{setResult('');setMessage('')}}>Xóa kết quả</button></div>:<p className="field-help">Mã này không chứa đường dẫn web an toàn có thể mở trực tiếp. Không tự động thực thi nội dung.</p>}</div>}
  </section>
 }
