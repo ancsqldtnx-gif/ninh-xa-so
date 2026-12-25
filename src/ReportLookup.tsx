@@ -13,7 +13,10 @@ export default function ReportLookup() {
 
   async function lookup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase) return
+    if (!supabase) {
+      setMessage('Chức năng tra cứu chưa kết nối được với hệ thống. Vui lòng thử lại sau.')
+      return
+    }
     setBusy(true)
     setMessage('')
     setResult(null)
@@ -38,6 +41,7 @@ export default function ReportLookup() {
     <p className="eyebrow">TRA CỨU RIÊNG TƯ</p>
     <h2>Tra cứu phản ánh</h2>
     <p className="muted">Nhập mã tiếp nhận và mã bí mật đã được cấp khi gửi. Không chia sẻ mã bí mật cho người khác.</p>
+    {!supabase && <p className="alert" role="status">Chức năng tra cứu chưa kết nối được với hệ thống. Vui lòng thử lại sau.</p>}
     <form onSubmit={lookup}>
       <div className="lookup-field">
       <label htmlFor="lookup-code">Mã tiếp nhận</label>
