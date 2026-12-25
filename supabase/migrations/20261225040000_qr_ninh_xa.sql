@@ -59,29 +59,30 @@ create or replace function public.set_qr_code_updated_at()
 returns trigger language plpgsql set search_path = public, pg_temp as $$
 begin
   -- Public QR resolution only increments the aggregate counter; it is not an admin edit.
-  if tg_op = 'UPDATE' and
-     new.label is not distinct from old.label and
-     new.category is not distinct from old.category and
-     new.target_type is not distinct from old.target_type and
-     new.announcement_id is not distinct from old.announcement_id and
-     new.target_url is not distinct from old.target_url and
-     new.status is not distinct from old.status and
-     (new.scan_count is distinct from old.scan_count or new.last_scanned_at is distinct from old.last_scanned_at) then
-    return new;
+  if tg_op = 'UPDATE' then
+    if new.label is not distinct from old.label and
+       new.category is not distinct from old.category and
+       new.target_type is not distinct from old.target_type and
+       new.announcement_id is not distinct from old.announcement_id and
+       new.target_url is not distinct from old.target_url and
+       new.status is not distinct from old.status and
+       (new.scan_count is distinct from old.scan_count or new.last_scanned_at is distinct from old.last_scanned_at) then
+      return new;
+    end if;
   end if;
   new.updated_at := now();
   new.updated_by := auth.uid();
-  if tg_op = 'UPDATE' and (
-    new.target_type is distinct from old.target_type
-    or new.announcement_id is distinct from old.announcement_id
-    or new.target_url is distinct from old.target_url
-  ) then
-    new.status := 'draft';
-  end if;
-  -- If the linked announcement itself is deleted, permanently revoke this QR.
-  if tg_op = 'UPDATE' and old.target_type = 'announcement' and new.target_type = 'announcement'
-     and old.announcement_id is not null and new.announcement_id is null then
-    new.status := 'revoked';
+  if tg_op = 'UPDATE' then
+    if new.target_type is distinct from old.target_type
+       or new.announcement_id is distinct from old.announcement_id
+       or new.target_url is distinct from old.target_url then
+      new.status := 'draft';
+    end if;
+    -- If the linked announcement itself is deleted, permanently revoke this QR.
+    if old.target_type = 'announcement' and new.target_type = 'announcement'
+       and old.announcement_id is not null and new.announcement_id is null then
+      new.status := 'revoked';
+    end if;
   end if;
   return new;
 end;
@@ -92,14 +93,15 @@ returns trigger language plpgsql security definer set search_path = public, pg_t
 declare v_action text;
 begin
   -- Do not create audit entries for anonymous aggregate scan-counter increments.
-  if tg_op = 'UPDATE' and
-     new.label is not distinct from old.label and
-     new.category is not distinct from old.category and
-     new.target_type is not distinct from old.target_type and
-     new.announcement_id is not distinct from old.announcement_id and
-     new.target_url is not distinct from old.target_url and
-     new.status is not distinct from old.status then
-    return new;
+  if tg_op = 'UPDATE' then
+    if new.label is not distinct from old.label and
+       new.category is not distinct from old.category and
+       new.target_type is not distinct from old.target_type and
+       new.announcement_id is not distinct from old.announcement_id and
+       new.target_url is not distinct from old.target_url and
+       new.status is not distinct from old.status then
+      return new;
+    end if;
   end if;
   if tg_op = 'INSERT' then
     v_action := 'created';
