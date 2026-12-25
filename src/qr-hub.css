@@ -633,3 +633,21 @@
     radial-gradient(ellipse at 18% 88%,#174d6877 0%,transparent 38%),
     linear-gradient(145deg,#142743,#0a1529)}
 }
+
+
+/* Match the app's NX watermark's gentle golden pulse on the QR artwork only. */
+@keyframes qr-center-nx-like-pulse{
+  0%,100%{
+    filter:drop-shadow(0 0 7px #ffd36b70) drop-shadow(0 0 17px #ffc95a50) drop-shadow(0 0 32px #f5c65c30);
+  }
+  50%{
+    filter:drop-shadow(0 0 10px #ffe7a0a8) drop-shadow(0 0 24px #ffd36b88) drop-shadow(0 0 43px #ffc95a58);
+  }
+}
+.qr-clean-card .qr-circuit-qr{
+  animation:qr-center-nx-like-pulse 3.8s ease-in-out infinite;
+  transform-origin:center;
+}
+@media(prefers-reduced-motion:reduce){
+  .qr-clean-card .qr-circuit-qr{animation:none!important}
+}
