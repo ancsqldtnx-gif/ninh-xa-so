@@ -346,7 +346,16 @@ export default function App() {
       await registration.update()
 
       let waitingWorker = registration.waiting
-      const installingWorker = registration.installing
+      let installingWorker = registration.installing
+
+      // Some browsers publish updatefound just after update() resolves.
+      // Give the registration a short window to expose the new installing worker.
+      for (let attempt = 0; attempt < 20 && !waitingWorker && !installingWorker; attempt += 1) {
+        await new Promise(resolve => window.setTimeout(resolve, 250))
+        waitingWorker = registration.waiting
+        installingWorker = registration.installing
+      }
+
       if (!waitingWorker && installingWorker) {
         setUpdateMessage('Đã tìm thấy bản mới. Đang tải và xác minh gói cập nhật…')
         await new Promise<void>((resolve, reject) => {
@@ -371,7 +380,6 @@ export default function App() {
 
       // Safari/iOS can publish registration.waiting just after the install event.
       for (let attempt = 0; attempt < 20 && !registration.waiting; attempt += 1) {
-        if (!registration.installing) break
         await new Promise(resolve => window.setTimeout(resolve, 250))
       }
       waitingWorker = registration.waiting
