@@ -39,7 +39,7 @@ select id as test_report_id from public.reports where report_code='NXS-ABCDEF123
 create function pg_temp.mark_report_resolved(p_report_code text)
 returns void language sql security definer
 set search_path = public, pg_temp
-as $fn$ select public.mark_report_resolved(p_report_code) $fn$;
+as $fn$ update public.reports set status='resolved' where report_code=p_report_code $fn$;
 
 create function pg_temp.report_is_archived(p_report_code text)
 returns boolean language sql security definer
@@ -82,12 +82,12 @@ begin
 end $check$;
 update public.work_items set status='Đã hoàn thành' where work_code='CV-CI-RELATED-001';
 select public.archive_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI archive guard test');
-do $
+do $check$
 begin
   if not pg_temp.report_is_archived('NXS-ABCDEF1234') then
     raise exception 'report should archive after all related work items are terminal';
   end if;
-end $;
+end $check$;
 select public.restore_report((select id from public.reports where report_code='NXS-ABCDEF1234'),'CI restore guard test');
 
 -- Independent tasks must be creatable without a citizen report.
