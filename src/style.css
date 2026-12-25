@@ -2709,3 +2709,39 @@ body:has(.install-guide-backdrop){overflow:hidden}
 .qr-open-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border-radius:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
 .qr-shortcuts .field-help{margin-bottom:0}
 @media(max-width:640px){.qr-manual-panel form{grid-template-columns:1fr}.qr-manual-panel form button{width:100%;margin-top:9px}.qr-actions>*{flex:1 1 100%;width:100%}.qr-section-heading{align-items:flex-start}.qr-result-actions>*{flex:1 1 100%;text-align:center}}
+
+
+/* QR Ninh Xá admin workspace: follows existing panel, form and table visual tokens. */
+.qr-admin-panel{display:grid;gap:16px;min-width:0}
+.qr-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.qr-admin-heading h2{margin:3px 0 7px;color:#203650;font-size:22px;font-weight:800}
+.qr-admin-heading .muted{max-width:760px;line-height:1.65}
+.qr-admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qr-admin-metrics article{display:grid;gap:7px;padding:14px;border:1px solid #dce5ef;border-radius:12px;background:#f5f8fc}
+.qr-admin-metrics span{color:#52677e;font-size:12px;font-weight:650}
+.qr-admin-metrics strong{color:#174a78;font-size:25px;line-height:1.1}
+.qr-admin-form{display:grid;gap:12px;padding:16px;border:1px solid #dce5ef;border-radius:13px;background:#fbfcfe}
+.qr-admin-form h3,.qr-admin-list-heading h3,.qr-admin-preview h3{margin:0;color:#203650;font-size:16px;font-weight:800}
+.qr-admin-form label{display:grid;gap:6px;color:#40536c;font-size:12px;font-weight:700}
+.qr-admin-form input,.qr-admin-form select{box-sizing:border-box;width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #cbd7e5;border-radius:9px;background:#fff;color:#24364d;font:inherit;font-size:13px}
+.qr-admin-form label small{color:#75849a;font-size:11px;font-weight:500}
+.qr-admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qr-admin-actions,.qr-admin-row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qr-admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}
+.qr-admin-list-heading span{color:#6b7a90;font-size:12px}
+.qr-admin-list{display:grid;gap:9px}
+.qr-admin-row{display:grid;gap:10px;padding:13px;border:1px solid #dce5ef;border-radius:11px;background:#fff}
+.qr-admin-row-main{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.qr-admin-row-main>div{display:grid;gap:4px;min-width:0}
+.qr-admin-row-main strong{color:#263c59;font-size:13px;overflow-wrap:anywhere}
+.qr-admin-row-main span{color:#52677e;font-size:11px}
+.qr-admin-row-main small{color:#8290a3;font-size:10px}
+.qr-admin-row-actions{padding-top:9px;border-top:1px solid #edf1f6}
+.qr-admin-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px;border:1px solid #dce5ef;border-radius:12px;background:#f8faff}
+.qr-admin-preview>div:first-child{display:grid;justify-items:start;gap:8px;min-width:0}
+.qr-admin-preview img{width:min(260px,100%);height:auto;padding:8px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.qr-audit-history{display:grid;gap:8px;grid-column:1/-1;padding-top:12px;border-top:1px solid #dce5ef}
+.qr-audit-history h4{margin:0;color:#40536c;font-size:12px}
+.qr-audit-history>div{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#52677e;font-size:11px}
+.qr-audit-history time{color:#8793a5;font-size:10px}
+@media(max-width:600px){.qr-admin-metrics{grid-template-columns:1fr 1fr}.qr-admin-metrics article:last-child{grid-column:1/-1}.qr-admin-form-grid{grid-template-columns:1fr}.qr-admin-preview{grid-template-columns:1fr}.qr-admin-preview .qr-admin-actions>*{flex:1 1 100%;width:100%}.qr-admin-row-main{align-items:flex-start;flex-direction:column}.qr-admin-row-main>button{width:100%}}
