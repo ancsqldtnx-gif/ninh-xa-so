@@ -67,47 +67,43 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
      </div>
      <div className="qr-trust-line"><span>✓</span> Kiểm tra liên kết trước khi truy cập</div>
     </div>
-    <div className="qr-visual-stage" aria-hidden="true">
-     <div className="qr-hero-orb"/>
-     <div className="qr-hero-connection qr-hero-connection-a"/>
-     <div className="qr-hero-connection qr-hero-connection-b"/>
-     <div className="qr-hero-mark">
-      <svg viewBox="0 0 280 280" role="presentation">
-       <defs>
-        <linearGradient id="nxQrGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#315bd6"/><stop offset="1" stopColor="#168b83"/></linearGradient>
-       </defs>
-       <rect x="18" y="18" width="244" height="244" rx="42" fill="#fff" stroke="#dce6f5" strokeWidth="2"/>
-       <g fill="none" stroke="url(#nxQrGradient)" strokeWidth="12" strokeLinejoin="round">
-        <rect x="48" y="48" width="62" height="62" rx="12"/>
-        <rect x="170" y="48" width="62" height="62" rx="12"/>
-        <rect x="48" y="170" width="62" height="62" rx="12"/>
+    <div className="qr-visual-stage qr-circuit-stage" aria-hidden="true">
+     <div className="qr-circuit-board">
+      <div className="qr-circuit-grid"/>
+      <svg className="qr-circuit-traces" viewBox="0 0 520 390" preserveAspectRatio="none">
+       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M0 82h74l28 28h58M0 195h86l30-30h45M0 310h82l34-34h52M520 72h-78l-28 28h-54M520 195h-86l-30-30h-45M520 316h-82l-34-34h-52" stroke="#55d9d0" strokeWidth="2" opacity=".8"/>
+        <path d="M128 0v48l30 30h54M390 0v54l-26 26h-48M128 390v-48l30-30h54M390 390v-54l-26-26h-48" stroke="#6e91ff" strokeWidth="2" opacity=".72"/>
+        <path d="M0 132h48l20 20h42M520 258h-48l-20-20h-42" stroke="#55d9d0" strokeWidth="1.5" opacity=".5"/>
        </g>
-       <g fill="url(#nxQrGradient)">
-        <rect x="67" y="67" width="24" height="24" rx="5"/>
-        <rect x="189" y="67" width="24" height="24" rx="5"/>
-        <rect x="67" y="189" width="24" height="24" rx="5"/>
-        <rect x="133" y="52" width="17" height="17" rx="4"/>
-        <rect x="133" y="79" width="17" height="17" rx="4"/>
-        <rect x="133" y="106" width="17" height="17" rx="4"/>
-        <rect x="52" y="133" width="17" height="17" rx="4"/>
-        <rect x="79" y="133" width="17" height="17" rx="4"/>
-        <rect x="106" y="133" width="17" height="17" rx="4"/>
-        <rect x="143" y="143" width="18" height="18" rx="5"/>
-        <rect x="174" y="137" width="18" height="18" rx="5"/>
-        <rect x="204" y="137" width="18" height="18" rx="5"/>
-        <rect x="137" y="174" width="18" height="18" rx="5"/>
-        <rect x="168" y="174" width="18" height="18" rx="5"/>
-        <rect x="199" y="174" width="18" height="18" rx="5"/>
-        <rect x="137" y="205" width="18" height="18" rx="5"/>
-        <rect x="168" y="205" width="18" height="18" rx="5"/>
-        <rect x="199" y="205" width="18" height="18" rx="5"/>
-       </g>
-       <circle cx="151" cy="151" r="22" fill="#fff" stroke="#dce6f5" strokeWidth="2"/>
-       <path d="M143 151h16M151 143v16" stroke="#168b83" strokeWidth="5" strokeLinecap="round"/>
+       <g fill="#65e4dc"><circle cx="74" cy="82" r="4"/><circle cx="86" cy="195" r="4"/><circle cx="82" cy="310" r="4"/><circle cx="442" cy="72" r="4"/><circle cx="434" cy="195" r="4"/><circle cx="438" cy="316" r="4"/></g>
+       <g fill="#91aaff"><circle cx="128" cy="48" r="4"/><circle cx="390" cy="54" r="4"/><circle cx="128" cy="342" r="4"/><circle cx="390" cy="336" r="4"/></g>
       </svg>
+      <div className="qr-circuit-node qr-circuit-node-left"><span className="qr-circuit-node-icon">01</span><small>QUÉT MÃ</small></div>
+      <div className="qr-circuit-node qr-circuit-node-right"><span className="qr-circuit-node-icon">02</span><small>KẾT NỐI</small></div>
+      <div className="qr-circuit-core">
+       <div className="qr-circuit-core-top"><span/><span/><span/><small>NX · DIGITAL</small></div>
+       <svg className="qr-circuit-qr" viewBox="0 0 220 220">
+        <rect x="8" y="8" width="204" height="204" rx="24" fill="#fff"/>
+        <g fill="none" stroke="#214b9c" strokeWidth="12" strokeLinejoin="round">
+         <rect x="27" y="27" width="54" height="54" rx="8"/><rect x="139" y="27" width="54" height="54" rx="8"/><rect x="27" y="139" width="54" height="54" rx="8"/>
+        </g>
+        <g fill="#214b9c">
+         <rect x="43" y="43" width="22" height="22" rx="3"/><rect x="155" y="43" width="22" height="22" rx="3"/><rect x="43" y="155" width="22" height="22" rx="3"/>
+         <rect x="100" y="28" width="13" height="13" rx="2"/><rect x="100" y="49" width="13" height="13" rx="2"/><rect x="100" y="70" width="13" height="13" rx="2"/>
+         <rect x="28" y="100" width="13" height="13" rx="2"/><rect x="49" y="100" width="13" height="13" rx="2"/><rect x="70" y="100" width="13" height="13" rx="2"/>
+         <rect x="101" y="105" width="17" height="17" rx="3"/><rect x="133" y="101" width="17" height="17" rx="3"/><rect x="165" y="101" width="17" height="17" rx="3"/>
+         <rect x="101" y="137" width="17" height="17" rx="3"/><rect x="133" y="137" width="17" height="17" rx="3"/><rect x="165" y="137" width="17" height="17" rx="3"/>
+         <rect x="101" y="169" width="17" height="17" rx="3"/><rect x="133" y="169" width="17" height="17" rx="3"/><rect x="165" y="169" width="17" height="17" rx="3"/>
+        </g>
+        <circle cx="110" cy="110" r="15" fill="#fff" stroke="#159b94" strokeWidth="3"/>
+        <path d="M103 110h14M110 103v14" stroke="#159b94" strokeWidth="4" strokeLinecap="round"/>
+       </svg>
+       <div className="qr-circuit-core-bottom"><strong>QR NINH XÁ SỐ</strong><small>MỘT ĐIỂM CHẠM · VẠN KẾT NỐI</small></div>
+      </div>
+      <div className="qr-circuit-label qr-circuit-label-top">DIGITAL COMMUNITY <b>● ONLINE</b></div>
+      <div className="qr-circuit-label qr-circuit-label-bottom"><i/> HỆ SINH THÁI SỐ NINH XÁ</div>
      </div>
-     <div className="qr-hero-chip qr-hero-chip-top"><span/> KẾT NỐI SỐ</div>
-     <div className="qr-hero-chip qr-hero-chip-bottom">NINH XÁ <b>·</b> MỘT ĐIỂM CHẠM</div>
     </div>
    </div>
    <div className="qr-howto">
