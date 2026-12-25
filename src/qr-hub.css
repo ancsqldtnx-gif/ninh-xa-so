@@ -426,3 +426,76 @@
 }
 @media(max-width:390px){.qr-hub .qr-visual-stage{min-height:235px}}
 @media(prefers-reduced-motion:reduce){.qr-hub .qr-hero-mark{animation:none}}
+
+
+/* Circuit-board hero concept — illustration only; all QR landing content and actions remain unchanged. */
+.qr-hub .qr-visual-stage.qr-circuit-stage{
+  position:relative;display:grid;place-items:center;min-height:370px;overflow:hidden;
+  border-radius:22px;background:transparent;
+}
+.qr-hub .qr-circuit-board{
+  position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:340px;
+  overflow:hidden;border:1px solid #294b7a;border-radius:22px;
+  background:radial-gradient(ellipse at 50% 48%,#173e70 0%,#102b50 48%,#0b1c35 100%);
+  box-shadow:0 18px 42px #152d501c,inset 0 1px #ffffff12;
+}
+.qr-hub .qr-circuit-grid{
+  position:absolute;inset:0;z-index:-1;opacity:.2;
+  background-image:linear-gradient(#8fb4df24 1px,transparent 1px),linear-gradient(90deg,#8fb4df24 1px,transparent 1px);
+  background-size:18px 18px;
+  mask-image:radial-gradient(ellipse at center,#000 8%,transparent 83%);
+}
+.qr-hub .qr-circuit-traces{position:absolute;inset:0;width:100%;height:100%;opacity:.82}
+.qr-hub .qr-circuit-core{
+  position:relative;z-index:2;display:grid;justify-items:center;width:190px;padding:11px 12px 13px;
+  border:1px solid #7ca7d65c;border-radius:19px;
+  background:linear-gradient(145deg,#f9fcff,#e8f1fb);
+  box-shadow:0 0 0 8px #65dcd00c,0 0 34px #4bd2d14a,0 18px 38px #020d20a8;
+}
+.qr-hub .qr-circuit-core-top{display:flex;align-items:center;gap:5px;width:100%;padding:0 2px 8px}
+.qr-hub .qr-circuit-core-top>span{width:5px;height:5px;border-radius:50%;background:#20a69d}
+.qr-hub .qr-circuit-core-top>span:nth-child(2){background:#5279d9}
+.qr-hub .qr-circuit-core-top>span:nth-child(3){background:#9aacc8}
+.qr-hub .qr-circuit-core-top small{margin-left:auto;color:#68809f;font-size:7px;font-weight:900;letter-spacing:1.2px}
+.qr-hub .qr-circuit-qr{display:block;width:150px;height:150px;filter:drop-shadow(0 5px 9px #183b7020)}
+.qr-hub .qr-circuit-core-bottom{display:grid;justify-items:center;gap:3px;padding-top:8px}
+.qr-hub .qr-circuit-core-bottom strong{color:#18365f;font-size:10px;font-weight:950;letter-spacing:1.1px}
+.qr-hub .qr-circuit-core-bottom small{color:#7185a0;font-size:6px;font-weight:850;letter-spacing:.8px}
+.qr-hub .qr-circuit-node{
+  position:absolute;z-index:1;display:grid;justify-items:center;gap:5px;min-width:62px;
+  padding:8px 9px;border:1px solid #71b8cf55;border-radius:12px;
+  background:linear-gradient(145deg,#153d66eF,#102b4beF);box-shadow:0 8px 18px #020d204f;
+}
+.qr-hub .qr-circuit-node-left{left:7%;top:29%}
+.qr-hub .qr-circuit-node-right{right:7%;bottom:27%}
+.qr-hub .qr-circuit-node-icon{display:grid;place-items:center;width:25px;height:25px;border:1px solid #55d9d088;border-radius:8px;color:#7de8df;font-size:9px;font-weight:900}
+.qr-hub .qr-circuit-node small{color:#c4d8ee;font-size:6px;font-weight:900;letter-spacing:.8px}
+.qr-hub .qr-circuit-label{
+  position:absolute;z-index:3;display:flex;align-items:center;gap:8px;
+  color:#b8cde5;font-size:7px;font-weight:900;letter-spacing:1px;
+}
+.qr-hub .qr-circuit-label-top{top:18px;left:20px}
+.qr-hub .qr-circuit-label-top b{color:#67e1d6;font-size:6px}
+.qr-hub .qr-circuit-label-bottom{right:20px;bottom:18px;color:#9eb6d3}
+.qr-hub .qr-circuit-label-bottom i{width:6px;height:6px;border-radius:50%;background:#57d9cc;box-shadow:0 0 0 4px #57d9cc20}
+@media(max-width:680px){
+ .qr-hub .qr-visual-stage.qr-circuit-stage{min-height:275px}
+ .qr-hub .qr-circuit-board{min-height:260px;border-radius:18px}
+ .qr-hub .qr-circuit-core{width:154px;padding:8px 9px 10px;border-radius:15px}
+ .qr-hub .qr-circuit-qr{width:120px;height:120px}
+ .qr-hub .qr-circuit-node-left{left:4%;top:30%}
+ .qr-hub .qr-circuit-node-right{right:4%;bottom:26%}
+ .qr-hub .qr-circuit-node{min-width:50px;padding:6px}
+ .qr-hub .qr-circuit-label-top{top:13px;left:13px}
+ .qr-hub .qr-circuit-label-bottom{right:13px;bottom:13px}
+}
+@media(max-width:390px){
+ .qr-hub .qr-visual-stage.qr-circuit-stage{min-height:245px}
+ .qr-hub .qr-circuit-board{min-height:235px}
+ .qr-hub .qr-circuit-core{width:138px}
+ .qr-hub .qr-circuit-qr{width:106px;height:106px}
+ .qr-hub .qr-circuit-node-left{left:2%}
+ .qr-hub .qr-circuit-node-right{right:2%}
+ .qr-hub .qr-circuit-node{min-width:43px}
+ .qr-hub .qr-circuit-label{font-size:6px;letter-spacing:.6px}
+}
