@@ -2811,3 +2811,14 @@ body:has(.install-guide-backdrop){overflow:hidden}
  .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card h3{font-size:18px}
  .app-shell:has(.portal-switch button:first-child.active) .announcements-section .announcement-card p{font-size:14px}
 }
+
+
+/* Requested: keep the app-update status on one line without changing its message. */
+.update-control .update-inline-status{
+  white-space:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overflow-wrap:normal;
+  word-break:normal;
+  max-width:min(360px,calc(100vw - 24px));
+}
