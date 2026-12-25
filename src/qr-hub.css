@@ -98,3 +98,17 @@
 @media(max-width:680px){.qr-landing-hero{grid-template-columns:1fr;padding:21px 17px}.qr-visual-stage{min-height:255px;grid-row:1}.qr-visual-card{width:190px}.qr-visual-code{width:110px;height:110px}.qr-float-top{right:4%}.qr-float-bottom{left:4%}.qr-howto{padding:16px}.qr-howto-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qr-landing-footer{align-items:flex-start;flex-direction:column}.qr-board-link{padding:0}.qr-actions>*{flex:1 1 100%;width:100%}.qr-manual-panel form{grid-template-columns:1fr}.qr-manual-panel form button{width:100%}.qr-result-actions>*{flex:1 1 100%;text-align:center}}
 @media(max-width:390px){.qr-howto-grid{grid-template-columns:1fr}.qr-visual-stage{min-height:225px}.qr-float-chip{font-size:7px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.qr-primary-action,.qr-upload-action{transition:none}.qr-scan-line{animation:none}}
+
+
+/* Approved QR-only refinements: official app logo, uncluttered trust label and unified scan methods. */
+.qr-brand-icon{position:relative;display:block;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border:0;border-radius:11px;background:transparent;box-shadow:none}
+.qr-brand-icon img{position:absolute;left:50%;top:50%;width:135%;height:135%;max-width:none;display:block;object-fit:fill;transform:translate(-50%,-50%);border:0;border-radius:0;background:transparent;box-shadow:none}
+.qr-float-bottom{top:13%;right:auto;bottom:auto;left:0}
+.qr-manual-inline{max-width:540px;padding:0 13px;border:1px solid #d6e2ef;border-radius:13px;background:#fff}
+.qr-manual-inline details{padding:13px 0}
+.qr-manual-inline summary{color:#254463;font-size:12px;font-weight:800;cursor:pointer}
+.qr-manual-inline form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;padding-top:12px}
+.qr-manual-inline form label{grid-column:1/-1;color:#586d87;font-size:11px;font-weight:700}
+.qr-manual-inline form input{min-width:0;width:100%;padding:11px 12px;border:1px solid #d6e2ef;border-radius:9px;font:inherit;font-size:12px}
+.qr-manual-inline form button{min-height:40px;white-space:nowrap}
+@media(max-width:680px){.qr-manual-inline form{grid-template-columns:1fr}.qr-manual-inline form button{width:100%}.qr-float-bottom{left:4%;top:8%}}
