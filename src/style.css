@@ -2603,3 +2603,12 @@ body:has(.install-guide-backdrop){overflow:hidden}
  .report-search-bar button[aria-controls="report-filters"]{grid-column:2}
  .report-filter-panel{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Search and filter toggle share one row; result count is below. */
+.report-search-tools .report-search-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.report-search-tools .report-search-bar .report-search-field{grid-column:1;grid-row:1;min-width:0;width:100%}
+.report-search-tools .report-search-bar button[aria-controls="report-filters"]{grid-column:2;grid-row:1;justify-self:end;white-space:nowrap}
+.report-search-tools .report-search-bar button[aria-label="Xóa từ khóa"]{grid-column:1;grid-row:1;justify-self:end;align-self:end;margin:0 4px 4px 0;min-height:32px;padding:4px 9px}
+.report-search-tools .report-search-field input{padding-right:42px}
+.report-search-tools .report-search-summary{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%}
+.report-search-tools .report-search-summary .small-muted{flex:1;margin:0}
