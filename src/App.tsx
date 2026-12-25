@@ -12,6 +12,7 @@ import ReportArchivePanel, { ArchiveReportButton, ReportHistory } from './Report
 import { ReportWorkItems, StandaloneWorkItems } from './WorkItems'
 import DemoWorkbench from './DemoWorkbench'
 import QRHub from './QRHub'
+import QRManagement from './QRManagement'
 import { compressReportImage, createLookupSecret, hashLookupSecret } from './media'
 import { isConfigured, supabase, makeReportCode, statusLabels, type Report, type ReportStatus } from './lib'
 
@@ -33,6 +34,8 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 export default function App() {
   const [tab, setTab] = useState<'public' | 'admin'>('public')
   const [publicSection, setPublicSection] = useState<'submit' | 'lookup' | 'news' | 'board' | 'qr'>('submit')
+  const [qrInitialCode, setQrInitialCode] = useState('')
+  useEffect(() => {\n    const code = new URLSearchParams(window.location.search).get('qr')\n    if (code) { setQrInitialCode(code); setTab('public'); setPublicSection('qr') }\n  }, [])
   const [sentCode, setSentCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -670,7 +673,7 @@ export default function App() {
             <button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang gửi…' : 'Gửi phản ánh'}</button>
           </form>}
         </div>
-      </section> : publicSection === 'lookup' ? <ReportLookup /> : publicSection === 'qr' ? <QRHub onOpenBoard={() => setPublicSection('news')} /> : publicSection === 'board' ? <section className="panel"><h2>Ban quản trị An ninh cơ sở và Quản lý đô thị – Tổ dân phố Ninh Xá</h2><p className="muted">Chưa có thông tin thành viên được công bố.</p></section> : <Announcements />}</> : <section className="admin-area">
+      </section> : publicSection === 'lookup' ? <ReportLookup /> : publicSection === 'qr' ? <QRHub onOpenBoard={() => setPublicSection('news')} initialCode={qrInitialCode} /> : publicSection === 'board' ? <section className="panel"><h2>Ban quản trị An ninh cơ sở và Quản lý đô thị – Tổ dân phố Ninh Xá</h2><p className="muted">Chưa có thông tin thành viên được công bố.</p></section> : <Announcements />}</> : <section className="admin-area">
         {!sessionEmail ? <div className="panel login-panel"><p className="eyebrow">KHU VỰC NỘI BỘ</p><h2>Đăng nhập quản trị</h2><p className="muted">Chỉ tài khoản đã được cấp quyền mới xem được phản ánh.</p><form onSubmit={login}><label>Email quản trị</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Mật khẩu</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary full" disabled={!isConfigured || busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></form></div> :
         !adminCheckComplete ? <div className="panel login-panel"><h2>Đang kiểm tra quyền truy cập…</h2><p className="muted">Hệ thống đang xác nhận tài khoản được phân quyền.</p></div> :
         adminCheckFailed ? <div className="panel login-panel"><h2>Chưa xác minh được quyền</h2><p className="muted">Máy chủ chưa trả lời được yêu cầu kiểm tra quyền quản trị. Không hiển thị dữ liệu. Hãy tải lại trang khi kết nối ổn định.</p><button className="outline" onClick={() => window.location.reload()}>Thử lại</button></div> :
@@ -681,6 +684,7 @@ export default function App() {
           onLogout={logout}
           announcementsNode={<Announcements showAdminTools />}
           contactsNode={<ContactHub mode="admin" />}
+          qrManagementNode={<QRManagement />}
           coordinationNode={<section className="panel dashboard">
             <div className="dash-head"><div><p className="eyebrow">ĐIỀU PHỐI NGHIỆP VỤ</p><h2>Điều phối xử lý</h2><p className="muted">Phân công và giao công việc theo từng phản ánh.</p></div><button type="button" className="outline" onClick={() => void loadReports()}>Làm mới</button></div>
             {!assignmentAvailable && <p className="muted" role="status">Chưa kết nối được dữ liệu phân công. Kiểm tra cơ sở dữ liệu và quyền truy cập.</p>}
