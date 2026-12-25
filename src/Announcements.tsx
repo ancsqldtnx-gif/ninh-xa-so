@@ -166,7 +166,7 @@ export default function Announcements({ showAdminTools = false }: { showAdminToo
   return <section className="announcements-section">
     <div className="panel announcements-panel">
       <p className="eyebrow">TIN TỨC · THÔNG BÁO</p>
-      <h2>Bảng tin TDP Ninh Xá</h2>
+      <h2>Bảng tin Ninh Xá Số</h2>
       {visibleItems.length === 0 ? <div className="empty">Chưa có thông báo được duyệt đăng.</div> :
         <div className="announcement-list">{visibleItems.map(item => <article className="announcement-card" key={item.id}>
           <div className="announcement-meta"><span>{item.category}</span><time>{new Date(item.published_at ?? item.created_at).toLocaleDateString('vi-VN')}</time></div>
