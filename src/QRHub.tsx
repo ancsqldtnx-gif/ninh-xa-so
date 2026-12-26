@@ -128,18 +128,34 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     diagnostic(`Đã nhận được khung hình video: ${video.videoWidth}×${video.videoHeight}; readyState=${video.readyState}.`)
     if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
     diagnostic('Bắt đầu bộ giải mã QR.')
-    const controls=await reader.decodeFromVideoElement(video,(decoded,error,activeControls)=>{
-     if(cancelled)return
-     if(decoded&&!resultPendingRef.current){
-      resultPendingRef.current=true
-      diagnostic('Đã giải mã QR thành công.')
-      setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
-      // Keep the camera stream and decoder alive until the user explicitly exits.
-     }else if(error&&error.name!=='NotFoundException')setMessage('Chưa đọc được mã. Hãy giữ mã trong khung hình và đủ ánh sáng.')
-    })
-    localControls=controls
-    if(cancelled){controls.stop();localStream.getTracks().forEach(track=>track.stop());return}
-    controlsRef.current=controls
+    // Decode frames without transferring ownership of the camera stream to the decoder.
+    const canvas=document.createElement('canvas')
+    const context=canvas.getContext('2d',{willReadFrequently:true})
+    if(!context)throw new Error('canvas-unavailable')
+    let timer=0
+    let decodingStopped=false
+    const stopDecoding=()=>{decodingStopped=true;window.clearTimeout(timer)}
+    localControls={stop:stopDecoding}
+    controlsRef.current=localControls
+    const scanFrame=()=>{
+     if(cancelled||decodingStopped)return
+     if(!resultPendingRef.current&&video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0){
+      try{
+       if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}
+       context.drawImage(video,0,0,canvas.width,canvas.height)
+       const decoded=reader.decodeFromCanvas(canvas)
+       resultPendingRef.current=true
+       diagnostic('Đã giải mã QR thành công.')
+       setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
+      }catch(error){
+       if(!(error instanceof Error)||!['NotFoundException','ChecksumException','FormatException'].includes(error.name)){
+        // A frame may be unavailable while the video is resuming; keep scanning.
+       }
+      }
+     }
+     timer=window.setTimeout(scanFrame,150)
+    }
+    scanFrame()
     diagnostic('Bộ giải mã QR đã sẵn sàng.')
    }catch(error){
     if(cancelled)return
