@@ -1676,3 +1676,10 @@
 @media(prefers-reduced-motion:reduce){
   .qr-hub .qr-scanner-back,.qr-hub .qr-camera-image-picker{transition:none}
 }
+
+/* Photo selection remains available even when the camera is not running. */
+.qr-hub .qr-camera-picker-overlay{position:absolute;top:15px;right:15px;z-index:6;pointer-events:auto;display:flex}
+.qr-hub .qr-camera-image-picker{pointer-events:auto;min-height:40px;min-width:52px}
+.qr-hub .qr-camera-image-picker input{pointer-events:auto;z-index:1;margin:0;min-height:0;opacity:0}
+.qr-hub .qr-camera-topline{right:80px}
+@media(max-width:680px){.qr-hub .qr-camera-picker-overlay{top:12px;right:12px}}
