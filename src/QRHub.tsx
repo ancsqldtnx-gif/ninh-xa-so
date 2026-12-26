@@ -23,7 +23,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  const videoRef=useRef<HTMLVideoElement>(null)
  const controlsRef=useRef<{stop:()=>void}|null>(null)
  const cameraStreamRef=useRef<MediaStream|null>(null)
- const [scanning,setScanning]=useState(false),[cameraAttempted,setCameraAttempted]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState(''),[manualValue,setManualValue]=useState(''),[busy,setBusy]=useState(false),[resolved,setResolved]=useState<ResolvedQr|null>(null),[resolving,setResolving]=useState(false),[qrLookupAttempted,setQrLookupAttempted]=useState(false)
+ const [scanning,setScanning]=useState(false),[cameraAttempted,setCameraAttempted]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState(''),[manualValue,setManualValue]=useState(''),[busy,setBusy]=useState(false),[resolved,setResolved]=useState<ResolvedQr|null>(null),[resolving,setResolving]=useState(false),[qrLookupAttempted,setQrLookupAttempted]=useState(false),[cameraDiagnostics,setCameraDiagnostics]=useState<string[]>([])
  function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;cameraStreamRef.current?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null;if(videoRef.current)videoRef.current.srcObject=null;setScanning(false)}
  useEffect(()=>()=>{controlsRef.current?.stop();controlsRef.current=null;cameraStreamRef.current?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null},[])
  async function resolveCode(code:string){
@@ -36,7 +36,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  useEffect(()=>{if(initialCode)void resolveCode(initialCode)},[initialCode])
  async function startCamera(){
   if(scanning){stopCamera();return}
-  setCameraAttempted(true);setMessage('');setResult('');setResolved(null)
+  setCameraAttempted(true);setCameraDiagnostics([]);setMessage('');setResult('');setResolved(null)
   if(!window.isSecureContext){setScanning(false);setMessage('Camera chỉ hoạt động trên kết nối an toàn HTTPS. Hãy mở ứng dụng bằng địa chỉ HTTPS.');return}
   if(!navigator.mediaDevices?.getUserMedia){setScanning(false);setMessage('Trình duyệt này không hỗ trợ mở camera. Hãy dùng Chrome hoặc Safari mới nhất, hoặc chọn ảnh mã QR.');return}
   setScanning(true)
@@ -44,16 +44,46 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  useEffect(()=>{
   if(!scanning)return
   let cancelled=false
+  let acquisitionExpired=false
   let localControls:{stop:()=>void}|null=null
   let localStream:MediaStream|null=null
+  const eventCleanups:Array<()=>void>=[]
+  const diagnostic=(value:string)=>setCameraDiagnostics(previous=>[...previous.slice(-17),`${new Date().toLocaleTimeString('vi-VN')} — ${value}`])
+  const addVideoEvent=(video:HTMLVideoElement,eventName:string)=>{
+   const handler=()=>diagnostic(`Video event: ${eventName} (readyState=${video.readyState}, ${video.videoWidth}×${video.videoHeight})`)
+   video.addEventListener(eventName,handler)
+   eventCleanups.push(()=>video.removeEventListener(eventName,handler))
+  }
   const reader=new BrowserMultiFormatReader()
   const start=async()=>{
    try{
+    diagnostic('Bắt đầu khởi tạo camera.')
+    diagnostic(`Secure context=${window.isSecureContext}; getUserMedia=${typeof navigator.mediaDevices?.getUserMedia}; visibility=${document.visibilityState}.`)
     const video=videoRef.current
     if(!video)throw new Error('video-not-mounted')
-    localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})
+    ;['loadedmetadata','loadeddata','canplay','playing','stalled','suspend','error','emptied'].forEach(name=>addVideoEvent(video,name))
+    diagnostic('Đã tìm thấy phần tử video; đang yêu cầu quyền và luồng camera.')
+    const mediaRequest=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})
+    let acquisitionTimer=0
+    const acquisitionTimeout=new Promise<MediaStream>((_,reject)=>{
+     acquisitionTimer=window.setTimeout(()=>{acquisitionExpired=true;reject(new Error('getUserMedia-timeout-12000ms'))},12000)
+    })
+    mediaRequest.then(stream=>{
+     if(cancelled||acquisitionExpired)stream.getTracks().forEach(track=>track.stop())
+    }).catch(()=>{})
+    try{localStream=await Promise.race([mediaRequest,acquisitionTimeout])}finally{window.clearTimeout(acquisitionTimer)}
+    diagnostic('getUserMedia đã trả về MediaStream.')
     if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
     cameraStreamRef.current=localStream
+    diagnostic(`Stream active=${localStream.active}; số track=${localStream.getVideoTracks().length}.`)
+    localStream.getVideoTracks().forEach((track,index)=>{
+     diagnostic(`Track ${index+1}: readyState=${track.readyState}; muted=${track.muted}; enabled=${track.enabled}; settings=${JSON.stringify(track.getSettings?.()||{})}.`)
+     ;['mute','unmute','ended'].forEach(name=>{
+      const handler=()=>diagnostic(`Track ${index+1} event: ${name}; readyState=${track.readyState}; muted=${track.muted}.`)
+      track.addEventListener(name,handler)
+      eventCleanups.push(()=>track.removeEventListener(name,handler))
+     })
+    })
     video.srcObject=localStream
     video.muted=true
     video.defaultMuted=true
@@ -63,8 +93,12 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     video.setAttribute('webkit-playsinline','')
     video.setAttribute('autoplay','')
     video.setAttribute('muted','')
-    // iOS Safari can grant camera access before the video element has a decoded frame.
-    // Wait for actual video dimensions instead of starting the QR reader against an empty element.
+    diagnostic('Đã gắn MediaStream vào video; bắt đầu video.play().')
+    let playTimer=0
+    const playTimeout=new Promise<void>((_,reject)=>{playTimer=window.setTimeout(()=>reject(new Error('video-play-timeout-8000ms')),8000)})
+    try{await Promise.race([video.play(),playTimeout]);diagnostic('video.play() đã hoàn tất thành công.')}
+    finally{window.clearTimeout(playTimer)}
+    // Wait for decoded frame and independently report if the video element remains empty.
     const waitForVideoFrame=()=>new Promise<void>((resolve,reject)=>{
      let settled=false
      const finish=(error?:Error)=>{
@@ -80,19 +114,21 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
      const check=()=>{
       if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2)finish()
      }
-     const timeout=window.setTimeout(()=>finish(new Error('camera-video-frame-timeout')),10000)
+     const timeout=window.setTimeout(()=>finish(new Error(`camera-video-frame-timeout-10000ms (readyState=${video.readyState}, ${video.videoWidth}×${video.videoHeight})`)),10000)
      video.addEventListener('loadedmetadata',check)
      video.addEventListener('loadeddata',check)
      video.addEventListener('canplay',check)
      video.addEventListener('playing',check)
      check()
     })
-    await video.play()
     await waitForVideoFrame()
+    diagnostic(`Đã nhận được khung hình video: ${video.videoWidth}×${video.videoHeight}; readyState=${video.readyState}.`)
     if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
+    diagnostic('Bắt đầu bộ giải mã QR.')
     const controls=await reader.decodeFromVideoElement(video,(decoded,error,activeControls)=>{
      if(cancelled)return
      if(decoded){
+      diagnostic('Đã giải mã QR thành công.')
       setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
       activeControls.stop();controlsRef.current=null
       localStream?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null
@@ -103,21 +139,31 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     localControls=controls
     if(cancelled){controls.stop();localStream.getTracks().forEach(track=>track.stop());return}
     controlsRef.current=controls
+    diagnostic('Bộ giải mã QR đã sẵn sàng.')
    }catch(error){
     if(cancelled)return
-    localStream?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null
+    const detail=error instanceof Error?`${error.name}: ${error.message}`:String(error)
+    diagnostic(`THẤT BẠI: ${detail}`)
+    if(localStream){
+     localStream.getTracks().forEach(track=>track.stop())
+     diagnostic('Đã dừng các track camera sau lỗi.')
+    }
+    cameraStreamRef.current=null
     if(videoRef.current)videoRef.current.srcObject=null
     setScanning(false)
     const name=error instanceof Error?error.name:''
-    if(name==='NotAllowedError'||name==='PermissionDeniedError')setMessage('Camera chưa được cấp quyền. Hãy cho phép camera trong cài đặt trình duyệt rồi thử lại.')
-    else if(name==='NotFoundError'||name==='DevicesNotFoundError')setMessage('Không tìm thấy camera trên thiết bị này.')
-    else if(name==='NotReadableError'||name==='TrackStartError')setMessage('Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó rồi thử lại.')
-    else setMessage('Camera đã được yêu cầu nhưng không phát được hình ảnh. Hãy thử lại hoặc chọn ảnh QR từ điện thoại.')
+    if(name==='NotAllowedError'||name==='PermissionDeniedError')setMessage('iOS hoặc trình duyệt đã từ chối quyền camera. Xem chi tiết kiểm tra bên dưới.')
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError')setMessage('Không tìm thấy camera trên thiết bị này. Xem chi tiết kiểm tra bên dưới.')
+    else if(name==='NotReadableError'||name==='TrackStartError')setMessage('iOS không thể khởi động camera hoặc camera đang bận. Xem chi tiết kiểm tra bên dưới.')
+    else if(name==='OverconstrainedError')setMessage('Yêu cầu camera không tương thích với thiết bị. Xem chi tiết kiểm tra bên dưới.')
+    else setMessage('Quá trình khởi tạo camera bị gián đoạn hoặc video không phát được. Chi tiết kiểm tra đã được ghi lại bên dưới.')
    }
   }
   void start()
   return ()=>{
-   cancelled=true;localControls?.stop()
+   cancelled=true
+   eventCleanups.forEach(cleanup=>cleanup())
+   localControls?.stop()
    if(controlsRef.current===localControls)controlsRef.current=null
    localStream?.getTracks().forEach(track=>track.stop())
    if(cameraStreamRef.current===localStream)cameraStreamRef.current=null
@@ -219,7 +265,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    <div className="qr-landing-footer"><div><strong>Thông tin đúng nguồn · Truy cập thuận tiện</strong><p>Bảng tin Ninh Xá Số là nơi phát hành thông báo và bài tuyên truyền chính thức. QR là cầu nối giúp người dân tiếp cận nhanh nội dung và tiện ích, không tạo thêm bản tin riêng.</p><button type="button" className="outline qr-board-link" onClick={onOpenBoard}>Mở Bảng tin Ninh Xá Số</button></div></div>
   </section>}
   {(scanning||initialCode||resolved||resolving||qrLookupAttempted)&&<div className="panel qr-public-result" aria-live="polite"><p className="eyebrow">NỘI DUNG QR NINH XÁ SỐ</p>{resolving?<p className="muted">Đang xác minh mã QR…</p>:resolved?<><div className="announcement-meta"><span>{resolved.category||'Thông tin cộng đồng'}</span>{resolved.published_at&&<time>{new Date(resolved.published_at).toLocaleDateString('vi-VN')}</time>}</div><h2>{resolved.title}</h2>{resolved.content&&<div className="announcement-content" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><p>{resolved.content}</p></div>}{resolved.target_url&&<div className="qr-external-destination"><p>Địa chỉ đích: <strong>{resolvedDestination?.host||'Liên kết không hợp lệ'}</strong></p><button type="button" className="primary" disabled={!resolvedDestination} onClick={()=>{if(resolvedDestination)window.open(resolvedDestination.href,'_blank','noopener,noreferrer')}}>Mở trang liên kết</button></div>}</>:<p className="alert">{message||'Không tìm thấy nội dung QR.'}</p>}</div>}
-  {(scanning||result||cameraAttempted)&&<div className="panel qr-scanner-panel"><div className="qr-section-heading"><div><p className="eyebrow">TRÌNH QUÉT THÔNG MINH</p><h3>{scanning?'Đưa mã QR vào khung hình':result?'Kết quả nhận diện mã':'Camera chưa sẵn sàng'}</h3></div><span className="qr-status-dot">{scanning?'Đang quét':result?'Đã nhận diện':'Cần kiểm tra quyền camera'}</span></div><div className={'qr-camera-frame'+(scanning?' is-scanning':'')}>{scanning?<video ref={videoRef} muted playsInline autoPlay aria-label="Hình ảnh camera quét mã QR"/>:<div className="qr-camera-placeholder"><span aria-hidden="true"><QrIcon name="scan"/></span><strong>{result?'Đã nhận diện mã QR':'Chưa mở được camera'}</strong><small>{result?'Kiểm tra nội dung ở phần bên dưới':'Xem thông báo bên dưới và thử mở camera lại'}</small></div>}{scanning&&<><span className="qr-scan-corner top-left"/><span className="qr-scan-corner top-right"/><span className="qr-scan-corner bottom-left"/><span className="qr-scan-corner bottom-right"/><span className="qr-scan-line"/></>}</div><div className="qr-actions">{scanning?<button type="button" className="outline" onClick={stopCamera}>Dừng quét</button>:<button type="button" className="primary" onClick={()=>{setResult('');void startCamera()}}>{result?'Quét mã khác':'Thử mở camera lại'}</button>}<label className="outline qr-file-button">Chọn ảnh QR<input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label></div>{message&&!initialCode&&<p className="alert" role="status">{message}</p>}</div>}
+  {(scanning||result||cameraAttempted)&&<div className="panel qr-scanner-panel"><div className="qr-section-heading"><div><p className="eyebrow">TRÌNH QUÉT THÔNG MINH</p><h3>{scanning?'Đưa mã QR vào khung hình':result?'Kết quả nhận diện mã':'Camera chưa sẵn sàng'}</h3></div><span className="qr-status-dot">{scanning?'Đang quét':result?'Đã nhận diện':'Cần kiểm tra quyền camera'}</span></div><div className={'qr-camera-frame'+(scanning?' is-scanning':'')}>{scanning?<video ref={videoRef} muted playsInline autoPlay aria-label="Hình ảnh camera quét mã QR"/>:<div className="qr-camera-placeholder"><span aria-hidden="true"><QrIcon name="scan"/></span><strong>{result?'Đã nhận diện mã QR':'Chưa mở được camera'}</strong><small>{result?'Kiểm tra nội dung ở phần bên dưới':'Xem thông báo bên dưới và thử mở camera lại'}</small></div>}{scanning&&<><span className="qr-scan-corner top-left"/><span className="qr-scan-corner top-right"/><span className="qr-scan-corner bottom-left"/><span className="qr-scan-corner bottom-right"/><span className="qr-scan-line"/></>}</div><div className="qr-actions">{scanning?<button type="button" className="outline" onClick={stopCamera}>Dừng quét</button>:<button type="button" className="primary" onClick={()=>{setResult('');void startCamera()}}>{result?'Quét mã khác':'Thử mở camera lại'}</button>}<label className="outline qr-file-button">Chọn ảnh QR<input type="file" accept="image/*" disabled={busy} onChange={event=>{void readImage(event.target.files?.[0]);event.currentTarget.value=''}}/></label></div>{message&&!initialCode&&<p className="alert" role="status">{message}</p>}{cameraDiagnostics.length>0&&<details className="qr-camera-diagnostics"><summary>Chi tiết kiểm tra camera ({cameraDiagnostics.length})</summary><ol>{cameraDiagnostics.map((item,index)=><li key={index}>{item}</li>)}</ol></details>}</div>}
   {result&&<div className="panel qr-result-panel" aria-live="polite"><p className="eyebrow">KẾT QUẢ NHẬN DIỆN</p><h3>Nội dung mã QR</h3><p className="qr-result-value">{result}</p>{destination?<div className="qr-result-actions"><button type="button" className="primary" onClick={()=>void openScannedResult()}>Kiểm tra và mở nội dung</button><button type="button" className="outline" onClick={()=>{setResult('');setMessage('')}}>Xóa kết quả</button></div>:<p className="field-help">Mã này không chứa đường dẫn web an toàn có thể mở trực tiếp. Không tự động thực thi nội dung.</p>}</div>}
  </section>
 }
