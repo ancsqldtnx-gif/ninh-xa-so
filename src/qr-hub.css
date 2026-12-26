@@ -1683,3 +1683,7 @@
 .qr-hub .qr-camera-image-picker input{pointer-events:auto;z-index:1;margin:0;min-height:0;opacity:0}
 .qr-hub .qr-camera-topline{right:80px}
 @media(max-width:680px){.qr-hub .qr-camera-picker-overlay{top:12px;right:12px}}
+
+/* Keep the native picker mounted and directly triggered by the scanner button. */
+.qr-hub .qr-native-image-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.qr-hub button.qr-camera-image-picker{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
