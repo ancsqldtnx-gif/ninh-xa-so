@@ -172,7 +172,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  },[scanning])
  async function readImage(file?:File){
   if(!file)return;setBusy(true);setMessage('')
-  try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url)}}
+  try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);stopCamera();setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url)}}
   catch{setMessage('Không tìm thấy mã QR hợp lệ trong ảnh đã chọn.')}finally{setBusy(false)}
  }
  async function openScannedResult(){const destination=safeDestination(result);if(!destination){setMessage('Nội dung này không phải đường dẫn web an toàn. Hệ thống không tự thực thi mã lệnh.');return}const code=destination.searchParams.get('qr');if(destination.origin===window.location.origin&&code){await resolveCode(code);return}window.open(destination.href,'_blank','noopener,noreferrer')}
