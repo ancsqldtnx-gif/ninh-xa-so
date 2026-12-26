@@ -24,6 +24,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  const imageInputRef=useRef<HTMLInputElement>(null)
  const controlsRef=useRef<{stop:()=>void}|null>(null)
  const cameraStreamRef=useRef<MediaStream|null>(null)
+ const resultPendingRef=useRef(false)
  const [scanning,setScanning]=useState(false),[cameraAttempted,setCameraAttempted]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState(''),[busy,setBusy]=useState(false),[resolved,setResolved]=useState<ResolvedQr|null>(null),[resolving,setResolving]=useState(false),[qrLookupAttempted,setQrLookupAttempted]=useState(false),[cameraDiagnostics,setCameraDiagnostics]=useState<string[]>([])
  function stopCamera(){controlsRef.current?.stop();controlsRef.current=null;cameraStreamRef.current?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null;if(videoRef.current)videoRef.current.srcObject=null;setScanning(false)}
  useEffect(()=>()=>{controlsRef.current?.stop();controlsRef.current=null;cameraStreamRef.current?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null},[])
@@ -36,7 +37,8 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  }
  useEffect(()=>{if(initialCode)void resolveCode(initialCode)},[initialCode])
  async function startCamera(){
-  if(scanning){stopCamera();return}
+  if(scanning)return
+  resultPendingRef.current=false
   setCameraAttempted(true);setCameraDiagnostics([`${new Date().toLocaleTimeString('vi-VN')} — Đã nhận thao tác mở camera; đang khởi chạy bộ kiểm tra.`]);setMessage('');setResult('');setResolved(null)
   if(!window.isSecureContext){setScanning(false);setMessage('Camera chỉ hoạt động trên kết nối an toàn HTTPS. Hãy mở ứng dụng bằng địa chỉ HTTPS.');return}
   if(!navigator.mediaDevices?.getUserMedia){setScanning(false);setMessage('Trình duyệt này không hỗ trợ mở camera. Hãy dùng Chrome hoặc Safari mới nhất, hoặc chọn ảnh mã QR.');return}
@@ -128,13 +130,11 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     diagnostic('Bắt đầu bộ giải mã QR.')
     const controls=await reader.decodeFromVideoElement(video,(decoded,error,activeControls)=>{
      if(cancelled)return
-     if(decoded){
+     if(decoded&&!resultPendingRef.current){
+      resultPendingRef.current=true
       diagnostic('Đã giải mã QR thành công.')
       setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
-      activeControls.stop();controlsRef.current=null
-      localStream?.getTracks().forEach(track=>track.stop());cameraStreamRef.current=null
-      if(videoRef.current)videoRef.current.srcObject=null
-      setScanning(false)
+      // Keep the camera stream and decoder alive until the user explicitly exits.
      }else if(error&&error.name!=='NotFoundException')setMessage('Chưa đọc được mã. Hãy giữ mã trong khung hình và đủ ánh sáng.')
     })
     localControls=controls
@@ -180,7 +180,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  const destination=result?safeDestination(result):null
  const resolvedDestination=resolved?.target_url?safeDestination(resolved.target_url):null
  return <section className="qr-hub">
-  {!initialCode&&!resolved&&!result&&!qrLookupAttempted&&<section className="qr-landing">
+  {!initialCode&&(scanning||(!resolved&&!result&&!qrLookupAttempted))&&<section className="qr-landing">
    <div className="qr-landing-hero">
     <div className="qr-landing-copy">
      <span className="qr-kicker"><span className="qr-kicker-dot"/> TIỆN ÍCH CỘNG ĐỒNG SỐ</span>
@@ -264,7 +264,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    </div>
    <div className="qr-landing-footer"><div><strong>Thông tin đúng nguồn · Truy cập thuận tiện</strong><p>Bảng tin Ninh Xá Số là nơi phát hành thông báo và bài tuyên truyền chính thức. QR là cầu nối giúp người dân tiếp cận nhanh nội dung và tiện ích, không tạo thêm bản tin riêng.</p><button type="button" className="outline qr-board-link" onClick={onOpenBoard}>Mở Bảng tin Ninh Xá Số</button></div></div>
   </section>}
-  {(initialCode||resolved||resolving||qrLookupAttempted)&&<div className="panel qr-public-result" aria-live="polite"><p className="eyebrow">NỘI DUNG QR NINH XÁ SỐ</p>{resolving?<p className="muted">Đang xác minh mã QR…</p>:resolved?<><div className="announcement-meta"><span>{resolved.category||'Thông tin cộng đồng'}</span>{resolved.published_at&&<time>{new Date(resolved.published_at).toLocaleDateString('vi-VN')}</time>}</div><h2>{resolved.title}</h2>{resolved.content&&<div className="announcement-content" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><p>{resolved.content}</p></div>}{resolved.target_url&&<div className="qr-external-destination"><p>Địa chỉ đích: <strong>{resolvedDestination?.host||'Liên kết không hợp lệ'}</strong></p><button type="button" className="primary" disabled={!resolvedDestination} onClick={()=>{if(resolvedDestination)window.open(resolvedDestination.href,'_blank','noopener,noreferrer')}}>Mở trang liên kết</button></div>}</>:<p className="alert">{message||'Không tìm thấy nội dung QR.'}</p>}</div>}
-  {result&&<div className="panel qr-result-panel" aria-live="polite"><p className="eyebrow">KẾT QUẢ NHẬN DIỆN</p><h3>Nội dung mã QR</h3><p className="qr-result-value">{result}</p>{destination?<div className="qr-result-actions"><button type="button" className="primary" onClick={()=>void openScannedResult()}>Kiểm tra và mở nội dung</button><button type="button" className="outline" onClick={()=>{setResult('');setMessage('')}}>Quay lại</button></div>:<p className="field-help">Mã này không chứa đường dẫn web an toàn có thể mở trực tiếp. Không tự động thực thi nội dung.</p>}</div>}
+  {(initialCode||resolved||resolving||qrLookupAttempted)&&<div className="panel qr-public-result" aria-live="polite"><p className="eyebrow">NỘI DUNG QR NINH XÁ SỐ</p>{resolving?<p className="muted">Đang xác minh mã QR…</p>:resolved?<><div className="announcement-meta"><span>{resolved.category||'Thông tin cộng đồng'}</span>{resolved.published_at&&<time>{new Date(resolved.published_at).toLocaleDateString('vi-VN')}</time>}</div><h2>{resolved.title}</h2>{resolved.content&&<div className="announcement-content" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><p>{resolved.content}</p></div>}{resolved.target_url&&<div className="qr-external-destination"><p>Địa chỉ đích: <strong>{resolvedDestination?.host||'Liên kết không hợp lệ'}</strong></p><button type="button" className="primary" disabled={!resolvedDestination} onClick={()=>{if(resolvedDestination)window.open(resolvedDestination.href,'_blank','noopener,noreferrer')}}>Mở trang liên kết</button></div>}</>:<p className="alert">{message||'Không tìm thấy nội dung QR.'}</p>}{scanning&&!initialCode&&<button type="button" className="outline" onClick={()=>{setResolved(null);setQrLookupAttempted(false);setResult('');setMessage('');resultPendingRef.current=false}}>Quay lại quét</button>}</div>}
+  {result&&<div className="panel qr-result-panel" aria-live="polite"><p className="eyebrow">KẾT QUẢ NHẬN DIỆN</p><h3>Nội dung mã QR</h3><p className="qr-result-value">{result}</p>{destination?<div className="qr-result-actions"><button type="button" className="primary" onClick={()=>void openScannedResult()}>Kiểm tra và mở nội dung</button><button type="button" className="outline" onClick={()=>{setResult('');setMessage('');resultPendingRef.current=false}}>Quay lại quét</button></div>:<p className="field-help">Mã này không chứa đường dẫn web an toàn có thể mở trực tiếp. Không tự động thực thi nội dung.</p>}{!destination&&<button type="button" className="outline" onClick={()=>{setResult('');setMessage('');resultPendingRef.current=false}}>Quay lại quét</button>}</div>}
  </section>
 }
