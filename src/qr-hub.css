@@ -1695,3 +1695,10 @@
 .qr-hub .qr-camera-picker-row .qr-camera-image-picker strong,.qr-hub .qr-camera-picker-row .qr-camera-image-picker small{display:block}
 .qr-hub .qr-camera-picker-row .qr-camera-image-picker small{font-size:12px;font-weight:400;line-height:1.4;margin-top:3px}
 .qr-hub .qr-camera-picker-row .qr-camera-image-picker:disabled{opacity:.6;cursor:wait}
+
+/* Match the camera guidance card while keeping the picker in normal flow. */
+.qr-hub .qr-scanner-inline .qr-camera-picker-row{width:min(calc(100% - 26px),454px);margin:13px auto 12px}
+.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker{border:1px solid #ffffff26;border-radius:16px;background:linear-gradient(110deg,#0a1930e8,#172b48d9);box-shadow:0 8px 24px #020a1640;color:#fff;padding:12px 14px;gap:11px}
+.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker strong{color:#fff;font-size:12px;font-weight:800;line-height:1.35}
+.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker small{color:#c1d0e5;font-size:10px;line-height:1.45}
+@media(max-width:680px){.qr-hub .qr-scanner-inline .qr-camera-picker-row{width:calc(100% - 20px)}.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker{padding:10px 11px;border-radius:14px;gap:10px}.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker strong{font-size:11px}.qr-hub .qr-scanner-inline .qr-camera-picker-row .qr-camera-image-picker small{font-size:9px}}
