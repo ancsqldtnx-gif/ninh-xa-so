@@ -56,9 +56,39 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     cameraStreamRef.current=localStream
     video.srcObject=localStream
     video.muted=true
+    video.defaultMuted=true
     video.playsInline=true
     video.autoplay=true
+    video.setAttribute('playsinline','')
+    video.setAttribute('webkit-playsinline','')
+    video.setAttribute('autoplay','')
+    video.setAttribute('muted','')
+    // iOS Safari can grant camera access before the video element has a decoded frame.
+    // Wait for actual video dimensions instead of starting the QR reader against an empty element.
+    const waitForVideoFrame=()=>new Promise<void>((resolve,reject)=>{
+     let settled=false
+     const finish=(error?:Error)=>{
+      if(settled)return
+      settled=true
+      window.clearTimeout(timeout)
+      video.removeEventListener('loadedmetadata',check)
+      video.removeEventListener('loadeddata',check)
+      video.removeEventListener('canplay',check)
+      video.removeEventListener('playing',check)
+      if(error)reject(error);else resolve()
+     }
+     const check=()=>{
+      if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2)finish()
+     }
+     const timeout=window.setTimeout(()=>finish(new Error('camera-video-frame-timeout')),10000)
+     video.addEventListener('loadedmetadata',check)
+     video.addEventListener('loadeddata',check)
+     video.addEventListener('canplay',check)
+     video.addEventListener('playing',check)
+     check()
+    })
     await video.play()
+    await waitForVideoFrame()
     if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
     const controls=await reader.decodeFromVideoElement(video,(decoded,error,activeControls)=>{
      if(cancelled)return
