@@ -1688,3 +1688,26 @@
 .qr-hub .qr-native-image-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .qr-hub button.qr-camera-image-picker{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
+
+
+/* Place the photo picker below the scanner, matching its guidance card. */
+.qr-hub .qr-camera-picker-overlay{
+  position:relative;top:auto;right:auto;z-index:auto;
+  width:min(100%,440px);margin:-5px auto 14px;display:flex;
+}
+.qr-hub button.qr-camera-image-picker{
+  width:100%;margin:0;justify-content:flex-start;gap:11px;
+  padding:12px 14px;border:1px solid #ffffff26;border-radius:16px;
+  background:linear-gradient(110deg,#0a1930e8,#172b48d9);
+  box-shadow:0 8px 24px #020a1680;color:#fff;text-align:left;
+}
+.qr-hub .qr-camera-image-picker>span:last-child{display:grid;gap:3px;min-width:0}
+.qr-hub .qr-camera-image-picker strong{color:#fff;font-size:12px;font-weight:800;line-height:1.35}
+.qr-hub .qr-camera-image-picker small{color:#c1d0e5;font-size:10px;line-height:1.45}
+@media(max-width:680px){
+  .qr-hub .qr-camera-picker-overlay{width:100%;margin:0 auto 14px}
+  .qr-hub button.qr-camera-image-picker{padding:10px 11px;border-radius:14px}
+  .qr-hub .qr-camera-image-picker .qr-camera-hint-icon{flex-basis:32px;width:32px;height:32px}
+  .qr-hub .qr-camera-image-picker strong{font-size:11px}
+  .qr-hub .qr-camera-image-picker small{font-size:9px}
+}
