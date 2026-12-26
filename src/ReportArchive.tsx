@@ -11,6 +11,18 @@ type Activity = {
   created_at: string
 }
 
+// Calendar years, matching PostgreSQL's handling of leap-day anniversaries.
+function retentionDeadline(archivedAt: string): Date {
+  const date = new Date(archivedAt)
+  const day = date.getUTCDate()
+  const month = date.getUTCMonth()
+  date.setUTCDate(1)
+  date.setUTCFullYear(date.getUTCFullYear() + 10)
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), month + 1, 0)).getUTCDate()
+  date.setUTCDate(Math.min(day, lastDay))
+  return date
+}
+
 const panelStyle: CSSProperties = { marginTop: 12, padding: 12, border: '1px solid #dbe3e7', borderRadius: 12, background: '#f8fafb' }
 const buttonStyle: React.CSSProperties = { border: '1px solid #9aabb5', borderRadius: 8, padding: '8px 12px', background: '#fff', cursor: 'pointer' }
 
@@ -148,10 +160,9 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
 
   async function permanentlyDelete(report: ArchivedReport) {
     if (!supabase || busyId) return
-    const archivedAt = new Date(report.archived_at).getTime()
-    const retentionReached = Date.now() >= new Date(new Date(archivedAt).setUTCMonth(new Date(archivedAt).getUTCMonth() + 12)).getTime()
+    const retentionReached = Date.now() >= retentionDeadline(report.archived_at).getTime()
     if (!retentionReached) {
-      setMessage('Chưa đủ 12 tháng kể từ ngày lưu trữ. Hệ thống sẽ khóa thao tác xóa.')
+      setMessage('Chưa đủ 10 năm kể từ ngày lưu trữ. Hệ thống sẽ khóa thao tác xóa.')
       return
     }
     const { data: userData, error: userError } = await supabase.auth.getUser()
@@ -177,7 +188,7 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
   }
 
   return <section className="panel dashboard">
-    <div className="dash-head"><div><p className="eyebrow">HỒ SƠ ĐÃ HOÀN THÀNH</p><h2>Lưu trữ phản ánh</h2><p className="muted">Lưu tối thiểu 12 tháng kể từ ngày lưu trữ. Nhật ký kiểm toán được giữ riêng kể cả khi hồ sơ bị xóa vĩnh viễn.</p></div>
+    <div className="dash-head"><div><p className="eyebrow">HỒ SƠ ĐÃ HOÀN THÀNH</p><h2>Lưu trữ phản ánh</h2><p className="muted">Lưu tối thiểu 10 năm kể từ ngày lưu trữ. Nhật ký kiểm toán được giữ riêng kể cả khi hồ sơ bị xóa vĩnh viễn.</p></div>
       <button type="button" style={buttonStyle} onClick={() => void load()}>Làm mới</button>
     </div>
     {message && <p className="alert" role="status">{message}</p>}
@@ -189,7 +200,7 @@ export default function ReportArchivePanel({ onChanged }: { onChanged: () => voi
         <ReportImages reportCode={report.report_code} />
         <p className="small-muted">Người phụ trách: {assignments[report.id]?.assignee || 'Chưa phân công'} · Phối hợp: {assignments[report.id]?.collaborators || 'Không ghi nhận'} · Tình trạng công việc: {assignments[report.id]?.work_status || 'Chưa cập nhật'}</p>
         {report.contact && <p className="contact">Liên hệ: {report.contact}</p>}
-        <p className="small-muted">Lý do lưu trữ: {report.archive_reason || '—'} · Thời hạn xóa sớm nhất: {new Date(new Date(report.archived_at).setUTCMonth(new Date(report.archived_at).getUTCMonth() + 12)).toLocaleDateString('vi-VN')}</p>
+        <p className="small-muted">Lý do lưu trữ: {report.archive_reason || '—'} · Thời hạn xóa sớm nhất: {retentionDeadline(report.archived_at).toLocaleDateString('vi-VN')}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" style={buttonStyle} disabled={busyId !== null} onClick={() => void restore(report)}>{busyId === report.id ? 'Đang xử lý…' : 'Phục hồi về Hộp thư'}</button>
           <button type="button" style={buttonStyle} disabled={busyId !== null} onClick={() => void permanentlyDelete(report)}>Xóa vĩnh viễn</button>
