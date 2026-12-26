@@ -1688,7 +1688,3 @@
 .qr-hub .qr-native-image-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .qr-hub button.qr-camera-image-picker{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
-/* Photo picker occupies its own row below the camera, never covering scan hints or results. */
-.qr-hub .qr-scanner-inline .qr-camera-picker-overlay{position:static;display:flex;justify-content:flex-end;margin:0 auto 12px;width:min(100%,480px);pointer-events:auto}
-.qr-hub .qr-scanner-inline .qr-camera-image-picker{margin-left:0;min-height:40px;background:#fff;color:#244b83;border-color:#d6e2ef;box-shadow:0 3px 10px #17365b0c}
-.qr-hub .qr-scanner-inline .qr-camera-image-picker:hover{background:#f0f8fc}
