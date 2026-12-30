@@ -60,133 +60,66 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  useEffect(()=>{
   if(!scanning)return
   let cancelled=false
-  let acquisitionExpired=false
   let localControls:{stop:()=>void}|null=null
   let localStream:MediaStream|null=null
   const eventCleanups:Array<()=>void>=[]
   const diagnostic=(value:string)=>setCameraDiagnostics(previous=>[...previous.slice(-17),`${new Date().toLocaleTimeString('vi-VN')} — ${value}`])
-  const addVideoEvent=(video:HTMLVideoElement,eventName:string)=>{
-   const handler=()=>diagnostic(`Video event: ${eventName} (readyState=${video.readyState}, ${video.videoWidth}×${video.videoHeight})`)
-   video.addEventListener(eventName,handler)
-   eventCleanups.push(()=>video.removeEventListener(eventName,handler))
-  }
-  const reader=new BrowserMultiFormatReader()
   const start=async()=>{
+   const video=videoRef.current
+   if(!video){setScanning(false);setMessage('Không tìm thấy khung hình camera. Hãy thử mở lại.');return}
    try{
-    diagnostic('Bắt đầu khởi tạo camera.')
-    diagnostic(`Secure context=${window.isSecureContext}; getUserMedia=${typeof navigator.mediaDevices?.getUserMedia}; visibility=${document.visibilityState}.`)
-    const video=videoRef.current
-    if(!video)throw new Error('video-not-mounted')
-    ;['loadedmetadata','loadeddata','canplay','playing','stalled','suspend','error','emptied'].forEach(name=>addVideoEvent(video,name))
-    diagnostic('Đã tìm thấy phần tử video; đang yêu cầu quyền và luồng camera.')
-    const mediaRequest=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}})
-    let acquisitionTimer=0
-    const acquisitionTimeout=new Promise<MediaStream>((_,reject)=>{
-     acquisitionTimer=window.setTimeout(()=>{acquisitionExpired=true;reject(new Error('getUserMedia-timeout-12000ms'))},12000)
+    diagnostic('Khởi chạy bộ giải mã video liên tục của ZXing.')
+    diagnostic(`Secure context=${window.isSecureContext}; visibility=${document.visibilityState}.`)
+    ;['loadedmetadata','loadeddata','canplay','playing','stalled','error'].forEach(name=>{
+     const handler=()=>diagnostic(`Video event: ${name} (${video.videoWidth}×${video.videoHeight}, readyState=${video.readyState}).`)
+     video.addEventListener(name,handler)
+     eventCleanups.push(()=>video.removeEventListener(name,handler))
     })
-    mediaRequest.then(stream=>{
-     if(cancelled||acquisitionExpired)stream.getTracks().forEach(track=>track.stop())
-    }).catch(()=>{})
-    try{localStream=await Promise.race([mediaRequest,acquisitionTimeout])}finally{window.clearTimeout(acquisitionTimer)}
-    diagnostic('getUserMedia đã trả về MediaStream.')
-    if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
-    cameraStreamRef.current=localStream
-    diagnostic(`Stream active=${localStream.active}; số track=${localStream.getVideoTracks().length}.`)
-    localStream.getVideoTracks().forEach((track,index)=>{
-     diagnostic(`Track ${index+1}: readyState=${track.readyState}; muted=${track.muted}; enabled=${track.enabled}; settings=${JSON.stringify(track.getSettings?.()||{})}.`)
-     ;['mute','unmute','ended'].forEach(name=>{
-      const handler=()=>diagnostic(`Track ${index+1} event: ${name}; readyState=${track.readyState}; muted=${track.muted}.`)
-      track.addEventListener(name,handler)
-      eventCleanups.push(()=>track.removeEventListener(name,handler))
-     })
-    })
-    video.srcObject=localStream
-    video.muted=true
-    video.defaultMuted=true
-    video.playsInline=true
-    video.autoplay=true
-    video.setAttribute('playsinline','')
-    video.setAttribute('webkit-playsinline','')
-    video.setAttribute('autoplay','')
-    video.setAttribute('muted','')
-    diagnostic('Đã gắn MediaStream vào video; bắt đầu video.play().')
-    let playTimer=0
-    const playTimeout=new Promise<void>((_,reject)=>{playTimer=window.setTimeout(()=>reject(new Error('video-play-timeout-8000ms')),8000)})
-    try{await Promise.race([video.play(),playTimeout]);diagnostic('video.play() đã hoàn tất thành công.')}
-    finally{window.clearTimeout(playTimer)}
-    // Wait for decoded frame and independently report if the video element remains empty.
-    const waitForVideoFrame=()=>new Promise<void>((resolve,reject)=>{
-     let settled=false
-     const finish=(error?:Error)=>{
-      if(settled)return
-      settled=true
-      window.clearTimeout(timeout)
-      video.removeEventListener('loadedmetadata',check)
-      video.removeEventListener('loadeddata',check)
-      video.removeEventListener('canplay',check)
-      video.removeEventListener('playing',check)
-      if(error)reject(error);else resolve()
-     }
-     const check=()=>{
-      if(video.videoWidth>0&&video.videoHeight>0&&video.readyState>=2)finish()
-     }
-     const timeout=window.setTimeout(()=>finish(new Error(`camera-video-frame-timeout-10000ms (readyState=${video.readyState}, ${video.videoWidth}×${video.videoHeight})`)),10000)
-     video.addEventListener('loadedmetadata',check)
-     video.addEventListener('loadeddata',check)
-     video.addEventListener('canplay',check)
-     video.addEventListener('playing',check)
-     check()
-    })
-    await waitForVideoFrame()
-    diagnostic(`Đã nhận được khung hình video: ${video.videoWidth}×${video.videoHeight}; readyState=${video.readyState}.`)
-    if(cancelled){localStream.getTracks().forEach(track=>track.stop());return}
-    diagnostic('Bắt đầu bộ giải mã QR.')
-    // Decode frames without transferring ownership of the camera stream to the decoder.
-    const canvas=document.createElement('canvas')
-    const context=canvas.getContext('2d',{willReadFrequently:true})
-    if(!context)throw new Error('canvas-unavailable')
-    let timer=0
-    let decodingStopped=false
-    const stopDecoding=()=>{decodingStopped=true;window.clearTimeout(timer)}
-    localControls={stop:stopDecoding}
-    controlsRef.current=localControls
-    const scanFrame=()=>{
-     if(cancelled||decodingStopped)return
-     if(!resultPendingRef.current&&video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0){
-      try{
-       if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}
-       context.drawImage(video,0,0,canvas.width,canvas.height)
-       const decoded=reader.decodeFromCanvas(canvas)
+    const reader=new BrowserMultiFormatReader()
+    const controls=await reader.decodeFromVideoDevice(
+     undefined,
+     video,
+     (decoded,error,activeControls)=>{
+      if(cancelled||resultPendingRef.current)return
+      if(decoded){
        resultPendingRef.current=true
-       diagnostic('Đã giải mã QR thành công.')
+       diagnostic('ZXing callback đã trả về kết quả giải mã QR.')
+       activeControls.stop()
+       localControls=null
+       controlsRef.current=null
+       const stream=video.srcObject
+       if(stream instanceof MediaStream)stream.getTracks().forEach(track=>track.stop())
+       cameraStreamRef.current=null
+       video.srcObject=null
+       setScanning(false)
        handleDecodedText(decoded.getText())
-      }catch(error){
-       if(!(error instanceof Error)||!['NotFoundException','ChecksumException','FormatException'].includes(error.name)){
-        // A frame may be unavailable while the video is resuming; keep scanning.
-       }
+       return
+      }
+      if(error&&error.name!=='NotFoundException'&&error.name!=='ChecksumException'&&error.name!=='FormatException'){
+       diagnostic(`Bộ giải mã báo ${error.name}: ${error.message||'không có chi tiết'}.`)
       }
      }
-     timer=window.setTimeout(scanFrame,150)
-    }
-    scanFrame()
-    diagnostic('Bộ giải mã QR đã sẵn sàng.')
+    )
+    if(cancelled){controls.stop();return}
+    localControls=controls
+    controlsRef.current=controls
+    const stream=video.srcObject
+    if(stream instanceof MediaStream)cameraStreamRef.current=stream
+    diagnostic('ZXing đã khởi động quét liên tục từ video camera.')
    }catch(error){
     if(cancelled)return
     const detail=error instanceof Error?`${error.name}: ${error.message}`:String(error)
     diagnostic(`THẤT BẠI: ${detail}`)
-    if(localStream){
-     localStream.getTracks().forEach(track=>track.stop())
-     diagnostic('Đã dừng các track camera sau lỗi.')
-    }
+    localControls?.stop()
+    localStream?.getTracks().forEach(track=>track.stop())
     cameraStreamRef.current=null
-    if(videoRef.current)videoRef.current.srcObject=null
+    if(video.srcObject instanceof MediaStream)video.srcObject.getTracks().forEach(track=>track.stop())
+    video.srcObject=null
     setScanning(false)
     const name=error instanceof Error?error.name:''
-    if(name==='NotAllowedError'||name==='PermissionDeniedError')setMessage('iOS hoặc trình duyệt đã từ chối quyền camera. Xem chi tiết kiểm tra bên dưới.')
-    else if(name==='NotFoundError'||name==='DevicesNotFoundError')setMessage('Không tìm thấy camera trên thiết bị này. Xem chi tiết kiểm tra bên dưới.')
-    else if(name==='NotReadableError'||name==='TrackStartError')setMessage('iOS không thể khởi động camera hoặc camera đang bận. Xem chi tiết kiểm tra bên dưới.')
-    else if(name==='OverconstrainedError')setMessage('Yêu cầu camera không tương thích với thiết bị. Xem chi tiết kiểm tra bên dưới.')
-    else setMessage('Quá trình khởi tạo camera bị gián đoạn hoặc video không phát được. Chi tiết kiểm tra đã được ghi lại bên dưới.')
+    if(name==='NotAllowedError'||name==='PermissionDeniedError')setMessage('Trình duyệt đã từ chối quyền camera. Hãy kiểm tra quyền camera cho Safari.')
+    else if(name==='NotFoundException'||name==='NotFoundError'||name==='DevicesNotFoundError')setMessage('Không tìm thấy camera phù hợp trên thiết bị.')
+    else setMessage('Không thể khởi động bộ giải mã QR từ camera. Hãy thử lại hoặc chọn ảnh QR.')
    }
   }
   void start()
@@ -196,6 +129,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    localControls?.stop()
    if(controlsRef.current===localControls)controlsRef.current=null
    localStream?.getTracks().forEach(track=>track.stop())
+   if(videoRef.current?.srcObject instanceof MediaStream)videoRef.current.srcObject.getTracks().forEach(track=>track.stop())
    if(cameraStreamRef.current===localStream)cameraStreamRef.current=null
    if(videoRef.current)videoRef.current.srcObject=null
   }
