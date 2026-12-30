@@ -40,12 +40,11 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     const savedPosition=Number(sessionStorage.getItem(positionKey))
     sessionStorage.removeItem(pendingKey)
     if(!Number.isFinite(savedPosition)||savedPosition<0)return
-    requestAnimationFrame(()=>window.scrollTo({top:savedPosition,left:0,behavior:'auto'}))
+    requestAnimationFrame(()=>window.scrollTo({top:savedPosition,left:0,behavior:'instant'}))
    }catch{}
   }
   window.addEventListener('pagehide',savePosition)
   window.addEventListener('pageshow',restorePosition)
-  restorePosition()
   return()=>{
    window.removeEventListener('pagehide',savePosition)
    window.removeEventListener('pageshow',restorePosition)
