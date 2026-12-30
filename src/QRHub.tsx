@@ -23,6 +23,33 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  const videoRef=useRef<HTMLVideoElement>(null)
  const imageInputRef=useRef<HTMLInputElement>(null)
  const controlsRef=useRef<{stop:()=>void}|null>(null)
+ // Keep the QR screen's exact viewport position when a scanned destination is
+ // opened in the same tab and the browser later returns to this page.
+ useEffect(()=>{
+  const positionKey='ninh-xa-qr-scroll-position'
+  const pendingKey='ninh-xa-qr-scroll-restore'
+  const savePosition=()=>{
+   try{
+    sessionStorage.setItem(positionKey,String(window.scrollY))
+    sessionStorage.setItem(pendingKey,'1')
+   }catch{}
+  }
+  const restorePosition=()=>{
+   try{
+    if(sessionStorage.getItem(pendingKey)!=='1')return
+    const savedPosition=Number(sessionStorage.getItem(positionKey))
+    sessionStorage.removeItem(pendingKey)
+    if(!Number.isFinite(savedPosition)||savedPosition<0)return
+    requestAnimationFrame(()=>window.scrollTo({top:savedPosition,left:0,behavior:'instant'}))
+   }catch{}
+  }
+  window.addEventListener('pagehide',savePosition)
+  window.addEventListener('pageshow',restorePosition)
+  return()=>{
+   window.removeEventListener('pagehide',savePosition)
+   window.removeEventListener('pageshow',restorePosition)
+  }
+ },[])
  const cameraStreamRef=useRef<MediaStream|null>(null)
  const resultPendingRef=useRef(false)
  const [cameraCycle,setCameraCycle]=useState(0)
