@@ -113,7 +113,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     localControls?.stop()
     localStream?.getTracks().forEach(track=>track.stop())
     cameraStreamRef.current=null
-    if(video.srcObject instanceof MediaStream)video.srcObject.getTracks().forEach(track=>track.stop())
     video.srcObject=null
     setScanning(false)
     const name=error instanceof Error?error.name:''
@@ -129,7 +128,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    localControls?.stop()
    if(controlsRef.current===localControls)controlsRef.current=null
    localStream?.getTracks().forEach(track=>track.stop())
-   if(videoRef.current?.srcObject instanceof MediaStream)videoRef.current.srcObject.getTracks().forEach(track=>track.stop())
    if(cameraStreamRef.current===localStream)cameraStreamRef.current=null
    if(videoRef.current)videoRef.current.srcObject=null
   }
