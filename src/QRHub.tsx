@@ -61,7 +61,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
   if(!scanning)return
   let cancelled=false
   let localControls:{stop:()=>void}|null=null
-  let localStream:MediaStream|null=null
   const eventCleanups:Array<()=>void>=[]
   const diagnostic=(value:string)=>setCameraDiagnostics(previous=>[...previous.slice(-17),`${new Date().toLocaleTimeString('vi-VN')} — ${value}`])
   const start=async()=>{
@@ -87,8 +86,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
        activeControls.stop()
        localControls=null
        controlsRef.current=null
-       const stream=video.srcObject
-       if(stream instanceof MediaStream)stream.getTracks().forEach(track=>track.stop())
        cameraStreamRef.current=null
        video.srcObject=null
        setScanning(false)
@@ -103,15 +100,12 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
     if(cancelled){controls.stop();return}
     localControls=controls
     controlsRef.current=controls
-    const stream=video.srcObject
-    if(stream instanceof MediaStream)cameraStreamRef.current=stream
     diagnostic('ZXing đã khởi động quét liên tục từ video camera.')
    }catch(error){
     if(cancelled)return
     const detail=error instanceof Error?`${error.name}: ${error.message}`:String(error)
     diagnostic(`THẤT BẠI: ${detail}`)
     localControls?.stop()
-    localStream?.getTracks().forEach(track=>track.stop())
     cameraStreamRef.current=null
     video.srcObject=null
     setScanning(false)
@@ -127,7 +121,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    eventCleanups.forEach(cleanup=>cleanup())
    localControls?.stop()
    if(controlsRef.current===localControls)controlsRef.current=null
-   localStream?.getTracks().forEach(track=>track.stop())
    if(cameraStreamRef.current===localStream)cameraStreamRef.current=null
    if(videoRef.current)videoRef.current.srcObject=null
   }
