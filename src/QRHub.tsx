@@ -37,6 +37,18 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
   catch{setResolved(null);setMessage('Chưa tải được nội dung QR. Hãy kiểm tra kết nối rồi thử lại.')}finally{setResolving(false)}
  }
  useEffect(()=>{if(initialCode)void resolveCode(initialCode)},[initialCode])
+ function handleDecodedText(text:string){
+  setResult(text);setResolved(null);setQrLookupAttempted(false)
+  const destination=safeDestination(text)
+  const code=destination?.origin===window.location.origin?destination.searchParams.get('qr'):null
+  if(code){
+   setCameraDiagnostics(previous=>[...previous.slice(-17),new Date().toLocaleTimeString('vi-VN')+' — Đã đọc mã QR Ninh Xá; đang tự động mở nội dung.'])
+   stopCamera()
+   void resolveCode(code)
+   return
+  }
+  setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
+ }
  async function startCamera(){
   if(scanning)return
   resultPendingRef.current=false
@@ -147,7 +159,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
        const decoded=reader.decodeFromCanvas(canvas)
        resultPendingRef.current=true
        diagnostic('Đã giải mã QR thành công.')
-       setResult(decoded.getText());setMessage('Đã nhận diện mã. Hãy kiểm tra nội dung và địa chỉ trước khi mở.')
+       handleDecodedText(decoded.getText())
       }catch(error){
        if(!(error instanceof Error)||!['NotFoundException','ChecksumException','FormatException'].includes(error.name)){
         // A frame may be unavailable while the video is resuming; keep scanning.
@@ -198,7 +210,7 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
  }
  async function readImage(file?:File){
   if(!file)return;setBusy(true);setMessage('')
-  try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);stopCamera();setResult(decoded.getText());setResolved(null);setMessage('Đã đọc mã QR từ ảnh. Hãy kiểm tra nội dung trước khi mở.')}finally{URL.revokeObjectURL(url)}}
+  try{const reader=new BrowserMultiFormatReader();const url=URL.createObjectURL(file);try{const decoded=await reader.decodeFromImageUrl(url);handleDecodedText(decoded.getText())}finally{URL.revokeObjectURL(url)}}
   catch{setMessage('Không tìm thấy mã QR hợp lệ trong ảnh đã chọn.')}finally{setBusy(false)}
  }
  async function openScannedResult(){const destination=safeDestination(result);if(!destination){setMessage('Nội dung này không phải đường dẫn web an toàn. Hệ thống không tự thực thi mã lệnh.');return}const code=destination.searchParams.get('qr');if(destination.origin===window.location.origin&&code){await resolveCode(code);return}window.open(destination.href,'_blank','noopener,noreferrer')}
