@@ -121,7 +121,6 @@ export default function QRHub({onOpenBoard,initialCode=''}:{onOpenBoard:()=>void
    eventCleanups.forEach(cleanup=>cleanup())
    localControls?.stop()
    if(controlsRef.current===localControls)controlsRef.current=null
-   if(cameraStreamRef.current===localStream)cameraStreamRef.current=null
    if(videoRef.current)videoRef.current.srcObject=null
   }
  },[scanning,cameraCycle])
